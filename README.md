@@ -1,5 +1,5 @@
 # TRAZAR STUDIO v0.3
-Software argentino de diseño, simulación y preparación de trabajos láser. Aplicación web estática original en desarrollo, anteriormente llamada LASEAR STUDIO.
+Software argentino de diseño, simulación y preparación de trabajos láser. Aplicación web estática original en desarrollo.
 
 **Estado:** prototipo v0.3. El piloto USB es exclusivamente de diagnóstico GRBL de solo lectura; no ejecuta trabajos físicos ni verifica la posición real de una pieza. No sustituye las protecciones de la máquina ni las indicaciones del fabricante.
 
