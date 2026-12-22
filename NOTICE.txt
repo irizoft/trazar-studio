@@ -1,0 +1,20 @@
+TRAZAR STUDIO
+Copyright (c) 2026 irizoft y colaboradores de TRAZAR STUDIO.
+
+SPDX-License-Identifier: GPL-3.0-only
+
+Las partes originales del proyecto se distribuyen bajo la GNU General Public
+License, versión 3 exclusivamente. Consultá LICENSE.txt (LICENSE en el
+repositorio) para conocer los términos completos, incluidas las condiciones
+de distribución y la ausencia de garantías.
+
+TRAZAR STUDIO: https://github.com/irizoft/trazar-studio
+Versiones y código fuente correspondiente:
+https://github.com/irizoft/trazar-studio/releases
+Política de firma y privacidad:
+https://irizoft.github.io/trazar-studio/docs/firmas.html
+
+Los componentes de terceros, incluidos Electron y Chromium, conservan sus
+propias licencias y avisos. La licencia del código propio no sustituye ni
+modifica las licencias de dichos componentes. Véanse los avisos suministrados
+con el paquete de Electron.

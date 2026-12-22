@@ -25,3 +25,6 @@ Consultar la [documentación de fabricación v0.4](https://github.com/irizoft/tr
 - Pendientes: instalación y QA visual manual en PC del usuario, UAT, compatibilidad con grabadoras reales y validación física. No representa una versión autorizada para fabricación real.
 
 Descarga gratuita. El proyecto todavía no ha definido una licencia general de reutilización o redistribución del código.
+
+## Licencia y código fuente de futuras compilaciones
+Los nuevos paquetes del código bajo GPL-3.0-only deben incluir LICENSE.txt y NOTICE.txt y mantener los avisos de terceros. La publicación debe indicar el código fuente exacto de la etiqueta que generó el instalador y la [política de firma y privacidad](https://irizoft.github.io/trazar-studio/docs/firmas.html) (Code signing policy). Las versiones anteriores no se reemplazan.

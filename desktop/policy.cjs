@@ -22,7 +22,8 @@ const PUBLIC_MANUFACTURER_LINKS=new Set([
  'https://www.sculpfun.com/products/sculpfun-s30-laser-engraver-machine-5w',
  'https://xtool.zendesk.com/hc/en-us/articles/14109952045463-D1-Pro-Product-Introduction'
 ]);
-const mayOpenExternal=url=>PUBLIC_MANUFACTURER_LINKS.has(url);
+const CODE_SIGNING_POLICY_URL='https://irizoft.github.io/trazar-studio/docs/firmas.html';
+const mayOpenExternal=url=>url===CODE_SIGNING_POLICY_URL||PUBLIC_MANUFACTURER_LINKS.has(url);
 const cleanLabel=value=>String(value??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,80);
 function portChoices(ports){
   const seen=new Set(),choices=[];

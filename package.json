@@ -54,6 +54,17 @@
       "createStartMenuShortcut": true,
       "shortcutName": "TRAZAR STUDIO",
       "displayLanguageSelector": false
-    }
-  }
+    },
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "NOTICE.txt",
+        "to": "NOTICE.txt"
+      }
+    ]
+  },
+  "license": "GPL-3.0-only"
 }

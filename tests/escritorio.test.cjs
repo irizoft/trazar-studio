@@ -14,9 +14,10 @@ const ports=[{portId:'p1',portName:'COM3',displayName:'USB Serial',serialNumber:
   assert.equal(serialPermission(b),true);
   for(const changed of [{permission:'usb'},{permission:'camera'},{permission:'hid'},{permission:'geolocation'},{ownWindow:false},{isMainFrame:false},{requestingOrigin:'https://example.com'},{currentUrl:'https://example.com'}])assert.equal(serialPermission({...b,...changed}),false);
  });
- await test('Los enlaces externos solo pueden abrir fichas oficiales conocidas',()=>{
+ await test('Los enlaces externos solo pueden abrir fichas oficiales conocidas y la política de firma',()=>{
   assert.equal(mayOpenExternal('https://eu.sculpfun.com/products/sculpfun-s9-laser-engraver'),true);
-  for(const v of ['file:///C:/Windows/notepad.exe','https://sculpfun.com.evil.test/','https://eu.sculpfun.com/otro','javascript:alert(1)','ms-settings:'])assert.equal(mayOpenExternal(v),false);
+  assert.equal(mayOpenExternal('https://irizoft.github.io/trazar-studio/docs/firmas.html'),true);
+  for(const v of ['https://irizoft.github.io/trazar-studio/docs/firmas.html?url=evil','https://irizoft.github.io.evil.test/trazar-studio/docs/firmas.html','file:///C:/Windows/notepad.exe','https://sculpfun.com.evil.test/','https://eu.sculpfun.com/otro','javascript:alert(1)','ms-settings:'])assert.equal(mayOpenExternal(v),false);
  });
  await test('Etiquetas de puertos no incluyen números de serie ni caracteres de control',()=>{
   const c=portChoices([...ports,{portId:'p1',portName:'COM9'},{portId:'p3',portName:'COM\u202e3',displayName:'USB\nSerial'}, {portId:'invalid'}]);

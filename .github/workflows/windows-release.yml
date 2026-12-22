@@ -53,6 +53,15 @@ jobs:
         run: npm run dist:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Verificar inclusión de licencia y avisos en el paquete
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($item in @(@('LICENSE','LICENSE.txt'),@('NOTICE.txt','NOTICE.txt'))) {
+            $src = (Get-FileHash $item[0] -Algorithm SHA256).Hash
+            $out = (Get-FileHash (Join-Path 'release/win-unpacked' $item[1]) -Algorithm SHA256).Hash
+            if ($src -ne $out) { throw "Aviso de licencia ausente o modificado: $($item[1])" }
+          }
       - name: Verificar arranque de la aplicación empaquetada
         shell: pwsh
         run: |
@@ -92,6 +101,8 @@ jobs:
           Copy-Item 'release/resultado-instalador.json' 'release/publicacion/resultado-instalador.json'
           Copy-Item 'package-lock.json' 'release/publicacion/package-lock.json'
           Copy-Item 'docs/windows-release.md' 'release/publicacion/notas.md'
+          Copy-Item 'LICENSE' 'release/publicacion/LICENSE.txt'
+          Copy-Item 'NOTICE.txt' 'release/publicacion/NOTICE.txt'
       - name: Guardar instalador y evidencia
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
@@ -126,4 +137,5 @@ jobs:
             echo "La publicación $tag ya existe. No se sobrescribirá."
             exit 0
           fi
-          gh release create "$tag" "publicacion/$file" publicacion/SHA256SUMS.txt publicacion/resultado-escritorio.json publicacion/resultado-instalador.json publicacion/package-lock.json --target "$GITHUB_SHA" --title "TRAZAR STUDIO $tag · Windows (preliminar)" --notes-file publicacion/notas.md --prerelease
+          printf '\nCódigo fuente exacto: https://github.com/%s/tree/%s\n' "$GH_REPO" "$tag" >> publicacion/notas.md
+          gh release create "$tag" "publicacion/$file" publicacion/SHA256SUMS.txt publicacion/resultado-escritorio.json publicacion/resultado-instalador.json publicacion/package-lock.json publicacion/LICENSE.txt publicacion/NOTICE.txt --target "$GITHUB_SHA" --title "TRAZAR STUDIO $tag · Windows (preliminar)" --notes-file publicacion/notas.md --prerelease

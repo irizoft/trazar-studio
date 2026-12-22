@@ -7,7 +7,7 @@ Software argentino de diseño, simulación y preparación de trabajos láser. Ap
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia; cada entrada reúne los cuatro idiomas alternativos. Comprende 355 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia; cada entrada reúne los cuatro idiomas alternativos. Comprende 356 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
@@ -52,4 +52,6 @@ Para explorar el editor y simulador, abrir `dist/index.html` en el navegador. Lo
 Estamos preparando la solicitud de firma gratuita ante SignPath Foundation. La admisión y las firmas todavía no están confirmadas. Consultar la [política de firma y privacidad](https://irizoft.github.io/trazar-studio/docs/firmas.html) y el [plan de integración y requisitos](docs/signpath-preparacion.md).
 
 ## Licencia
-El repositorio es público. Todavía no se ha definido una licencia de reutilización o distribución del código.
+El código y los recursos originales del proyecto se publican bajo la **GNU General Public License, versión 3 exclusivamente (GPL-3.0-only)**, con autorización del titular del repositorio. Consultar [LICENSE](LICENSE) y [avisos de licencia](NOTICE.txt). Los componentes de terceros conservan sus propias licencias y avisos.
+
+El programa se mantiene disponible gratuitamente. Cualquier distribución de una nueva versión binaria bajo GPL debe acompañar la licencia y ofrecer el código fuente correspondiente, incluidos los scripts de compilación necesarios. Los instaladores de publicaciones previas no se han reemplazado ni firmado retroactivamente.
