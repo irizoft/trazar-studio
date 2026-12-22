@@ -15,9 +15,13 @@ Con Node.js instalado, desde la raíz del repositorio:
 
 ```sh
 node tests/test.cjs
+node tests/serial.test.cjs
 ```
 
-21 casos de lógica con dobles de DOM, Canvas y serie; no constituye QA visual ni test de hardware.
+21 casos de lógica y 17 casos de integración Web Serial simulada. No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
+## Publicación web
+GitHub Pages: configurar publicación desde la rama `main` y carpeta raíz `/(root)` en Settings → Pages. La página de inicio redirige a la aplicación en `dist/index.html`. URL prevista: https://irizoft.github.io/trazar-studio/ (disponible una vez habilitada y publicada por GitHub Pages).
+
 ## Lanzamiento
 Servir dist en HTTPS. No incluye backend, cuentas ni servicios remotos. Si Web Serial está bloqueado por el navegador, políticas o un marco embebido, abrir la URL directa de la web en Chrome/Edge de escritorio. En equipos donde no se disponga de Web Serial, sigue funcionando el modo virtual.
 

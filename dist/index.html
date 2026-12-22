@@ -467,7 +467,7 @@ $('loadLocal').onclick=()=>{try{let saved=readStore(STORE.project,null);if(!save
 
 // USB de diagnóstico de solo consulta. No acepta comandos escritos por el usuario.
 const queryCommands=Object.freeze({'?':'?','$I':'$I\n','$$':'$$\n','$G':'$G\n'});
-let serialPort=null,serialReader=null,serialWriter=null,serialTask=null,serialBusy=false,serialConnecting=false,serialClosing=false,serialPending=null,serialToken=0,serialBuffer='',serialLines=[],diag=emptyDiagnosis();
+let serialPort=null,serialReader=null,serialWriter=null,serialTask=null,serialBusy=false,serialConnecting=false,serialClosing=false,serialPending=null,serialToken=0,serialBuffer='',serialLines=[],serialIdleLost=false,diag=emptyDiagnosis();
 function emptyDiagnosis(){return {version:null,banner:null,state:null,mpos:null,wpos:null,wco:null,settings:{},modal:null,usb:null,complete:false,at:null}}
 function serialAvailable(){return typeof navigator!=='undefined'&&typeof window!=='undefined'&&window.isSecureContext===true&&!!navigator.serial}
 function serialConsent(){return $('knownGrbl').checked&&$('physicalSafe').checked}
@@ -504,9 +504,12 @@ function rejectQuery(reason){if(serialPending){let q=serialPending;serialPending
 function onSerialLine(raw){
  let line=raw.trim();if(!line)return;
  parseSerialLine(line);serialLog('← '+line);
+ const statusReport=/^<(Idle|Run|Hold|Jog|Alarm|Door|Check|Home|Sleep)(?::\d+)?(?:\||>)/.test(line)&&line.endsWith('>');
+ if(serialBusy&&((statusReport&&diag.state!=='Idle')||/^ALARM:/i.test(line)))serialIdleLost=true;
  if(serialPending){
   let q=serialPending;if(/^error:|^ALARM:/i.test(line)){rejectQuery('Controladora informó '+line);return}
-  if(q.kind==='status'&&/^<(Idle|Run|Hold|Jog|Alarm|Door|Check|Home|Sleep)(?::\d+)?(?:\||>)/.test(line)&&line.endsWith('>')){serialPending=null;clearTimeout(q.timer);q.resolve([line])}
+  if(serialIdleLost&&q.kind!=='status'){rejectQuery('La controladora dejó de estar Idle durante el diagnóstico.');return}
+  if(q.kind==='status'&&statusReport){serialPending=null;clearTimeout(q.timer);q.resolve([line])}
   else if(q.kind==='ok'){q.lines.push(line);if(line==='ok'){serialPending=null;clearTimeout(q.timer);q.resolve(q.lines)}}
  }
  renderDiagnosis()
@@ -536,21 +539,22 @@ async function connectSerial(){
  finally{serialConnecting=false;updateSerialUI()}
 }
 async function serialQuery(cmd,kind){
- if(!Object.hasOwn(queryCommands,cmd)||!serialPort||!serialWriter||!serialConsent()||serialPending)throw Error('Consulta no autorizada.');
+ if(!Object.hasOwn(queryCommands,cmd)||!serialPort||!serialWriter||!serialConsent()||serialPending||serialIdleLost)throw Error('Consulta no autorizada.');
+ const writer=serialWriter,token=serialToken;
  const promise=new Promise((resolve,reject)=>{serialPending={kind,resolve,reject,lines:[],timer:setTimeout(()=>rejectQuery('Tiempo de espera agotado; se canceló el diagnóstico.'),3500)}});
  serialLog('→ '+cmd);
- const writing=Promise.resolve().then(()=>serialWriter.write(new TextEncoder().encode(queryCommands[cmd]))).catch(e=>{rejectQuery('No se pudo escribir al puerto: '+e.message);throw e});
+ const writing=Promise.resolve().then(()=>{if(token!==serialToken||writer!==serialWriter||!serialPort||!serialConsent()||serialIdleLost)throw Error('Consulta cancelada por cambio de condición.');return writer.write(new TextEncoder().encode(queryCommands[cmd]))}).catch(e=>{rejectQuery('No se pudo escribir al puerto: '+e.message);throw e});
  const results=await Promise.all([writing,promise]);return results[1]
 }
 async function readSerial(){
- if(!serialPort||serialBusy||!serialConsent())return;serialBusy=true;diag.complete=false;diag.at=null;diag.settings={};diag.state=null;diag.mpos=null;diag.wpos=null;diag.wco=null;diag.modal=null;diag.version=null;diag.banner=null;updateSerialUI();serialMessage('Consultando estado…');
+ if(!serialPort||serialBusy||!serialConsent())return;serialBusy=true;serialIdleLost=false;diag.complete=false;diag.at=null;diag.settings={};diag.state=null;diag.mpos=null;diag.wpos=null;diag.wco=null;diag.modal=null;diag.version=null;diag.banner=null;updateSerialUI();serialMessage('Consultando estado…');
  try{
   await serialQuery('?','status');
-  if(diag.state!=='Idle')throw Error('La controladora informó '+fmt(diag.state)+'. Solo se permite diagnóstico ampliado en Idle.');
+  if(diag.state!=='Idle'||serialIdleLost)throw Error('La controladora informó '+fmt(diag.state)+'. Solo se permite diagnóstico ampliado en Idle.');
   await serialQuery('$I','ok');if(!isGrbl11())throw Error('No se confirmó GRBL 1.1. No se enviarán más consultas.');
   await serialQuery('$$','ok');if(!Object.keys(diag.settings).length)throw Error('Sin configuraciones GRBL reconocibles.');
   await serialQuery('$G','ok');if(!diag.modal)throw Error('Sin estado modal GRBL reconocido.');
-  await serialQuery('?','status');if(diag.state!=='Idle')throw Error('La controladora dejó de estar Idle.');
+  await serialQuery('?','status');if(diag.state!=='Idle'||serialIdleLost)throw Error('La controladora dejó de estar Idle.');
   diag.complete=true;diag.at=new Date().toISOString();serialMessage('Diagnóstico recibido. No se verificó movimiento, enfoque, seguridad ni potencia óptica reales.');
  }catch(e){diag.at=new Date().toISOString();serialMessage('Diagnóstico parcial: '+e.message);if(serialPort)await disconnectSerial('Diagnóstico interrumpido: '+e.message+'. Puerto cerrado.')}
  finally{serialBusy=false;updateSerialUI()}
