@@ -1,0 +1,77 @@
+'use strict';
+// Pruebas de localización con DOM, canvas y puerto USB simulados.
+// No dependen de paquetes externos ni abren un puerto físico.
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+const html=fs.readFileSync(__dirname+'/../dist/index.html','utf8');
+const src=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const markup=html.split('<script>')[0].replace(/<style>[\s\S]*?<\/style>/g,'');
+const rawText=[...markup.matchAll(/>([^<>]+)</g)].map(m=>m[1]).filter(s=>s.trim());
+const staticNodes=rawText.map(nodeValue=>({nodeValue,isConnected:true,parentElement:{closest:()=>null}}));
+const originalAttrs=[...markup.matchAll(/\b(title|aria-label|placeholder)="([^"]+)"/g)].map(m=>({attr:m[1],original:m[2]}));
+const noop=()=>{};
+function setup(initial=new Map()){
+  const storage=initial, textNodes=staticNodes.map(n=>({...n})), attrs=originalAttrs.map(a=>({isConnected:true,a:a.attr,original:a.original,value:a.original,getAttribute(k){return k===this.a?this.value:null},setAttribute(k,v){if(k===this.a)this.value=v}}));
+  const all=new Map();
+  const draw=new Proxy({measureText:t=>({width:t.length*12})},{get:(o,k)=>k in o?o[k]:noop,set:(o,k,v)=>(o[k]=v,true)});
+  function make(k=''){
+    return {id:k,children:[],checked:false,disabled:false,value:k==='baudRate'?'115200':'',textContent:'',style:{},dataset:{},classList:{toggle:noop},clientWidth:640,clientHeight:640,width:640,height:640,getContext:()=>draw,addEventListener:noop,replaceChildren(...v){this.children=v},append(...v){this.children.push(...v)},querySelector:()=>({}),click:noop,remove:noop};
+  }
+  function el(k){if(!all.has(k))all.set(k,make(k));return all.get(k)}
+  const document={documentElement:{lang:'es-AR'},getElementById:el,createElement:()=>make(),querySelectorAll:s=>s==='[title],[aria-label],[placeholder]'?attrs:[],createTreeWalker(){let i=0;return {nextNode:()=>textNodes[i++]||null}},addEventListener:noop,body:make('body')};
+  const sandbox={document,window:{devicePixelRatio:1,isSecureContext:true,addEventListener:noop},navigator:{language:'en-US'},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},TextEncoder,TextDecoder,setTimeout,clearTimeout,ResizeObserver:class{observe(){}},console,Image:class{},Date,Map,Math,JSON,Number,Object,String,requestAnimationFrame:()=>1,cancelAnimationFrame:noop};
+  vm.createContext(sandbox);vm.runInContext(src,sandbox);
+  const run=s=>vm.runInContext(s,sandbox);
+  return {run,document,el,textNodes,attrs,storage,choose:language=>el('languageSelect').onchange({target:{value:language}}),text:node=>[node.textContent,...node.children.map(n=>typeof n==='string'?n:flatten(n))].join(' ')};
+}
+function flatten(node){return [node.textContent,...node.children.map(n=>typeof n==='string'?n:flatten(n))].join(' ')}
+const neutral=new Set(['0','0%','1','2','3','4','45%','115200 baud','57600 baud','38400 baud','9600 baud','2000 mm/min','CO₂','MDF','X (mm)','Y (mm)','X: — Y: —','STUDIO','TRAZAR','TRAZAR STUDIO · 0.3','SmartCheck','T','✳','↖','↶','↷','╱','▧','▭','○','Castellano (Argentina)','English']);
+let n=0;function test(name,fn){fn();n++;console.log('OK · '+name)}
+test('Primera visita en castellano aunque el navegador esté en inglés',()=>{
+ const s=setup();assert.equal(s.document.documentElement.lang,'es-AR');assert.equal(s.el('languageSelect').value,'es-AR');assert.equal(s.el('stageTitle').textContent,'Editor de diseños');assert.equal(s.el('status').textContent,'Listo · Proyecto de demostración');
+});
+test('Inglés traduce los textos estáticos, etiquetas accesibles y los paneles dinámicos',()=>{
+ const s=setup();s.choose('en');assert.equal(s.document.documentElement.lang,'en');assert.ok(s.textNodes.some(x=>x.nodeValue.trim()==='Open'));assert.ok(s.textNodes.some(x=>x.nodeValue.trim()==='Confirm safety (test)'));assert.ok(s.attrs.some(x=>x.original==='Buscar modelo…'&&x.value==='Search models…'));
+ assert.equal(s.el('stageTitle').textContent,'Design editor');assert.equal(s.el('stageDetail').textContent,'Nominal area of 400 × 400 mm');assert.equal(s.el('pieceWarning').textContent,'Design is within the usable area.');assert.match(flatten(s.el('checkList')),/Machine profile and nominal area/);assert.match(flatten(s.el('catalogList')),/Blue diode/);
+ assert.match(flatten(s.el('profileSummary')),/Generic virtual workbench/);assert.match(s.el('serialCapability').textContent,/Web Serial is unavailable/);assert.equal(s.el('serialStatus').textContent,'No physical connection.');
+});
+test('Cobertura de textos estáticos: cada texto y atributo de la interfaz está traducido o es neutro',()=>{
+ const s=setup();s.choose('en');const uncovered=rawText.map(x=>x.trim()).filter(x=>!neutral.has(x)&&s.run('tr('+JSON.stringify(x)+')')===x);
+ const attrs=originalAttrs.map(x=>x.original).filter(x=>!neutral.has(x)&&s.run('tr('+JSON.stringify(x)+')')===x);
+ assert.deepEqual([...new Set([...uncovered,...attrs])],[]);
+});
+test('Selección persistente localmente; sesión nueva sin preferencia vuelve a castellano',()=>{
+ const s=setup();s.choose('en');assert.equal(JSON.parse(s.storage.get('trazar.language')),'en');assert.equal(setup(s.storage).document.documentElement.lang,'en');assert.equal(setup().document.documentElement.lang,'es-AR');
+ assert.equal(setup(new Map([['trazar.language','"xyz"']])).document.documentElement.lang,'es-AR');
+});
+test('Volver a castellano restaura exactamente los textos y atributos estáticos',()=>{
+ const s=setup();s.choose('en');s.choose('es-AR');assert.equal(s.document.documentElement.lang,'es-AR');assert.deepEqual(s.textNodes.map(x=>x.nodeValue),rawText);assert.deepEqual(s.attrs.map(x=>x.value),originalAttrs.map(x=>x.original));assert.equal(s.el('stageTitle').textContent,'Editor de diseños');
+});
+test('Cambiar idioma no modifica el proyecto, revisión o aprobación virtual',()=>{
+ const s=setup();s.run("virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:true,protection:true};setMode('check');requestFrame();for(let time=0;time<=2500;time+=50)frameTick(time);approveJob()");
+ assert.equal(s.run('approvedOK()'),true);const before=s.run('JSON.stringify({project,revision,framed,approved,virtual})');
+ s.choose('en');assert.equal(s.run('JSON.stringify({project,revision,framed,approved,virtual})'),before);assert.equal(s.run('approvedOK()'),true);assert.equal(s.el('workState').textContent,'Virtually authorized');
+ s.run('startRun();pauseOrContinue()');const paused=s.run('JSON.stringify({project,revision,framed,approved,running})');s.choose('es-AR');assert.equal(s.run('JSON.stringify({project,revision,framed,approved,running})'),paused);assert.equal(s.el('pauseRun').textContent,'Reanudar demostración');
+});
+test('Los textos del diseño no se traducen; el texto de un objeto nuevo sigue el idioma activo',()=>{
+ const s=setup();s.run("add('text',{text:'Madera'})");const original=s.run('JSON.stringify(project.objects)');s.choose('en');assert.equal(s.run('JSON.stringify(project.objects)'),original);
+ assert.match(flatten(s.el('layers')),/Madera/);s.run("add('text')");assert.equal(s.run('current().text'),'Your text');s.choose('es-AR');assert.equal(s.run('current().text'),'Your text');
+});
+test('Perfiles personalizados conservan nombres y tecnología canónica al cambiar de idioma',()=>{
+ const s=setup();
+ s.run("customProfiles.push({id:'custom-abc',brand:'Madera',name:'Texto',w:400,h:400,tech:'Diodo azul',power:null,wave:null,source:null,evidence:'Declarado',module:'Módulo informado por el usuario'});selectProfile('custom-abc')");
+ const p=s.run('JSON.stringify(profileById(project.machineId))');s.choose('en');assert.equal(s.run('JSON.stringify(profileById(project.machineId))'),p);assert.equal(s.run("profileField(profileById(project.machineId),'brand')"),'Madera');assert.equal(s.run("profileField(profileById(project.machineId),'name')"),'Texto');assert.match(flatten(s.el('profileSummary')),/Blue diode/);
+ for(const key of ['Diodo azul','Infrarrojo','CO₂','Fibra','Otra / desconocida'])assert.ok(html.includes('<option value="'+key+'">'+key+'</option>'));
+});
+test('El cambio de idioma no abre, cierra ni escribe en un puerto; datos GRBL y registro bruto intactos',()=>{
+ const s=setup();s.run("serialPort={close:()=>{throw Error('Cierre no autorizado')}};serialWriter={write:()=>{throw Error('Escritura no autorizada')}};$('knownGrbl').checked=true;$('physicalSafe').checked=true;diag.state='Idle';diag.version='1.1h';serialLog('→ ?');serialLog('← <Idle|MPos:0,0,0>');serialLog('Puerto abierto; sin comandos automáticos.');serialMessage('Diagnóstico recibido. No se verificó movimiento, enfoque, seguridad ni potencia óptica reales.')");
+ const before=s.run('JSON.stringify({diag,serialLines})');s.choose('en');assert.equal(s.run('JSON.stringify({diag,serialLines})'),before);assert.equal(s.run('serialConsent()'),true);assert.equal(s.run('serialPort!==null'),true);assert.match(s.el('serialStatus').textContent,/Diagnostics received/);assert.match(s.el('serialLog').textContent,/Port open; no automatic commands/);assert.match(s.el('serialLog').textContent,/<Idle\|MPos:0,0,0>/);
+ s.choose('es-AR');assert.match(flatten(s.el('diagData')),/En reposo \(Idle\)/);assert.equal(s.run('JSON.stringify({diag,serialLines})'),before);
+});
+test('Mensajes dinámicos, errores y estados se traducen sin alterar parámetros',()=>{
+ const s=setup();s.choose('en');
+ s.run("status('Proyecto abierto: dibujo.lasear')");assert.equal(s.el('status').textContent,'Project opened: dibujo.lasear');
+ s.run("serialMessage('Diagnóstico interrumpido: Tiempo de espera agotado; se canceló el diagnóstico.. Puerto cerrado.')");assert.match(s.el('serialStatus').textContent,/Diagnostics interrupted: Timeout; diagnostics cancelled\.. Port closed\./);
+ s.run("status('Configuración virtual aprobada · revisión 42')");assert.equal(s.el('status').textContent,'Virtual configuration approved · revision 42');
+ s.choose('es-AR');assert.equal(s.el('status').textContent,'Configuración virtual aprobada · revisión 42');
+});
+console.log('TOTAL: '+n+' pruebas de idioma aprobadas; DOM y puerto simulados.');

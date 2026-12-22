@@ -30,7 +30,8 @@
 @media(max-width:800px){.right>div{grid-column:1/-1}}
 @media(max-width:550px){.step{flex:1 0 42%}.stagecard{align-items:flex-start;flex-direction:column}}
 
-@media(max-width:1100px){header{height:auto;min-height:65px;flex-wrap:wrap;padding:10px 14px;gap:10px}.actions{margin-left:0;flex-wrap:wrap}.brand{margin-right:auto}main{height:auto!important;min-height:calc(100vh - 96px)}.workcanvas{min-height:360px!important}}
+@media(max-width:1320px){header{height:auto;min-height:65px;flex-wrap:wrap;padding:10px 14px;gap:10px}.actions{margin-left:0;flex-wrap:wrap}.brand{margin-right:auto}main{height:auto!important;min-height:calc(100vh - 96px)}.workcanvas{min-height:360px!important}}
+.language-control{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:12px;white-space:nowrap;margin-left:auto}.language-control select{font-size:12px;max-width:175px}.actions{margin-left:0}@media(max-width:550px){.language-control{margin-left:0}.language-control select{max-width:150px}}
 .machine-btn{display:flex;align-items:center;gap:7px;max-width:270px;overflow:hidden;text-overflow:ellipsis}.machine-btn span:last-child{overflow:hidden;text-overflow:ellipsis}.machine-dot{width:8px;height:8px;border-radius:50%;background:#76c6ff;flex:none}
 dialog{border:1px solid #35495c;border-radius:14px;background:#151e27;color:var(--ink);width:min(1150px,96vw);max-height:94vh;padding:0;box-shadow:0 20px 80px #0008}dialog::backdrop{background:#040a12c9;backdrop-filter:blur(3px)}
 .dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 23px;background:#1a2531;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:2}.dialog-head h2{font-size:21px;margin:0}.dialog-head p{margin:2px 0 0;font-size:13px;color:var(--soft)}
@@ -45,6 +46,7 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
 <header>
  <div class="brand"><div class="mark" aria-hidden="true">✳</div><div><h1>TRAZAR <span>STUDIO</span></h1><div class="subtitle">Versión 0.3 · Web</div></div></div>
  <div class="badge">● Modo virtual</div>
+ <label class="language-control" for="languageSelect"><span>Idioma</span><select id="languageSelect" aria-label="Idioma"><option value="es-AR">Castellano (Argentina)</option><option value="en">English</option></select></label>
  <div class="actions"><button id="machineOpen" class="machine-btn"><span class="machine-dot"></span><span id="machineLabel">Máquina · Virtual</span></button><button id="newProject" title="Nuevo proyecto">Nuevo</button><button id="openProject">Abrir</button><button id="saveProject">Guardar</button><button id="exportDesign" class="primary">Exportar SVG</button></div>
 </header>
 <main>
@@ -139,7 +141,7 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
  <details class="local-actions"><summary>Agregar perfil de máquina propio</summary><div>
  <div class="formrow"><div class="field"><label for="customBrand">Fabricante</label><input id="customBrand" maxlength="50"></div><div class="field"><label for="customName">Modelo</label><input id="customName" maxlength="60"></div></div>
  <div class="formrow"><div class="field"><label for="customW">Área X (mm)</label><input id="customW" type="number" min="50" max="2000" value="400"></div><div class="field"><label for="customH">Área Y (mm)</label><input id="customH" type="number" min="50" max="2000" value="400"></div></div>
- <div class="formrow"><div class="field"><label for="customPower">Potencia óptica (W)</label><input id="customPower" type="number" min="0.1" max="500" step=".1" placeholder="Opcional"></div><div class="field"><label for="customTech">Tecnología</label><select id="customTech"><option>Diodo azul</option><option>Infrarrojo</option><option>CO₂</option><option>Fibra</option><option>Otra / desconocida</option></select></div></div>
+ <div class="formrow"><div class="field"><label for="customPower">Potencia óptica (W)</label><input id="customPower" type="number" min="0.1" max="500" step=".1" placeholder="Opcional"></div><div class="field"><label for="customTech">Tecnología</label><select id="customTech"><option value="Diodo azul">Diodo azul</option><option value="Infrarrojo">Infrarrojo</option><option value="CO₂">CO₂</option><option value="Fibra">Fibra</option><option value="Otra / desconocida">Otra / desconocida</option></select></div></div>
  <div class="field"><label for="customWave">Longitud de onda (nm; opcional)</label><input id="customWave" type="number" min="100" max="20000" placeholder="Sin dato"></div>
  <button id="addCustom" class="wide">Guardar perfil local</button><p id="customMessage" role="status"></p></div></details>
  <details class="local-actions"><summary>Proyectos y configuración local</summary><div><button id="saveLocal" class="wide">Guardar proyecto en este navegador</button><button id="loadLocal" class="wide">Recuperar proyecto local</button><p id="localMessage" role="status">No se guardan autorizaciones ni estados USB.</p></div></details>
@@ -163,6 +165,357 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d');
+// Internacionalización: las frases canónicas permanecen en castellano.
+// Los códigos GRBL, identificadores, diseños del usuario y valores de configuración no se traducen.
+const EN=Object.freeze({
+"Abrir": "Open",
+"Agregar perfil de máquina propio": "Add a custom machine profile",
+"Agregá objetos y arrastralos en el lienzo.": "Add objects and drag them on the canvas.",
+"Ajustar": "Fit",
+"Ajustar lienzo": "Fit canvas",
+"Alto (mm)": "Height (mm)",
+"Ancho (mm)": "Width (mm)",
+"Anodizado": "Anodized metal",
+"Asistente de conexión USB": "USB connection assistant",
+"Buscar modelo": "Search models",
+"Buscar modelo…": "Search models…",
+"Cancelar demostración": "Cancel demonstration",
+"Catálogo de fabricantes y módulos": "Manufacturer and module catalog",
+"Catálogo local · GRBL en modo consulta": "Local catalog · GRBL read-only queries",
+"Centrar diseño en pieza": "Center design on workpiece",
+"Cerrar": "Close",
+"Cerrar ×": "Close ×",
+"Conectar USB": "Connect USB",
+"Configuración aprobada": "Approved configuration",
+"Configurá las condiciones ficticias del escenario. El diagnóstico USB real es independiente.": "Configure simulated scenario conditions. Real USB diagnostics are independent.",
+"Confirmar enfoque (prueba)": "Confirm focus (test)",
+"Confirmar seguridad (prueba)": "Confirm safety (test)",
+"Confirmo que la emisión está deshabilitada físicamente y estoy junto al equipo en reposo.": "I confirm that laser emission is physically disabled and I am beside the idle machine.",
+"Confirmo que mi controladora usa GRBL y conozco el puerto correcto.": "I confirm that my controller uses GRBL and I know the correct port.",
+"Consultar GRBL": "Query GRBL",
+"Continuar a SmartCheck": "Continue to SmartCheck",
+"Contorno": "Outline",
+"Controladora virtual conectada": "Virtual controller connected",
+"Corte (visual)": "Cut (visual only)",
+"Descargar diagnóstico JSON": "Download diagnostic JSON",
+"Desconectar": "Disconnect",
+"Deshacer Ctrl+Z": "Undo Ctrl+Z",
+"Diodo azul": "Blue diode",
+"Diodo": "Diode",
+"Diseño": "Design",
+"Duplicar": "Duplicate",
+"Duplicar objeto": "Duplicate object",
+"Editor de diseños": "Design editor",
+"Ejecución": "Run",
+"Ejecución virtual": "Virtual execution",
+"Eliminar objeto": "Delete object",
+"Elipse": "Ellipse",
+"Encuadre": "Framing",
+"Etapas del flujo": "Workflow stages",
+"Exportar SVG": "Export SVG",
+"Fabricante": "Manufacturer",
+"Fibra": "Fiber",
+"Filtrar fabricante": "Filter manufacturer",
+"Fuera de límites": "Outside bounds",
+"Grabado": "Engraving",
+"Guardar": "Save",
+"Guardar perfil local": "Save local profile",
+"Guardar proyecto en este navegador": "Save project in this browser",
+"Guardar vista PNG": "Save PNG preview",
+"Herramientas": "Tools",
+"Imagen": "Image",
+"Infrarrojo": "Infrared",
+"Iniciar ejecución virtual": "Start virtual execution",
+"La potencia óptica y el modelo no se deducen de GRBL; verificá la etiqueta. Esta versión no permite activar el láser.": "Optical output and model cannot be inferred from GRBL; check the label. This version cannot activate the laser.",
+"Las comprobaciones de máquina y las confirmaciones son ficticias. No verifican equipos físicos.": "Machine checks and confirmations are simulated. They do not verify physical equipment.",
+"Lienzo editable de diseño": "Editable design canvas",
+"Listo · Proyecto de demostración": "Ready · Demo project",
+"Longitud de onda (nm; opcional)": "Wavelength (nm; optional)",
+"Línea": "Line",
+"Madera": "Wood",
+"Margen de seguridad virtual (mm)": "Virtual safety margin (mm)",
+"Material de simulación": "Simulation material",
+"Modelo": "Model",
+"Máquina · Virtual": "Machine · Virtual",
+"Máquinas y diagnóstico": "Machines and diagnostics",
+"No se guardan autorizaciones ni estados USB.": "Authorizations and USB states are not saved.",
+"Nuevo": "New",
+"Nuevo proyecto": "New project",
+"Objetos": "Objects",
+"Opcional": "Optional",
+"Operación": "Operation",
+"Origen virtual referenciado": "Virtual origin referenced",
+"Otra / desconocida": "Other / unknown",
+"Parámetros no calibrados. No envía comandos ni genera G-Code.": "Uncalibrated parameters. No commands or G-code are sent or generated.",
+"Parámetros virtuales": "Virtual parameters",
+"Pasadas": "Passes",
+"Pausar demostración": "Pause demonstration",
+"Pieza virtual": "Virtual workpiece",
+"Pizarra": "Slate",
+"Posición X (mm)": "X position (mm)",
+"Posición Y (mm)": "Y position (mm)",
+"Potencia": "Power",
+"Potencia óptica (W)": "Optical power (W)",
+"Preparando": "Preparing",
+"Progreso virtual": "Virtual progress",
+"Propiedades": "Properties",
+"Proyectos y configuración local": "Projects and local settings",
+"Rectángulo": "Rectangle",
+"Recuperar proyecto local": "Restore local project",
+"Registro de respuestas": "Response log",
+"Rehacer Ctrl+Y": "Redo Ctrl+Y",
+"Relleno": "Fill",
+"Seleccioná un objeto.": "Select an object.",
+"Selección": "Select",
+"Simulación": "Simulation",
+"Simulación conceptual": "Conceptual simulation",
+"Simular alarma": "Simulate alarm",
+"Simular encuadre": "Simulate framing",
+"Simular obstáculo sobre pieza": "Simulate obstacle on workpiece",
+"Sin conexión física.": "No physical connection.",
+"Sin dato": "Not reported",
+"Sin respuestas recibidas.": "No responses received.",
+"Sin verificar": "Not verified",
+"SmartCheck virtual": "Virtual SmartCheck",
+"Solo diagnóstico: la apertura del puerto puede reiniciar algunas controladoras. Verificá el manual, mantené la máquina en reposo, deshabilitá físicamente la emisión de acuerdo con el fabricante y conservá las protecciones. No se mandan órdenes de movimiento ni de grabado.": "Diagnostics only: opening the port may reset some controllers. Check the manual, keep the machine idle, physically disable emission as directed by the manufacturer and keep all protections in place. No motion or engraving commands are sent.",
+"Tecnología": "Technology",
+"Terminación del grabado": "Engraving finish",
+"Texto": "Text",
+"Trayectorias simplificadas y tiempo acelerado, sin predicción de duración real. No se envía G-Code ni se activa el láser.": "Simplified toolpaths and accelerated time; no real duration estimate. No G-code is sent and the laser is not activated.",
+"USB: sin conexión · fabricación virtual": "USB: disconnected · virtual fabrication",
+"Validar configuración": "Validate configuration",
+"Velocidad": "Speed",
+"Velocidad serie (según manual)": "Serial speed (per manual)",
+"Ver simulación": "View simulation",
+"Verificaciones": "Checks",
+"Versión 0.3 · Web": "Version 0.3 · Web",
+"Volver a SmartCheck": "Back to SmartCheck",
+"Volver a simulación": "Back to simulation",
+"Área X (mm)": "X area (mm)",
+"Área Y (mm)": "Y area (mm)",
+"Área virtual de 400 × 400 mm": "Virtual area of 400 × 400 mm",
+"Área útil": "Usable area",
+"● Modo virtual": "● Virtual mode",
+"Idioma": "Language",
+"Cambio deshecho": "Change undone",
+"Cambio rehecho": "Change redone",
+"Tu texto": "Your text",
+"Obstáculo virtual": "Virtual obstacle",
+"Texto vacío": "Empty text",
+"No hay objetos": "No objects",
+"Se abandonó la ejecución virtual": "Virtual execution was abandoned",
+"Simulación y posicionamiento": "Simulation and positioning",
+"Vista material y geometría de la pieza": "Material preview and workpiece geometry",
+"SmartCheck · Preparación del trabajo": "SmartCheck · Job preparation",
+"Verificaciones previas y encuadre virtual": "Preflight checks and virtual framing",
+"Ejecución demostrativa": "Demonstration run",
+"Trayectoria aproximada · Sin emisión láser": "Approximate toolpath · No laser emission",
+"Objeto eliminado": "Object deleted",
+"Objeto duplicado": "Object duplicated",
+"Proyecto exportado": "Project exported",
+"¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.": "Create a new project? Save the current project if needed.",
+"Proyecto nuevo": "New project",
+"Formato de proyecto inválido": "Invalid project format",
+"Perfil de máquina no disponible. Crealo o seleccioná un proyecto compatible.": "Machine profile unavailable. Create it or select a compatible project.",
+"Objeto no compatible": "Unsupported object",
+"Imagen inválida": "Invalid image",
+"El proyecto supera 30 MB": "Project exceeds 30 MB",
+"Importá una imagen PNG, JPG, WEBP o BMP de hasta 6 MB.": "Import a PNG, JPG, WEBP or BMP image up to 6 MB.",
+"No se pudo leer la imagen": "Could not read the image",
+"No se pudo leer el archivo": "Could not read the file",
+"SVG gráfico exportado · No es G-Code": "Graphic SVG exported · Not G-code",
+"Vista previa PNG exportada": "PNG preview exported",
+"Perfil de máquina y área nominal": "Machine profile and nominal area",
+"Seleccioná un perfil del catálogo.": "Select a catalog profile.",
+"Máquina virtual conectada": "Virtual machine connected",
+"Simulá una desconexión para probar el bloqueo.": "Simulate a disconnection to test the interlock.",
+"Origen virtual confirmado": "Virtual origin confirmed",
+"Sin una referencia no se autoriza movimiento.": "Without a reference, virtual motion is not authorized.",
+"Sin alarmas virtuales": "No virtual alarms",
+"Una alarma impide continuar.": "An alarm prevents continuation.",
+"Diseño disponible": "Design available",
+"Agregá al menos un objeto.": "Add at least one object.",
+"Pieza y margen válidos": "Valid workpiece and margin",
+"El área útil debe tener dimensiones positivas.": "The usable area must have positive dimensions.",
+"Diseño dentro del área útil": "Design within usable area",
+"Centrá o ajustá los objetos fuera de límite.": "Center or adjust out-of-bounds objects.",
+"Zona virtual sin obstáculos": "Virtual area clear of obstacles",
+"Un obstáculo virtual activo bloquea el trabajo.": "An active virtual obstacle blocks the job.",
+"Enfoque confirmado (prueba)": "Focus confirmed (test)",
+"Confirmación ficticia; no mide altura real.": "Simulated confirmation; does not measure actual height.",
+"Protecciones confirmadas (prueba)": "Protections confirmed (test)",
+"Confirmación ficticia; no comprueba hardware.": "Simulated confirmation; does not check hardware.",
+"Parámetros virtuales válidos": "Valid virtual parameters",
+"No valida la compatibilidad física con materiales.": "Does not validate physical material compatibility.",
+"Configuración modificada": "Configuration changed",
+"Agregá un diseño para verificarlo.": "Add a design to check it.",
+"El margen no deja un área útil.": "The margin leaves no usable area.",
+"Diseño dentro del área útil.": "Design is within the usable area.",
+"No hay área útil o diseño": "No usable area or design",
+"El diseño es mayor que la pieza útil: no se modificó su tamaño.": "Design exceeds the usable workpiece: its size was not changed.",
+"El diseño no entra. Ampliá la pieza o reducí el diseño.": "The design does not fit. Enlarge the workpiece or reduce the design.",
+"Diseño centrado sin cambiar las dimensiones": "Design centered without resizing",
+"Encuadre virtual completado": "Virtual framing completed",
+"Recorrido rectangular, sin láser real.": "Rectangular path, no physical laser.",
+"Autorizado virtual": "Virtually authorized",
+"Encuadre en curso": "Framing in progress",
+"Encuadre verificado": "Framing verified",
+"Por encuadrar": "Awaiting framing",
+"Pendiente": "Pending",
+"En ejecución virtual": "Virtual run in progress",
+"Pausado": "Paused",
+"Finalizado virtual": "Virtual run finished",
+"Cancelado": "Cancelled",
+"Recorriendo el perímetro virtual…": "Traversing the virtual perimeter…",
+"Resolvé las verificaciones pendientes.": "Resolve the pending checks.",
+"Ejecutá el encuadre virtual.": "Run virtual framing.",
+"Validá la revisión actual.": "Validate the current revision.",
+"Listo para iniciar una demostración.": "Ready to start a demonstration.",
+"Condición virtual modificada; validaciones reiniciadas": "Virtual condition changed; checks reset",
+"Pieza virtual modificada": "Virtual workpiece changed",
+"Recorrido": "Path",
+"Desplazamiento virtual": "Virtual travel",
+"Corte virtual": "Virtual cutting",
+"Grabado virtual": "Virtual engraving",
+"Encuadre virtual": "Virtual framing",
+"Encuadre virtual en curso; no hay movimiento físico": "Virtual framing in progress; no physical motion",
+"Encuadre virtual completado; pendiente autorización": "Virtual framing complete; authorization pending",
+"Demostración en curso": "Demonstration in progress",
+"Demostración pausada": "Demonstration paused",
+"Demostración finalizada": "Demonstration finished",
+"Demostración cancelada": "Demonstration cancelled",
+"Cancelación virtual": "Virtual cancellation",
+"Recorrido virtual completado.": "Virtual path completed.",
+"Reanudar demostración": "Resume demonstration",
+"Configuración virtual ya no válida": "Virtual configuration no longer valid",
+"Trabajo virtual finalizado; repetición requiere nueva validación": "Virtual job finished; a repeat requires revalidation",
+"Cancelación solicitada": "Cancellation requested",
+"Ejecución virtual cancelada; volver a verificar": "Virtual run cancelled; verify again",
+"Banco virtual genérico": "Generic virtual workbench",
+"Sin módulo físico": "No physical module",
+"S9 diodo 5,5 W nominal": "S9 nominal 5.5 W diode",
+"S10 diodo 10 W": "S10 10 W diode",
+"S30 diodo 5 W": "S30 5 W diode",
+"10 W (modelo)": "10 W (model)",
+"Variante 10 W": "10 W variant",
+"A10 Pro V2 diodo 10 W": "A10 Pro V2 10 W diode",
+"Documentado": "Documented",
+"Declarado": "Declared",
+"Módulo informado por el usuario": "User-reported module",
+"Todos los fabricantes": "All manufacturers",
+"No se encontraron perfiles.": "No profiles found.",
+"Potencia no informada": "Power not reported",
+"Sin hardware asociado.": "No associated hardware.",
+"Especificación del fabricante. Compatibilidad física pendiente de prueba.": "Manufacturer specification. Physical compatibility testing is pending.",
+"Datos declarados localmente. Sin verificación documental ni física.": "Locally declared data. Neither documentation nor physical compatibility verified.",
+"Área nominal": "Nominal area",
+"Potencia óptica": "Optical power",
+"Longitud de onda": "Wavelength",
+"Ver ficha técnica oficial": "View official specification",
+"Revisá los campos: fabricante, modelo y área de 50 a 2000 mm.": "Review the manufacturer, model and area fields (50 to 2000 mm).",
+"El navegador no permitió guardar el perfil. Usá otro navegador o revisá almacenamiento.": "The browser could not save the profile. Use another browser or check storage permissions.",
+"Perfil declarado guardado localmente.": "Declared profile saved locally.",
+"Proyecto y configuración guardados en este navegador.": "Project and configuration saved in this browser.",
+"No se pudo guardar localmente. Usá Guardar para descargar el archivo.": "Could not save locally. Use Save to download the file.",
+"No hay proyecto guardado": "No saved project",
+"Proyecto recuperado. Verificaciones nuevas requeridas.": "Project restored. New checks required.",
+"Estado informado": "Reported state",
+"MPos (controladora)": "MPos (controller)",
+"WPos (controladora)": "WPos (controller)",
+"5,5–6 W": "5.5–6 W",
+"Recorrido X/Y configurado": "Configured X/Y travel",
+"Modo láser configurado": "Configured laser mode",
+"Máx. valor S": "Maximum S value",
+"Homing configurado": "Homing configured",
+"Aviso: el recorrido configurado difiere del área nominal del perfil. No se ajusta automáticamente. Revisá manual y configuración.": "Warning: configured travel differs from the nominal profile area. It is not adjusted automatically. Check the manual and settings.",
+"El recorrido configurado coincide numéricamente con el nominal; no certifica el área física.": "Configured travel numerically matches the nominal area; this does not certify the physical area.",
+"Web Serial disponible en este navegador.": "Web Serial is available in this browser.",
+"Web Serial no disponible en este contexto. Abrí la dirección HTTPS en Chrome o Edge de escritorio.": "Web Serial is unavailable here. Open the HTTPS address in desktop Chrome or Edge.",
+"USB: puerto abierto · solo consulta": "USB: port open · read-only queries",
+"La controladora dejó de estar Idle durante el diagnóstico.": "The controller left Idle during diagnostics.",
+"Respuesta demasiado extensa o protocolo no reconocido": "Response too long or protocol not recognized",
+"Conexión interrumpida": "Connection interrupted",
+"Puerto cerrado por interrupción.": "Port closed due to interruption.",
+"Puerto desconectado.": "Port disconnected.",
+"Puerto desconectado": "Port disconnected",
+"Confirmaciones cambiaron; no se abrió el puerto": "Confirmations changed; the port was not opened",
+"Confirmaciones cambiaron": "Confirmations changed",
+"Puerto no disponible para consulta": "Port unavailable for queries",
+"Puerto abierto; sin comandos automáticos.": "Port open; no automatic commands.",
+"Puerto abierto. Esperá que la controladora termine de iniciar; luego consultá GRBL.": "Port open. Wait for the controller to finish starting, then query GRBL.",
+"No se seleccionó un puerto.": "No port selected.",
+"Consulta no autorizada.": "Query not authorized.",
+"Tiempo de espera agotado; se canceló el diagnóstico.": "Timeout; diagnostics cancelled.",
+"Consulta cancelada por cambio de condición.": "Query cancelled due to a change in conditions.",
+"Consultando estado…": "Querying status…",
+"No se confirmó GRBL 1.1. No se enviarán más consultas.": "GRBL 1.1 was not confirmed. No further queries will be sent.",
+"Sin configuraciones GRBL reconocibles.": "No recognizable GRBL settings.",
+"Sin estado modal GRBL reconocido.": "No recognized GRBL modal state.",
+"La controladora dejó de estar Idle.": "The controller left Idle.",
+"Diagnóstico recibido. No se verificó movimiento, enfoque, seguridad ni potencia óptica reales.": "Diagnostics received. Physical motion, focus, safety and optical power were not verified.",
+"Confirmación retirada. Puerto cerrado.": "Confirmation withdrawn. Port closed.",
+"USB desconectado. No se reanuda automáticamente.": "USB disconnected. No automatic resume."
+});
+const LANGUAGE_KEY='trazar.language';
+let language='es-AR';
+try{if(JSON.parse(localStorage.getItem(LANGUAGE_KEY))==='en')language='en'}catch{}
+const staticText=[],staticAttrs=[];
+const liveMessages=new Map([['status','Listo · Proyecto de demostración'],['serialStatus','Sin conexión física.'],['localMessage','No se guardan autorizaciones ni estados USB.']]);
+function tr(value){
+ const s=String(value??'');if(language!=='en')return s;
+ if(Object.hasOwn(EN,s))return EN[s];
+ let m;
+ if(m=s.match(/^Área nominal de (.+) mm$/))return 'Nominal area of '+m[1]+' mm';
+ if(m=s.match(/^Pieza y simulación · (.+)$/))return 'Workpiece and simulation · '+m[1];
+ if(m=s.match(/^Verificaciones virtuales · (.+)$/))return 'Virtual checks · '+m[1];
+ if(m=s.match(/^(Editor de diseños|Simulación y posicionamiento|SmartCheck · Preparación del trabajo|Ejecución demostrativa) · Modo virtual$/))return tr(m[1])+' · Virtual mode';
+ if(m=s.match(/^(Texto|Rectángulo|Elipse|Línea|Imagen) agregado$/))return tr(m[1])+' added';
+ if(m=s.match(/^Proyecto abierto: (.*)$/))return 'Project opened: '+m[1];
+ if(m=s.match(/^No se pudo abrir: (.*)$/))return 'Could not open: '+tr(m[1]);
+ if(m=s.match(/^(\d+) objeto\(s\) fuera del área útil\.$/))return m[1]+' object(s) outside the usable area.';
+ if(m=s.match(/^(Corte virtual|Grabado virtual) · pasada (.+)$/))return tr(m[1])+' · pass '+m[2];
+ if(m=s.match(/^Configuración virtual aprobada · revisión (.+)$/))return 'Virtual configuration approved · revision '+m[1];
+ if(m=s.match(/^(\d+) objetos · (.+) · (\d+) pasada\(s\) · pieza (.+)$/))return m[1]+' objects · '+m[2]+' · '+m[3]+' pass(es) · workpiece '+m[4];
+ if(m=s.match(/^Perfil seleccionado · (.*) · geometría conservada; revisá límites$/))return 'Profile selected · '+(m[1]==='Simulación Banco virtual genérico'?'Simulation Generic virtual workbench':m[1])+' · geometry preserved; check bounds';
+ if(m=s.match(/^(\d+) perfiles · (\d+) fabricantes documentados$/))return m[1]+' profiles · '+m[2]+' documented manufacturers';
+ if(m=s.match(/^Módulo: (.*)$/))return 'Module: '+tr(m[1]);
+ if(m=s.match(/^Fuente consultada (.*)\.$/))return 'Source consulted '+m[1]+'.';
+ if(m=s.match(/^La controladora informó (.*?)\. Solo se permite diagnóstico ampliado en Idle\.$/))return 'Controller reported '+m[1]+'. Extended diagnostics are allowed only in Idle.';
+ if(m=s.match(/^Diagnóstico interrumpido: (.*?)\. Puerto cerrado\.$/))return 'Diagnostics interrupted: '+tr(m[1])+'. Port closed.';
+ for(const [es,en] of [['Controladora informó ','Controller reported '],['Lectura interrumpida: ','Read interrupted: '],['No se pudo abrir el puerto: ','Could not open port: '],['No se pudo conectar: ','Could not connect: '],['No se pudo escribir al puerto: ','Could not write to port: '],['Diagnóstico parcial: ','Partial diagnostics: ']])if(s.startsWith(es))return en+tr(s.slice(es.length));
+ return s;
+}
+function captureStaticText(){
+ if(typeof document.createTreeWalker!=='function')return;
+ const walker=document.createTreeWalker(document.body,4);
+ let n;
+ while(n=walker.nextNode()){
+  if(n.parentElement?.closest('script,style'))continue;
+  const source=n.nodeValue,trimmed=source.trim();
+  if(Object.hasOwn(EN,trimmed))staticText.push({n,source,trimmed});
+ }
+ for(const el of document.querySelectorAll('[title],[aria-label],[placeholder]'))for(const a of ['title','aria-label','placeholder']){
+  const original=el.getAttribute(a);if(original&&Object.hasOwn(EN,original))staticAttrs.push({el,a,original});
+ }
+}
+function paintStatic(){
+ for(const {n,source,trimmed} of staticText)if(n.isConnected)n.nodeValue=source.replace(trimmed,tr(trimmed));
+ for(const {el,a,original} of staticAttrs)if(el.isConnected)el.setAttribute(a,tr(original));
+}
+function uiMessage(id,source){liveMessages.set(id,source);$(id).textContent=tr(source)}
+function paintMessages(){for(const [id,source] of liveMessages)$(id).textContent=tr(source)}
+function updateLanguage(value,persist=true){
+ language=value==='en'?'en':'es-AR';
+ if(document.documentElement)document.documentElement.lang=language;
+ $('languageSelect').value=language;
+ if(persist){try{localStorage.setItem(LANGUAGE_KEY,JSON.stringify(language))}catch{}}
+ paintStatic();
+ // Redibujar solo la presentación: no cambiar proyecto, perfil, revisión, aprobación ni puerto.
+ syncLayers();syncPiece();syncProfileHeader();renderStageTitle();syncWorkflow();
+ renderFilters();renderCatalog();renderProfile();updateSerialUI();paintMessages();paintSerialLog();render();
+}
+captureStaticText();
+
 const materials={wood:{bg:'#d7b27d',ink:'#3c200d'},mdf:{bg:'#b78c61',ink:'#2e180c'},slate:{bg:'#454d53',ink:'#e1dfd3'},metal:{bg:'#262b30',ink:'#e1e9ec'}};
 const label={text:'Texto',rect:'Rectángulo',ellipse:'Elipse',line:'Línea',image:'Imagen'};
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n)), copy=v=>JSON.parse(JSON.stringify(v)), finite=(v,f)=>Number.isFinite(Number(v))?Number(v):f;
@@ -170,7 +523,7 @@ const defaultPiece=(w=400,h=400)=>({x:w*.1,y:h*.225,w:w*.8,h:h*.55,margin:Math.m
 let project={version:3,machineId:'virtual',width:400,height:400,material:'wood',power:45,speed:2000,passes:1,piece:defaultPiece(),objects:[]}, selected=null, mode='design', undoStack=[], redoStack=[], drag=null, seq=0, cache=new Map();
 let virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false}, revision=0, framed=null, approved=null, running=null, animationId=null, framing=null;
 const controlIds={connected:'virtualConnected',homed:'virtualHomed',alarm:'virtualAlarm',obstacle:'virtualObstacle',focus:'virtualFocus',protection:'virtualProtection'};
-const status=s=>{$('status').textContent=s};
+const status=s=>uiMessage('status',s);
 function id(){return 'obj-'+Date.now().toString(36)+'-'+(++seq)}
 function current(){return project.objects.find(o=>o.id===selected)}
 function snap(){return JSON.stringify(project)}
@@ -179,7 +532,7 @@ function buttons(){$('undo').disabled=!undoStack.length;$('redo').disabled=!redo
 function restore(s){invalidateProject();project=JSON.parse(s);if(!current())selected=null;sync()}
 function undo(){if(undoStack.length){redoStack.push(snap());restore(undoStack.pop());status('Cambio deshecho')}}
 function redo(){if(redoStack.length){undoStack.push(snap());restore(redoStack.pop());status('Cambio rehecho')}}
-function defaults(type,extra={}){let w=Math.min(project.width,type==='text'?125:type==='line'?100:95),h=Math.min(project.height,type==='text'?22:type==='line'?45:75);return {id:id(),type,x:Math.round((project.width-w)/2),y:Math.round((project.height-h)/2),w,h,text:'Tu texto',operation:'engrave',fill:'outline',...extra}}
+function defaults(type,extra={}){let w=Math.min(project.width,type==='text'?125:type==='line'?100:95),h=Math.min(project.height,type==='text'?22:type==='line'?45:75);return {id:id(),type,x:Math.round((project.width-w)/2),y:Math.round((project.height-h)/2),w,h,text:tr('Tu texto'),operation:'engrave',fill:'outline',...extra}}
 function demo(){project.objects=[defaults('rect',{x:60,y:110,w:280,h:180,operation:'cut'}),defaults('ellipse',{x:78,y:183,w:22,h:22,operation:'cut'}),defaults('text',{x:112,y:155,w:200,h:30,text:'TRAZAR STUDIO'}),defaults('text',{x:108,y:194,w:205,h:38,text:'ARGENTINA'}),defaults('line',{x:151,y:245,w:120,h:1})];selected=null;sync()}
 function textFont(o,c=ctx){let size=o.h*.82;c.font='700 '+size+'px system-ui, sans-serif';let text=o.text||' ';const tw=c.measureText(text).width;if(tw>o.w){size=size*o.w/tw;c.font='700 '+size+'px system-ui, sans-serif'}return size}
 function getImage(src){if(!cache.has(src)){const im=new Image();im.onload=()=>render();im.src=src;cache.set(src,im)}return cache.get(src)}
@@ -198,7 +551,7 @@ function renderTo(c,w,h,view,selection=false){
  c.strokeStyle=sim?'#b2c4c8':'#9ab2c4';c.lineWidth=.9;c.strokeRect(p.x,p.y,p.w,p.h);
  if(p.w>2*p.margin&&p.h>2*p.margin){c.save();c.strokeStyle=sim?'#51d49a':'#16864e';c.setLineDash([4,2]);c.strokeRect(p.x+p.margin,p.y+p.margin,p.w-2*p.margin,p.h-2*p.margin);c.restore()}
  for(const o of project.objects){objectDraw(c,o,sim);if(!objectFits(o)){c.save();c.setLineDash([3,3]);c.strokeStyle='#f05252';c.lineWidth=1.7;c.strokeRect(o.x-.6,o.y-.6,o.w+1.2,o.h+1.2);c.restore()}}
- if(selection&&virtual.obstacle){let q=obstacleBox();c.fillStyle='#ec5f5770';c.fillRect(q.x,q.y,q.w,q.h);c.strokeStyle='#f36d65';c.lineWidth=1.4;c.strokeRect(q.x,q.y,q.w,q.h);c.font='8px system-ui';c.fillStyle='#fff';c.fillText('Obstáculo virtual',q.x+2,q.y+10)}
+ if(selection&&virtual.obstacle){let q=obstacleBox();c.fillStyle='#ec5f5770';c.fillRect(q.x,q.y,q.w,q.h);c.strokeStyle='#f36d65';c.lineWidth=1.4;c.strokeRect(q.x,q.y,q.w,q.h);c.font='8px system-ui';c.fillStyle='#fff';c.fillText(tr('Obstáculo virtual'),q.x+2,q.y+10)}
  let o=current();if(selection&&view==='design'&&o){c.save();c.strokeStyle='#1688cc';c.lineWidth=1;c.setLineDash([4,3]);c.strokeRect(o.x-2,o.y-2,o.w+4,o.h+4);c.setLineDash([]);c.fillStyle='#1688cc';c.fillRect(o.x+o.w-2,o.y+o.h-2,4,4);c.restore()}
  if(selection&&view!=='design'&&mode!=='run'&&(framed===revision||framing)){let b=bounds();if(b){c.strokeStyle='#65c7ff';c.lineWidth=1.6;c.setLineDash([5,3]);c.strokeRect(b.x,b.y,b.w,b.h);c.setLineDash([]);if(framing){let pt=positionAt(framing.plan,framing.distance);headMarker(c,pt)}}}
  if(selection&&mode==='run'&&running){c.save();c.strokeStyle='#76c6ff';c.lineWidth=.9;c.globalAlpha=.7;let remaining=running.distance;for(let seg of running.plan.segments){if(remaining<=0)break;let t=Math.min(1,remaining/seg.len);c.beginPath();c.moveTo(seg.a.x,seg.a.y);c.lineTo(seg.a.x+(seg.b.x-seg.a.x)*t,seg.a.y+(seg.b.y-seg.a.y)*t);if(!seg.travel)c.stroke();remaining-=seg.len}c.restore();if(running.state!=='cancelled'){headMarker(c,positionAt(running.plan,running.distance))}}
@@ -206,15 +559,16 @@ function renderTo(c,w,h,view,selection=false){
 function headMarker(c,pt){if(!pt)return;c.save();c.fillStyle='#75c6ff';c.strokeStyle='#082837';c.lineWidth=1.2;c.beginPath();c.arc(pt.x,pt.y,4,0,Math.PI*2);c.fill();c.stroke();c.restore()}
 function render(){renderTo(ctx,canvas.width,canvas.height,mode,true)}
 function sizeCanvas(){let holder=$('holder'),w=Math.max(120,holder.clientWidth),h=Math.max(120,holder.clientHeight),scale=Math.min(w/project.width,h/project.height),cw=Math.floor(project.width*scale),ch=Math.floor(project.height*scale),d=Math.min(window.devicePixelRatio||1,2);canvas.style.width=cw+'px';canvas.style.height=ch+'px';canvas.width=Math.max(1,Math.round(cw*d));canvas.height=Math.max(1,Math.round(ch*d));render()}
-function syncLayers(){const list=$('layers');list.replaceChildren();$('objectCount').textContent=project.objects.length;[...project.objects].reverse().forEach(o=>{let b=document.createElement('button');b.className='layer'+(o.id===selected?' selected':'');b.dataset.object=o.id;let dot=document.createElement('span');dot.className='dot'+(o.operation==='cut'?' cut':'');let t=document.createElement('span');t.textContent=o.type==='text'?(o.text||'Texto vacío'):label[o.type];b.append(dot,t);b.onclick=()=>{selected=o.id;setMode('design');sync()};list.append(b)});if(!project.objects.length){let n=document.createElement('div');n.className='muted';n.textContent='No hay objetos';list.append(n)}}
+function syncLayers(){const list=$('layers');list.replaceChildren();$('objectCount').textContent=project.objects.length;[...project.objects].reverse().forEach(o=>{let b=document.createElement('button');b.className='layer'+(o.id===selected?' selected':'');b.dataset.object=o.id;let dot=document.createElement('span');dot.className='dot'+(o.operation==='cut'?' cut':'');let t=document.createElement('span');t.textContent=o.type==='text'?(o.text||tr('Texto vacío')):tr(label[o.type]);b.append(dot,t);b.onclick=()=>{selected=o.id;setMode('design');sync()};list.append(b)});if(!project.objects.length){let n=document.createElement('div');n.className='muted';n.textContent=tr('No hay objetos');list.append(n)}}
 function syncProps(){let o=current();$('properties').classList.toggle('hidden',!o);$('noSelection').classList.toggle('hidden',!!o);if(!o)return;$('textField').classList.toggle('hidden',o.type!=='text');$('shapeFillField').classList.toggle('hidden',!['rect','ellipse'].includes(o.type));$('objectText').value=o.text||'';for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH']])$(f).value=Math.round(o[k]*10)/10;$('shapeFill').value=o.fill;$('operation').value=o.operation;$('operation').querySelector('option[value=cut]').disabled=['text','image'].includes(o.type)}
 function syncSettings(){for(let k of ['power','speed','passes'])$(k).value=project[k];$('powerOut').textContent=project.power+'%';$('speedOut').textContent=project.speed+' mm/min';$('passesOut').textContent=project.passes;document.querySelectorAll('[data-material]').forEach(b=>b.classList.toggle('selected',b.dataset.material===project.material))}
 function sync(){syncLayers();syncProps();syncSettings();syncPiece();syncWorkflow();syncProfileHeader();buttons();sizeCanvas()}
 function setMode(v){if(v==='run'&&!running)return;if(framing&&v!=='check'){invalidate()}if(mode==='run'&&v!=='run'&&running&&['running','paused'].includes(running.state))cancelRun('Se abandonó la ejecución virtual');mode=v;if(v!=='design')selected=null;
  for(const [k,n] of [['design','designMode'],['sim','simMode'],['check','checkMode'],['run','runMode']])$(n).classList.toggle('selected',v===k);
  $('editPanel').classList.toggle('hidden',!['design','sim'].includes(v));$('checkPanel').classList.toggle('hidden',v!=='check');$('runPanel').classList.toggle('hidden',v!=='run');
- const desc={design:['Editor de diseños','Área nominal de '+project.width+' × '+project.height+' mm'],sim:['Simulación y posicionamiento','Vista material y geometría de la pieza'],check:['SmartCheck · Preparación del trabajo','Verificaciones previas y encuadre virtual'],run:['Ejecución demostrativa','Trayectoria aproximada · Sin emisión láser']};
- $('stageTitle').textContent=desc[v][0];$('stageDetail').textContent=desc[v][1];syncProps();syncLayers();buttons();syncWorkflow();render();status(desc[v][0]+' · Modo virtual')}
+ renderStageTitle();syncProfileHeader();syncProps();syncLayers();buttons();syncWorkflow();render();status(stageLabels[v]+' · Modo virtual')}
+const stageLabels={design:'Editor de diseños',sim:'Simulación y posicionamiento',check:'SmartCheck · Preparación del trabajo',run:'Ejecución demostrativa'};
+function renderStageTitle(){$('stageTitle').textContent=tr(stageLabels[mode])}
 function add(type,extra){checkpoint();let o=defaults(type,extra);project.objects.push(o);selected=o.id;setMode('design');sync();status(label[type]+' agregado')}
 function remove(){if(mode!=='design'||!current())return;checkpoint();project.objects=project.objects.filter(o=>o.id!==selected);selected=null;sync();status('Objeto eliminado')}
 function updateProp(k,v){let o=current();if(!o)return;checkpoint();if(['x','y','w','h'].includes(k)){v=finite(v,o[k]);if(k==='x')v=clamp(v,0,Math.max(0,project.width-o.w));if(k==='y')v=clamp(v,0,Math.max(0,project.height-o.h));if(k==='w')v=clamp(v,1,Math.max(1,project.width-o.x));if(k==='h')v=clamp(v,1,Math.max(1,project.height-o.y))}o[k]=v;sync()}
@@ -230,14 +584,14 @@ for(let k of ['power','speed','passes']){let before=null;$(k).addEventListener('
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
 function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function save(){download(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}),'proyecto.lasear');status('Proyecto exportado')}
-$('saveProject').onclick=save;$('newProject').onclick=()=>{if(project.objects.length&&!confirm('¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.'))return;checkpoint();project.objects=[];project.piece=defaultPiece(project.width,project.height);virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;setMode('design');sync();status('Proyecto nuevo')};
+$('saveProject').onclick=save;$('newProject').onclick=()=>{if(project.objects.length&&!confirm(tr('¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.')))return;checkpoint();project.objects=[];project.piece=defaultPiece(project.width,project.height);virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;setMode('design');sync();status('Proyecto nuevo')};
 $('openProject').onclick=()=>$('projectFile').click();
 const imageRE=/^data:image\/(png|jpeg|webp|bmp);base64,[A-Za-z0-9+/=]+$/i;
 function validate(p){if(!p||![1,2,3].includes(p.version)||!Array.isArray(p.objects)||p.objects.length>500)throw Error('Formato de proyecto inválido');let profile=profileById(p.version===3?p.machineId:'virtual');if(!profile)throw Error('Perfil de máquina no disponible. Crealo o seleccioná un proyecto compatible.');let q={version:3,machineId:profile.id,width:profile.w,height:profile.h,material:Object.hasOwn(materials,p.material)?p.material:'wood',power:clamp(finite(p.power,45),5,100),speed:clamp(finite(p.speed,2000),500,6000),passes:Math.round(clamp(finite(p.passes,1),1,5)),objects:[]};q.piece=normalizePiece(p.version>=2?p.piece:defaultPiece(q.width,q.height),q);
  for(let a of p.objects){if(!a||!['text','rect','ellipse','line','image'].includes(a.type))throw Error('Objeto no compatible');let o=defaults(a.type,{x:clamp(finite(a.x,0),0,2000),y:clamp(finite(a.y,0),0,2000)});o.w=clamp(finite(a.w,50),1,2000);o.h=clamp(finite(a.h,30),1,2000);o.text=String(a.text||'').slice(0,100);o.operation=a.operation==='cut'&&!['image','text'].includes(a.type)?'cut':'engrave';o.fill=a.fill==='fill'?'fill':'outline';if(a.type==='image'){if(typeof a.src!=='string'||a.src.length>10e6||!imageRE.test(a.src))throw Error('Imagen inválida');o.src=a.src}q.objects.push(o)}return q}
-$('projectFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>30e6)throw Error('El proyecto supera 30 MB');let p=validate(JSON.parse(await f.text()));checkpoint();project=p;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;sync();setMode('design');status('Proyecto abierto: '+f.name)}catch(err){alert('No se pudo abrir: '+err.message)}e.target.value=''};
+$('projectFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>30e6)throw Error('El proyecto supera 30 MB');let p=validate(JSON.parse(await f.text()));checkpoint();project=p;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;sync();setMode('design');status('Proyecto abierto: '+f.name)}catch(err){alert(tr('No se pudo abrir: '+err.message))}e.target.value=''};
 $('importImage').onclick=()=>$('imageFile').click();
-$('imageFile').onchange=e=>{let f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6||!/^image\/(png|jpeg|webp|bmp)$/.test(f.type)){alert('Importá una imagen PNG, JPG, WEBP o BMP de hasta 6 MB.');return}let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let ratio=im.width/im.height,side=Math.min(140,project.width,project.height),w=ratio>=1?side:side*ratio,h=ratio>=1?side/ratio:side;add('image',{src:r.result,w,h,x:(project.width-w)/2,y:(project.height-h)/2})};im.onerror=()=>alert('No se pudo leer la imagen');im.src=r.result};r.onerror=()=>alert('No se pudo leer el archivo');r.readAsDataURL(f)};
+$('imageFile').onchange=e=>{let f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6||!/^image\/(png|jpeg|webp|bmp)$/.test(f.type)){alert(tr('Importá una imagen PNG, JPG, WEBP o BMP de hasta 6 MB.'));return}let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let ratio=im.width/im.height,side=Math.min(140,project.width,project.height),w=ratio>=1?side:side*ratio,h=ratio>=1?side/ratio:side;add('image',{src:r.result,w,h,x:(project.width-w)/2,y:(project.height-h)/2})};im.onerror=()=>alert(tr('No se pudo leer la imagen'));im.src=r.result};r.onerror=()=>alert(tr('No se pudo leer el archivo'));r.readAsDataURL(f)};
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[m]));
 function makeSVG(){let shapes=project.objects.map(o=>{let color=o.operation==='cut'?'#d34f55':'#283f53',fill=o.fill==='fill'&&o.operation!=='cut'?color:'none';let attrs=' stroke="'+color+'" stroke-width="1.35" fill="'+fill+'"';if(o.type==='rect')return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'"'+attrs+'/>';if(o.type==='ellipse')return '<ellipse cx="'+(o.x+o.w/2)+'" cy="'+(o.y+o.h/2)+'" rx="'+o.w/2+'" ry="'+o.h/2+'"'+attrs+'/>';if(o.type==='line')return '<line x1="'+o.x+'" y1="'+o.y+'" x2="'+(o.x+o.w)+'" y2="'+(o.y+o.h)+'"'+attrs+'/>';if(o.type==='text'){ctx.save();let font=textFont(o);ctx.restore();return '<text x="'+o.x+'" y="'+(o.y+o.h/2)+'" dominant-baseline="central" font-family="system-ui, sans-serif" font-weight="700" font-size="'+font+'" fill="'+color+'">'+esc(o.text)+'</text>'}if(o.type==='image'&&imageRE.test(o.src))return '<image x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" href="'+esc(o.src)+'"/>';return ''}).join('\n');return '<svg xmlns="http://www.w3.org/2000/svg" width="'+project.width+'mm" height="'+project.height+'mm" viewBox="0 0 '+project.width+' '+project.height+'">\n<!-- Diseño gráfico, no instrucciones de corte -->\n'+shapes+'\n</svg>'}
 $('exportDesign').onclick=()=>{download(new Blob([makeSVG()],{type:'image/svg+xml'}),'diseno-trazar.svg');status('SVG gráfico exportado · No es G-Code')};
@@ -286,12 +640,12 @@ function syncPiece(){
  for(let n of ['pieceX','pieceW','objX','objW'])$(n).max=project.width;for(let n of ['pieceY','pieceH','objY','objH'])$(n).max=project.height;
  for(const [k,n] of [['x','pieceX'],['y','pieceY'],['w','pieceW'],['h','pieceH'],['margin','pieceMargin']])$(n).value=Math.round(p[k]*10)/10;
  let b=bounds(),msg=!b?'Agregá un diseño para verificarlo.':!pieceValid()?'El margen no deja un área útil.':allFit()?'Diseño dentro del área útil.':project.objects.filter(o=>!objectFits(o)).length+' objeto(s) fuera del área útil.';
- $('pieceWarning').textContent=msg;$('pieceWarning').classList.toggle('bad',!allFit());$('centerDesign').disabled=!b||!pieceValid()
+ $('pieceWarning').textContent=tr(msg);$('pieceWarning').classList.toggle('bad',!allFit());$('centerDesign').disabled=!b||!pieceValid()
 }
 function centerDesign(){
  let b=bounds(),p=project.piece;
  if(!b||!pieceValid()){status('No hay área útil o diseño');return false}
- if(b.w>p.w-2*p.margin+1e-7||b.h>p.h-2*p.margin+1e-7){status('El diseño es mayor que la pieza útil: no se modificó su tamaño.');$('pieceWarning').textContent='El diseño no entra. Ampliá la pieza o reducí el diseño.';return false}
+ if(b.w>p.w-2*p.margin+1e-7||b.h>p.h-2*p.margin+1e-7){status('El diseño es mayor que la pieza útil: no se modificó su tamaño.');$('pieceWarning').textContent=tr('El diseño no entra. Ampliá la pieza o reducí el diseño.');return false}
  let dx=p.x+p.w/2-b.x-b.w/2,dy=p.y+p.h/2-b.y-b.h/2;
  checkpoint();project.objects.forEach(o=>{o.x+=dx;o.y+=dy});sync();status('Diseño centrado sin cambiar las dimensiones');return true
 }
@@ -302,16 +656,16 @@ function syncWorkflow(){
  const list=$('checkList');list.replaceChildren();for(const check of all){
  let row=document.createElement('div');row.className='checkrow'+(check.ok?' ok':'');
  let icon=document.createElement('span');icon.className='checkmark';icon.textContent=check.ok?'✓':'!';
- let info=document.createElement('div'),title=document.createElement('b');title.textContent=check.label;info.append(title);
- if(!check.ok){let small=document.createElement('small');small.textContent=check.why;info.append(small)}
+ let info=document.createElement('div'),title=document.createElement('b');title.textContent=tr(check.label);info.append(title);
+ if(!check.ok){let small=document.createElement('small');small.textContent=tr(check.why);info.append(small)}
  row.append(icon,info);list.append(row)
  }
- $('workState').textContent=valid?'Autorizado virtual':framing?'Encuadre en curso':verified?'Encuadre verificado':ok?'Por encuadrar':'Pendiente';$('workState').className='statepill '+(valid||verified?'ok':ok?'':'bad');
- if(mode==='run'&&running){$('workState').textContent={running:'En ejecución virtual',paused:'Pausado',finished:'Finalizado virtual',cancelled:'Cancelado'}[running.state];$('workState').className='statepill '+(running.state==='finished'?'ok':running.state==='cancelled'?'bad':'')}
+ $('workState').textContent=tr(valid?'Autorizado virtual':framing?'Encuadre en curso':verified?'Encuadre verificado':ok?'Por encuadrar':'Pendiente');$('workState').className='statepill '+(valid||verified?'ok':ok?'':'bad');
+ if(mode==='run'&&running){$('workState').textContent=tr({running:'En ejecución virtual',paused:'Pausado',finished:'Finalizado virtual',cancelled:'Cancelado'}[running.state]);$('workState').className='statepill '+(running.state==='finished'?'ok':running.state==='cancelled'?'bad':'')}
  $('simMode').classList.toggle('complete',allFit());$('checkMode').classList.toggle('complete',valid);
  $('doFrame').disabled=!ok||!!framing;$('approveJob').disabled=!verified||!!framing;$('startVirtual').disabled=!valid||!!framing;
  $('runMode').disabled=!running;
- $('checkHint').textContent=framing?'Recorriendo el perímetro virtual…':!ok?'Resolvé las verificaciones pendientes.':!verified?'Ejecutá el encuadre virtual.':!valid?'Validá la revisión actual.':'Listo para iniciar una demostración.';
+ $('checkHint').textContent=tr(framing?'Recorriendo el perímetro virtual…':!ok?'Resolvé las verificaciones pendientes.':!verified?'Ejecutá el encuadre virtual.':!valid?'Validá la revisión actual.':'Listo para iniciar una demostración.');
  if(running)syncRun()
 }
 function setVirtual(k,value){if(!Object.hasOwn(virtual,k))return;invalidate();virtual[k]=!!value;if(['connected','homed','alarm','obstacle'].includes(k)){virtual.focus=false;virtual.protection=false}sync();status('Condición virtual modificada; validaciones reiniciadas')}
@@ -379,10 +733,10 @@ function startRun(){
 function syncRun(){
  if(!running)return;let r=running,percent=Math.round(100*clamp(r.distance/r.plan.total,0,1));
  let labels={running:'Demostración en curso',paused:'Demostración pausada',finished:'Demostración finalizada',cancelled:'Demostración cancelada'};
- $('runStatus').textContent=labels[r.state];$('runStatus').className='statepill '+(r.state==='finished'?'ok':r.state==='cancelled'?'bad':'');$('runPercent').textContent=percent+'%';$('runBar').style.width=percent+'%';
- let point=positionAt(r.plan,r.distance);$('runDetail').textContent=r.state==='cancelled'?(r.reason||'Cancelación virtual'):r.state==='finished'?'Recorrido virtual completado.':(point?.kind||'Preparando')+' · X '+Math.round(point?.x||0)+' / Y '+Math.round(point?.y||0)+' mm';
- $('runConfig').textContent=r.project.objects.length+' objetos · '+r.project.power+'% · '+r.project.speed+' mm/min · '+r.project.passes+' pasada(s) · pieza '+r.project.piece.w+' × '+r.project.piece.h+' mm';
- $('pauseRun').disabled=!['running','paused'].includes(r.state);$('pauseRun').textContent=r.state==='paused'?'Reanudar demostración':'Pausar demostración';$('stopRun').disabled=!['running','paused'].includes(r.state)
+ $('runStatus').textContent=tr(labels[r.state]);$('runStatus').className='statepill '+(r.state==='finished'?'ok':r.state==='cancelled'?'bad':'');$('runPercent').textContent=percent+'%';$('runBar').style.width=percent+'%';
+ let point=positionAt(r.plan,r.distance);$('runDetail').textContent=r.state==='cancelled'?tr(r.reason||'Cancelación virtual'):r.state==='finished'?tr('Recorrido virtual completado.'):tr(point?.kind||'Preparando')+' · X '+Math.round(point?.x||0)+' / Y '+Math.round(point?.y||0)+' mm';
+ $('runConfig').textContent=tr(r.project.objects.length+' objetos · '+r.project.power+'% · '+r.project.speed+' mm/min · '+r.project.passes+' pasada(s) · pieza '+r.project.piece.w+' × '+r.project.piece.h+' mm');
+ $('pauseRun').disabled=!['running','paused'].includes(r.state);$('pauseRun').textContent=tr(r.state==='paused'?'Reanudar demostración':'Pausar demostración');$('stopRun').disabled=!['running','paused'].includes(r.state)
 }
 function animateRun(){animationId=requestAnimationFrame(runTick)}
 function runTick(t){
@@ -424,10 +778,12 @@ let customProfiles=Array.isArray(stored)?stored.filter(validCustom).slice(0,50).
 const profiles=()=>[...documentedProfiles,...customProfiles];
 function profileById(id){return profiles().find(p=>p.id===id)}
 function node(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e}
+function profileField(m,k){const v=m[k];return v==null?v:(m.id.startsWith('custom-')&&['name','brand','power','wave'].includes(k)?v:tr(v))}
+function profileDisplayName(m){return profileField(m,'brand')+' '+profileField(m,'name')}
 function syncProfileHeader(){
  const m=profileById(project.machineId)||documentedProfiles[0];
- $('machineLabel').textContent=m.id==='virtual'?'Máquina · Virtual':m.brand+' '+m.name;
- $('stageDetail').textContent=mode==='design'?'Área nominal de '+project.width+' × '+project.height+' mm':mode==='sim'?'Pieza y simulación · '+project.width+' × '+project.height+' mm':mode==='check'?'Verificaciones virtuales · '+m.brand+' '+m.name:'Trayectoria aproximada · Sin emisión láser';
+ $('machineLabel').textContent=m.id==='virtual'?tr('Máquina · Virtual'):profileDisplayName(m);
+ $('stageDetail').textContent=tr(mode==='design'?'Área nominal de '+project.width+' × '+project.height+' mm':mode==='sim'?'Pieza y simulación · '+project.width+' × '+project.height+' mm':mode==='check'?'Verificaciones virtuales · '+profileDisplayName(m):'Trayectoria aproximada · Sin emisión láser');
 }
 function selectProfile(id,savePreference=true){
  const m=profileById(id);if(!m||m.id===project.machineId)return false;
@@ -436,20 +792,20 @@ function selectProfile(id,savePreference=true){
  sync();setMode('design');renderCatalog();renderProfile();status('Perfil seleccionado · '+m.brand+' '+m.name+' · geometría conservada; revisá límites');return true
 }
 function restorePreference(){let prev=readStore(STORE.preference,'virtual');if(typeof prev==='string'&&profileById(prev)&&prev!==project.machineId){selectProfile(prev,false);undoStack=[];redoStack=[];buttons()}}
-function renderFilters(){const s=$('brandFilter'),old=s.value;s.replaceChildren();const option=(v,t)=>{const o=node('option',t);o.value=v;s.append(o)};option('','Todos los fabricantes');for(const b of [...new Set(profiles().map(p=>p.brand))].sort((a,b)=>a.localeCompare(b)))option(b,b);if([...new Set(profiles().map(p=>p.brand))].includes(old))s.value=old}
+function renderFilters(){const s=$('brandFilter'),old=s.value;s.replaceChildren();const option=(v,t)=>{const o=node('option',t);o.value=v;s.append(o)};option('',tr('Todos los fabricantes'));for(const b of [...new Set(profiles().map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,language)))option(b,b==='Simulación'?tr(b):b);if([...new Set(profiles().map(p=>p.brand))].includes(old))s.value=old}
 function renderCatalog(){
  const q=String($('profileSearch').value||'').toLowerCase().trim(),brand=$('brandFilter').value||'',list=$('catalogList');
- const matches=profiles().filter(p=>(!brand||p.brand===brand)&&(!q||[p.brand,p.name,p.module,p.tech].join(' ').toLowerCase().includes(q)));
- $('catalogCount').textContent=matches.length+' perfiles · '+new Set(documentedProfiles.filter(p=>p.source).map(p=>p.brand)).size+' fabricantes documentados';
- list.replaceChildren();if(!matches.length)list.append(node('p','No se encontraron perfiles.'));
- for(const m of matches){const b=node('button',undefined,'machine-item'+(m.id===project.machineId?' selected':''));b.type='button';b.append(node('strong',m.brand+' · '+m.name),node('span',m.evidence,'tag'),node('small',m.w+' × '+m.h+' mm · '+(m.power||'Potencia no informada')+' · '+m.tech));b.onclick=()=>selectProfile(m.id);list.append(b)}
+ const matches=profiles().filter(p=>(!brand||p.brand===brand)&&(!q||[p.brand,p.name,p.module,p.tech,profileDisplayName(p),profileField(p,'module'),profileField(p,'tech')].join(' ').toLowerCase().includes(q)));
+ $('catalogCount').textContent=tr(matches.length+' perfiles · '+new Set(documentedProfiles.filter(p=>p.source).map(p=>p.brand)).size+' fabricantes documentados');
+ list.replaceChildren();if(!matches.length)list.append(node('p',tr('No se encontraron perfiles.')));
+ for(const m of matches){const b=node('button',undefined,'machine-item'+(m.id===project.machineId?' selected':''));b.type='button';b.append(node('strong',profileField(m,'brand')+' · '+profileField(m,'name')),node('span',tr(m.evidence),'tag'),node('small',m.w+' × '+m.h+' mm · '+(profileField(m,'power')||tr('Potencia no informada'))+' · '+profileField(m,'tech')));b.onclick=()=>selectProfile(m.id);list.append(b)}
 }
 function renderProfile(){
  let m=profileById(project.machineId)||documentedProfiles[0],root=$('profileSummary');root.replaceChildren();
- root.append(node('h2',m.brand+' · '+m.name));root.append(node('p',m.id==='virtual'?'Sin hardware asociado.':m.source?'Especificación del fabricante. Compatibilidad física pendiente de prueba.':'Datos declarados localmente. Sin verificación documental ni física.'));
+ root.append(node('h2',profileField(m,'brand')+' · '+profileField(m,'name')));root.append(node('p',tr(m.id==='virtual'?'Sin hardware asociado.':m.source?'Especificación del fabricante. Compatibilidad física pendiente de prueba.':'Datos declarados localmente. Sin verificación documental ni física.')));
  let specs=node('div',undefined,'specs');
- for(const [label,val] of [['Área nominal',m.w+' × '+m.h+' mm'],['Potencia óptica',m.power||'Sin dato'],['Tecnología',m.tech],['Longitud de onda',m.wave||'Sin dato']]){let k=node('div',undefined,'spec');k.append(node('b',val),node('span',label));specs.append(k)}root.append(specs,node('p','Módulo: '+m.module));
- if(m.source){const a=node('a','Ver ficha técnica oficial','source-link');a.href=m.source;a.target='_blank';a.rel='noopener noreferrer';root.append(a);root.append(node('p','Fuente consultada '+m.checked+'.'))}
+ for(const [label,val] of [['Área nominal',m.w+' × '+m.h+' mm'],['Potencia óptica',profileField(m,'power')||tr('Sin dato')],['Tecnología',profileField(m,'tech')],['Longitud de onda',m.wave||tr('Sin dato')]]){let k=node('div',undefined,'spec');k.append(node('b',val),node('span',tr(label)));specs.append(k)}root.append(specs,node('p',tr('Módulo: '+m.module)));
+ if(m.source){const a=node('a',tr('Ver ficha técnica oficial'),'source-link');a.href=m.source;a.target='_blank';a.rel='noopener noreferrer';root.append(a);root.append(node('p',tr('Fuente consultada '+m.checked+'.')))}
  renderDiagnosis()
 }
 $('machineOpen').onclick=()=>{renderFilters();renderCatalog();renderProfile();updateSerialUI();$('machineModal').showModal()};
@@ -458,12 +814,12 @@ $('brandFilter').onchange=renderCatalog;$('profileSearch').oninput=renderCatalog
 $('addCustom').onclick=()=>{
  let brand=$('customBrand').value.trim(),name=$('customName').value.trim(),w=Number($('customW').value),h=Number($('customH').value),power=$('customPower').value.trim(),wave=$('customWave').value.trim(),tech=$('customTech').value;
  let m={id:'custom-'+Date.now().toString(36)+'-'+(++seq),brand,name,w,h,tech,power:power?Number(power)+' W':null,wave:wave?Number(wave)+' nm':null,module:'Módulo informado por el usuario',source:null,evidence:'Declarado'};
- if(!brand||!name||!validCustom(m)||customProfiles.length>=50||(power&&(!Number.isFinite(Number(power))||Number(power)<.1||Number(power)>500))||(wave&&(!Number.isFinite(Number(wave))||Number(wave)<100||Number(wave)>20000))){$('customMessage').textContent='Revisá los campos: fabricante, modelo y área de 50 a 2000 mm.';return}
- const next=[...customProfiles,m];if(!writeStore(STORE.profiles,next)){$('customMessage').textContent='El navegador no permitió guardar el perfil. Usá otro navegador o revisá almacenamiento.';return}
- customProfiles=next;$('customMessage').textContent='Perfil declarado guardado localmente.';$('profileSearch').value='';renderFilters();$('brandFilter').value='';selectProfile(m.id);renderCatalog()
+ if(!brand||!name||!validCustom(m)||customProfiles.length>=50||(power&&(!Number.isFinite(Number(power))||Number(power)<.1||Number(power)>500))||(wave&&(!Number.isFinite(Number(wave))||Number(wave)<100||Number(wave)>20000))){uiMessage('customMessage','Revisá los campos: fabricante, modelo y área de 50 a 2000 mm.');return}
+ const next=[...customProfiles,m];if(!writeStore(STORE.profiles,next)){uiMessage('customMessage','El navegador no permitió guardar el perfil. Usá otro navegador o revisá almacenamiento.');return}
+ customProfiles=next;uiMessage('customMessage','Perfil declarado guardado localmente.');$('profileSearch').value='';renderFilters();$('brandFilter').value='';selectProfile(m.id);renderCatalog()
 };
-$('saveLocal').onclick=()=>{let ok=writeStore(STORE.project,project);$('localMessage').textContent=ok?'Proyecto y configuración guardados en este navegador.':'No se pudo guardar localmente. Usá Guardar para descargar el archivo.'};
-$('loadLocal').onclick=()=>{try{let saved=readStore(STORE.project,null);if(!saved)throw Error('No hay proyecto guardado');let q=validate(saved);checkpoint();project=q;selected=null;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};sync();setMode('design');renderCatalog();renderProfile();$('localMessage').textContent='Proyecto recuperado. Verificaciones nuevas requeridas.'}catch(e){$('localMessage').textContent=e.message}};
+$('saveLocal').onclick=()=>{let ok=writeStore(STORE.project,project);uiMessage('localMessage',ok?'Proyecto y configuración guardados en este navegador.':'No se pudo guardar localmente. Usá Guardar para descargar el archivo.')};
+$('loadLocal').onclick=()=>{try{let saved=readStore(STORE.project,null);if(!saved)throw Error('No hay proyecto guardado');let q=validate(saved);checkpoint();project=q;selected=null;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};sync();setMode('design');renderCatalog();renderProfile();uiMessage('localMessage','Proyecto recuperado. Verificaciones nuevas requeridas.')}catch(e){uiMessage('localMessage',e.message)}};
 
 // USB de diagnóstico de solo consulta. No acepta comandos escritos por el usuario.
 const queryCommands=Object.freeze({'?':'?','$I':'$I\n','$$':'$$\n','$G':'$G\n'});
@@ -471,8 +827,9 @@ let serialPort=null,serialReader=null,serialWriter=null,serialTask=null,serialBu
 function emptyDiagnosis(){return {version:null,banner:null,state:null,mpos:null,wpos:null,wco:null,settings:{},modal:null,usb:null,complete:false,at:null}}
 function serialAvailable(){return typeof navigator!=='undefined'&&typeof window!=='undefined'&&window.isSecureContext===true&&!!navigator.serial}
 function serialConsent(){return $('knownGrbl').checked&&$('physicalSafe').checked}
-function serialMessage(msg){$('serialStatus').textContent=msg}
-function serialLog(line){serialLines.push(line.slice(0,500));if(serialLines.length>120)serialLines.shift();$('serialLog').textContent=serialLines.join('\n')}
+function serialMessage(msg){uiMessage('serialStatus',msg)}
+function paintSerialLog(){$('serialLog').textContent=serialLines.length?serialLines.map(line=>line.startsWith('← ')||line.startsWith('→ ')?line:tr(line)).join('\n'):tr('Sin respuestas recibidas.')}
+function serialLog(line){serialLines.push(line.slice(0,500));if(serialLines.length>120)serialLines.shift();paintSerialLog()}
 function fmt(v){return v===undefined||v===null||v===''?'—':String(v)}
 function parseSerialLine(line,d=diag){
  if(/^Grbl\s+\d/i.test(line)){d.banner=line.slice(0,100);const m=line.match(/^Grbl\s+([^\s]+)/i);if(m)d.version=m[1]}
@@ -486,19 +843,20 @@ function parseSerialLine(line,d=diag){
  if(/^ALARM:/i.test(line))d.state='Alarm';return d
 }
 function isGrbl11(d=diag){return typeof d.version==='string'&&/^1\.1(?:[a-z]|$|\.)/i.test(d.version)}
+function displayGrblState(value){if(!value||language==='en')return fmt(value);const names={Idle:'En reposo',Run:'En ejecución',Hold:'Retenido',Jog:'Desplazamiento manual',Alarm:'Alarma',Door:'Puerta de seguridad',Check:'Comprobación',Home:'Referenciación',Sleep:'Suspensión'};const state=String(value).split(':')[0];return Object.hasOwn(names,state)?names[state]+' ('+value+')':fmt(value)}
 function renderDiagnosis(){
  const root=$('diagData');if(!root)return;root.replaceChildren();
- for(const [label,val] of [['Firmware',diag.version],['Estado informado',diag.state],['MPos (controladora)',diag.mpos?.join(', ')],['WPos (controladora)',diag.wpos?.join(', ')],['Recorrido X/Y configurado',Number.isFinite(diag.settings[130])&&Number.isFinite(diag.settings[131])?diag.settings[130]+' / '+diag.settings[131]+' mm':null],['Modo láser configurado',diag.settings[32]===1?'$32=1':diag.settings[32]===0?'$32=0':null],['Máx. valor S',diag.settings[30]],['Homing configurado',diag.settings[22]===1?'$22=1':diag.settings[22]===0?'$22=0':null]]){let item=node('div');item.append(node('small',label),node('b',fmt(val)));root.append(item)}
- let m=profileById(project.machineId);if(m&&Number.isFinite(diag.settings[130])&&Number.isFinite(diag.settings[131])){let difference=Math.abs(diag.settings[130]-m.w)>.5||Math.abs(diag.settings[131]-m.h)>.5;let note=node('div',undefined,'device-warning');note.style.gridColumn='1/-1';note.textContent=difference?'Aviso: el recorrido configurado difiere del área nominal del perfil. No se ajusta automáticamente. Revisá manual y configuración.':'El recorrido configurado coincide numéricamente con el nominal; no certifica el área física.';root.append(note)}
+ for(const [label,val] of [['Firmware',diag.version],['Estado informado',diag.state],['MPos (controladora)',diag.mpos?.join(', ')],['WPos (controladora)',diag.wpos?.join(', ')],['Recorrido X/Y configurado',Number.isFinite(diag.settings[130])&&Number.isFinite(diag.settings[131])?diag.settings[130]+' / '+diag.settings[131]+' mm':null],['Modo láser configurado',diag.settings[32]===1?'$32=1':diag.settings[32]===0?'$32=0':null],['Máx. valor S',diag.settings[30]],['Homing configurado',diag.settings[22]===1?'$22=1':diag.settings[22]===0?'$22=0':null]]){let item=node('div');item.append(node('small',tr(label)),node('b',label==='Estado informado'?displayGrblState(val):fmt(val)));root.append(item)}
+ let m=profileById(project.machineId);if(m&&Number.isFinite(diag.settings[130])&&Number.isFinite(diag.settings[131])){let difference=Math.abs(diag.settings[130]-m.w)>.5||Math.abs(diag.settings[131]-m.h)>.5;let note=node('div',undefined,'device-warning');note.style.gridColumn='1/-1';note.textContent=tr(difference?'Aviso: el recorrido configurado difiere del área nominal del perfil. No se ajusta automáticamente. Revisá manual y configuración.':'El recorrido configurado coincide numéricamente con el nominal; no certifica el área física.');root.append(note)}
  $('exportDiag').disabled=!diag.at
 }
 function updateSerialUI(){
- $('serialCapability').textContent=serialAvailable()?'Web Serial disponible en este navegador.':'Web Serial no disponible en este contexto. Abrí la dirección HTTPS en Chrome o Edge de escritorio.';
+ $('serialCapability').textContent=tr(serialAvailable()?'Web Serial disponible en este navegador.':'Web Serial no disponible en este contexto. Abrí la dirección HTTPS en Chrome o Edge de escritorio.');
  $('connectSerial').disabled=!serialAvailable()||!serialConsent()||!!serialPort||serialConnecting||serialClosing;
  $('disconnectSerial').disabled=!serialPort||serialClosing;
  $('readSerial').disabled=!serialPort||serialBusy||serialConnecting||serialClosing||!serialConsent();
  $('baudRate').disabled=!!serialPort||serialConnecting;
- $('usbFooter').textContent=serialPort?'USB: puerto abierto · solo consulta':'USB: sin conexión · fabricación virtual';renderDiagnosis()
+ $('usbFooter').textContent=tr(serialPort?'USB: puerto abierto · solo consulta':'USB: sin conexión · fabricación virtual');renderDiagnosis()
 }
 function rejectQuery(reason){if(serialPending){let q=serialPending;serialPending=null;clearTimeout(q.timer);q.reject(Error(reason))}}
 function onSerialLine(raw){
@@ -565,6 +923,6 @@ $('exportDiag').onclick=()=>{if(diag.at)download(new Blob([JSON.stringify({profi
 if(typeof navigator!=='undefined'&&navigator.serial)navigator.serial.addEventListener('disconnect',e=>{if(serialPort&&(e.target===serialPort||e.port===serialPort))disconnectSerial('USB desconectado. No se reanuda automáticamente.')});
 if(typeof window.addEventListener==='function')window.addEventListener('pagehide',()=>{if(serialPort)disconnectSerial()});
 
-new ResizeObserver(sizeCanvas).observe($('holder'));demo();sizeCanvas();restorePreference();
+new ResizeObserver(sizeCanvas).observe($('holder'));demo();sizeCanvas();restorePreference();$('languageSelect').onchange=e=>updateLanguage(e.target.value);updateLanguage(language,false);
 </script>
 </body></html>
