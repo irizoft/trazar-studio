@@ -48,5 +48,8 @@ Servir dist en HTTPS. No incluye backend, cuentas ni servicios remotos. Si Web S
 ## Uso local
 Para explorar el editor y simulador, abrir `dist/index.html` en el navegador. Los archivos de proyecto conservan el formato histórico `.lasear` y la importación de JSON para mantener compatibilidad.
 
+## Política de firma (Code signing policy) y privacidad
+Estamos preparando la solicitud de firma gratuita ante SignPath Foundation. La admisión y las firmas todavía no están confirmadas. Consultar la [política de firma y privacidad](https://irizoft.github.io/trazar-studio/docs/firmas.html) y el [plan de integración y requisitos](docs/signpath-preparacion.md).
+
 ## Licencia
 El repositorio es público. Todavía no se ha definido una licencia de reutilización o distribución del código.
