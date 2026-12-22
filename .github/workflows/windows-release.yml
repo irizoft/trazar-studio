@@ -65,6 +65,14 @@ jobs:
           if ($proc.ExitCode -ne 0) { throw "La prueba de escritorio terminó con código $($proc.ExitCode)" }
           $report = Get-Content $env:TRAZAR_SELFTEST_REPORT -Raw | ConvertFrom-Json
           if (-not $report.ok -or $report.hardwareTested) { throw 'Resultado de autoprueba inválido' }
+      - name: Comprobar idioma del asistente real y firma Authenticode
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $installer = Resolve-Path "release/TRAZAR-STUDIO-Setup-$($env:VERSION)-x64.exe"
+          $report = Join-Path $PWD 'release/resultado-instalador.json'
+          & ./tools/verificar-instalador.ps1 -Installer $installer.Path -Report $report
       - name: Verificar instalador y calcular SHA-256
         shell: pwsh
         env:
@@ -81,6 +89,7 @@ jobs:
           $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $name" | Set-Content -Encoding utf8NoBOM 'release/publicacion/SHA256SUMS.txt'
           Copy-Item 'release/resultado-escritorio.json' 'release/publicacion/resultado-escritorio.json'
+          Copy-Item 'release/resultado-instalador.json' 'release/publicacion/resultado-instalador.json'
           Copy-Item 'package-lock.json' 'release/publicacion/package-lock.json'
           Copy-Item 'docs/windows-release.md' 'release/publicacion/notas.md'
       - name: Guardar instalador y evidencia
@@ -117,4 +126,4 @@ jobs:
             echo "La publicación $tag ya existe. No se sobrescribirá."
             exit 0
           fi
-          gh release create "$tag" "publicacion/$file" publicacion/SHA256SUMS.txt publicacion/resultado-escritorio.json publicacion/package-lock.json --target "$GITHUB_SHA" --title "TRAZAR STUDIO $tag · Windows (preliminar)" --notes-file publicacion/notas.md --prerelease
+          gh release create "$tag" "publicacion/$file" publicacion/SHA256SUMS.txt publicacion/resultado-escritorio.json publicacion/resultado-instalador.json publicacion/package-lock.json --target "$GITHUB_SHA" --title "TRAZAR STUDIO $tag · Windows (preliminar)" --notes-file publicacion/notas.md --prerelease

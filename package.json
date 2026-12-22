@@ -1,14 +1,14 @@
 {
   "name": "trazar-studio",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Editor, simulador y preparación de trabajos G-Code. Diagnóstico GRBL de solo lectura.",
   "author": "TRAZAR STUDIO",
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node tools/embed.cjs --check && node tests/test.cjs && node tests/serial.test.cjs && node tests/idiomas.test.cjs && node tests/escritorio.test.cjs && node tests/fabricacion.test.cjs",
-    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "test": "node tools/embed.cjs --check && node tests/test.cjs && node tests/serial.test.cjs && node tests/idiomas.test.cjs && node tests/escritorio.test.cjs && node tests/fabricacion.test.cjs && node tests/instalador.test.cjs",
+    "dist:win": "node tools/nsis-es.cjs && electron-builder --win nsis --x64 --publish never",
     "build:web": "node tools/embed.cjs"
   },
   "devDependencies": {
@@ -48,11 +48,12 @@
       "installerLanguages": [
         "es_ES"
       ],
-      "language": "1034",
-      "multiLanguageInstaller": false,
+      "language": "3082",
+      "multiLanguageInstaller": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "TRAZAR STUDIO"
+      "shortcutName": "TRAZAR STUDIO",
+      "displayLanguageSelector": false
     }
   }
 }
