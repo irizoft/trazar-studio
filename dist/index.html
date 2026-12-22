@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; img-src 'self' file: data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>TRAZAR STUDIO · 0.3</title>
+<style>
+:root{color-scheme:dark;--bg:#10141b;--panel:#171d27;--edge:#293341;--soft:#9ba8b9;--ink:#e7edf6;--blue:#76c6ff;--blue-bg:#193248;--danger:#ff7878;--green:#80d0a7}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer;background:#232d39;border:1px solid #354254;color:var(--ink);border-radius:7px;padding:8px 12px;white-space:nowrap}button:hover{border-color:var(--blue);background:#293b4c}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:var(--blue);color:#102233;border-color:var(--blue);font-weight:700}button.selected{background:var(--blue-bg);border-color:#518cba;color:var(--blue)}input,select{min-width:0;max-width:100%;background:#111923;border:1px solid #354254;color:var(--ink);border-radius:6px;padding:7px 8px}input[type=range]{padding:0;accent-color:var(--blue);width:100%}header{height:65px;display:flex;gap:20px;align-items:center;padding:0 21px;border-bottom:1px solid var(--edge);background:#131a23}h1{font-size:19px;letter-spacing:-.4px;margin:0;white-space:nowrap}h1 span{color:var(--blue)}.brand{display:flex;align-items:center;gap:10px}.mark{display:grid;place-items:center;color:var(--blue);font-size:24px;background:#1e3547;width:35px;height:35px;border-radius:9px}.subtitle{color:var(--soft);font-size:11px;letter-spacing:.3px}.actions{display:flex;gap:7px;margin-left:auto}.badge{border:1px solid #4a606c;color:#b1d6e6;background:#1c2a35;border-radius:999px;font-size:11px;padding:5px 9px;white-space:nowrap}main{display:grid;grid-template-columns:238px minmax(320px,1fr) 310px;min-height:calc(100vh - 96px)}aside{background:var(--panel);padding:16px;min-width:0}.left{border-right:1px solid var(--edge)}.right{border-left:1px solid var(--edge)}h2{font-size:13px;margin:0 0 12px;color:#d7e1ed}h3{font-size:11px;letter-spacing:.075em;text-transform:uppercase;color:var(--soft);margin:0 0 11px}section.group{margin-bottom:20px;padding-bottom:17px;border-bottom:1px solid var(--edge)}section.group:last-child{border-bottom:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.tool{font-size:13px;text-align:left;padding:10px 8px;display:flex;align-items:center;gap:7px}.tool b{display:inline-flex;align-items:center;justify-content:center;width:18px;font-size:18px;color:var(--blue);font-weight:500}.muted{font-size:12px;color:var(--soft);margin:7px 0 0}.layers{display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto}.layer{display:flex;align-items:center;text-align:left;gap:7px;overflow:hidden;min-height:36px}.layer span:last-child{overflow:hidden;text-overflow:ellipsis}.dot{width:9px;height:9px;flex:none;border-radius:3px;background:#6fc8ff}.dot.cut{background:#f77979}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{display:grid;gap:5px;margin-bottom:10px;min-width:0}.field label{font-size:13px;color:var(--soft)}.field input,.field select{width:100%}.wide{width:100%}.btnrow{display:flex;gap:6px}.btnrow button{flex:1;padding:7px}.work{display:flex;flex-direction:column;min-width:0;background:radial-gradient(ellipse at center,#202c39,#131b25 85%)}.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;border-bottom:1px solid var(--edge);background:#18212b}.tabs{display:flex;gap:5px}.bar .info{font-size:12px;color:var(--soft);white-space:nowrap}.workcanvas{flex:1;display:flex;align-items:center;justify-content:center;min-height:440px;padding:22px;overflow:auto}.canvas-holder{width:min(100%,650px);aspect-ratio:1;max-height:calc(100vh - 210px);min-height:320px;position:relative;display:flex;align-items:center;justify-content:center}canvas{background:#eaf0f3;box-shadow:0 18px 38px #0007;border-radius:5px;max-width:100%;max-height:100%;touch-action:none;cursor:default}.footbar{display:flex;justify-content:space-between;gap:12px;padding:9px 17px;border-top:1px solid var(--edge);color:var(--soft);font-size:11px}.sliderhead{display:flex;justify-content:space-between;font-size:13px}.sliderhead output{font-variant-numeric:tabular-nums;color:var(--blue)}.range{margin-bottom:15px}.swatches{display:grid;grid-template-columns:1fr 1fr;gap:6px}.swatch{display:flex;align-items:center;gap:6px;white-space:normal;text-align:left;padding:8px;font-size:12px}.sample{height:22px;width:22px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px #fff3}.notice{background:#202b36;border:1px solid #324555;border-radius:8px;padding:11px;font-size:11px;color:#b7c9d8}.danger{color:#ffb0a6}.no-selection{font-size:12px;color:var(--soft)}.hidden{display:none!important}footer{color:#96a6b8;background:#111820;border-top:1px solid var(--edge);padding:7px 16px;height:31px;display:flex;justify-content:space-between;font-size:11px}#status{color:#b6d7eb}
+@media(max-width:1080px){main{grid-template-columns:203px minmax(260px,1fr) 265px}aside{padding:12px}.actions button{padding:7px 8px}.workcanvas{padding:12px}.bar .info{display:none}.canvas-holder{max-height:calc(100vh - 235px)}}
+@media(max-width:800px){header{height:auto;min-height:65px;flex-wrap:wrap;padding:12px;gap:10px}.actions{margin-left:0;flex-wrap:wrap}.brand{margin-right:auto}main{grid-template-columns:180px minmax(200px,1fr)}.right{grid-column:1/-1;border-left:0;border-top:1px solid var(--edge);display:grid;grid-template-columns:1fr 1fr;gap:15px}.right .notice{grid-column:1/-1}.workcanvas{min-height:325px}.canvas-holder{min-height:200px;max-height:none}.tool{font-size:12px}.footbar{flex-wrap:wrap}footer{height:auto}}
+@media(max-width:550px){main{display:flex;flex-direction:column}.left{border-right:0}.left .group{margin-bottom:10px;padding-bottom:10px}.tools{grid-template-columns:repeat(3,1fr)}.layers{max-height:95px}.workcanvas{min-height:280px}.right{display:block}.canvas-holder{max-width:100%}.bar{padding:10px}.badge{display:none}}
+
+.stagebar{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;background:#151e28;border-bottom:1px solid var(--edge)}
+.step{flex:1;display:flex;align-items:center;gap:8px;text-align:left;padding:9px 10px;font-size:12px;min-width:110px}
+.step .stepnum{font-size:11px;width:23px;height:23px;flex:none;display:grid;place-items:center;background:#374758;border-radius:50%;color:#dce9f3}
+.step.selected .stepnum{background:var(--blue);color:#0a2335}.step.complete .stepnum{background:#285840;color:#bcf4cf}
+.stagecard{padding:10px 14px;background:#192431;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;border-bottom:1px solid var(--edge)}
+.stagecard strong{font-size:13px}.stagecard p{margin:3px 0;color:var(--soft)}
+.statepill{font-size:11px;border:1px solid #3b5260;background:#233441;border-radius:6px;padding:5px 8px;white-space:nowrap}.statepill.ok{border-color:#3a7356;color:#9be5b5;background:#1a3529}.statepill.bad{border-color:#7e5344;color:#ffbf9c;background:#3a2825}
+.details{font-size:12px}.checklist{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.checkrow{display:flex;gap:9px;align-items:flex-start;padding:8px;border:1px solid #354252;border-radius:6px;background:#151e28;font-size:12px}
+.checkrow b{display:block;font-size:12px;font-weight:600}.checkrow small{display:block;color:var(--soft);font-size:10px;line-height:1.3}
+.checkmark{font-weight:700;display:grid;place-items:center;border-radius:100%;width:19px;height:19px;flex:none;background:#3e3030;color:#ffae9c}.checkrow.ok .checkmark{background:#234433;color:#a7efbd}
+.testbox{display:grid;gap:6px}.testbox label{display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:6px;border:1px solid #31414f;border-radius:6px;cursor:pointer}.testbox input{accent-color:#75c6ff;flex:none;margin-top:3px}
+.panelbuttons{display:grid;gap:7px;margin-top:10px}.progress{height:8px;border-radius:10px;background:#354252;overflow:hidden;margin:12px 0}.progress div{height:100%;width:0%;background:#75c6ff;transition:width .12s linear}.metric{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}.metricname{font-size:11px;color:#99aabd}.warntext{font-size:11px;color:#e8bc99}.inlinecheck{display:flex;align-items:center;gap:7px;color:var(--soft);font-size:11px;margin:9px 0}.inlinecheck input{accent-color:var(--blue)}
+#pieceWarning{margin-top:9px;font-size:12px;color:#a7d9b8}#pieceWarning.bad{color:#ffad9d}.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.legend span{white-space:nowrap}.legend b{display:inline-block;width:10px;height:10px;border:2px solid #54d68d;vertical-align:-1px;margin-right:4px}.legend .red{border-color:#ff746f}.legend .blue{border-color:#80c9ff}.simcanvas{background:#273440}
+@media(min-width:801px){main{height:calc(100vh - 96px);min-height:530px;overflow:hidden}aside{overflow:auto;scrollbar-width:thin}.work{min-height:0}.workcanvas{min-height:0}.canvas-holder{max-height:100%;min-height:200px}}
+@media(max-width:1080px){.step{min-width:98px;padding:8px 6px;gap:5px}.step .stepnum{width:19px;height:19px}.stagecard{padding:8px 10px}.right{font-size:12px}.bar{padding:8px}.step{font-size:11px}}
+@media(max-width:800px){.right>div{grid-column:1/-1}}
+@media(max-width:550px){.step{flex:1 0 42%}.stagecard{align-items:flex-start;flex-direction:column}}
+
+@media(max-width:1100px){header{height:auto;min-height:65px;flex-wrap:wrap;padding:10px 14px;gap:10px}.actions{margin-left:0;flex-wrap:wrap}.brand{margin-right:auto}main{height:auto!important;min-height:calc(100vh - 96px)}.workcanvas{min-height:360px!important}}
+.machine-btn{display:flex;align-items:center;gap:7px;max-width:270px;overflow:hidden;text-overflow:ellipsis}.machine-btn span:last-child{overflow:hidden;text-overflow:ellipsis}.machine-dot{width:8px;height:8px;border-radius:50%;background:#76c6ff;flex:none}
+dialog{border:1px solid #35495c;border-radius:14px;background:#151e27;color:var(--ink);width:min(1150px,96vw);max-height:94vh;padding:0;box-shadow:0 20px 80px #0008}dialog::backdrop{background:#040a12c9;backdrop-filter:blur(3px)}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 23px;background:#1a2531;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:2}.dialog-head h2{font-size:21px;margin:0}.dialog-head p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+.device-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1fr);min-height:460px}.catalog-col,.diagnostic-col{padding:20px;min-width:0}.catalog-col{border-right:1px solid var(--edge)}
+.device-layout h3{font-size:13px;letter-spacing:.04em}.device-layout p{font-size:13px;color:var(--soft);margin:5px 0 12px}.catalog-controls{display:grid;grid-template-columns:minmax(100px,1fr) minmax(110px,.75fr);gap:7px}.catalog-list{display:grid;gap:7px;margin:12px 0;max-height:350px;overflow:auto;scrollbar-width:thin}.machine-item{display:grid;grid-template-columns:1fr auto;gap:4px 8px;text-align:left;white-space:normal;padding:10px 12px}.machine-item strong{font-size:14px;line-height:1.35}.machine-item small{font-size:12px;color:#b4c3d0;grid-column:1/-1}.machine-item .tag{font-size:10px;border:1px solid #385c77;border-radius:4px;padding:3px 5px;color:#9dceef;align-self:start}
+.profile-summary{background:#1c2833;border:1px solid #354656;border-radius:8px;padding:14px;margin-bottom:14px}.profile-summary h2{font-size:18px;margin:0 0 9px}.profile-summary .specs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.spec{background:#131d26;border-radius:6px;padding:9px}.spec b{font-size:15px;display:block}.spec span{font-size:11px;color:var(--soft)}.source-link{color:#80c9ff;font-size:12px;display:inline-block;margin-top:9px}.device-warning{font-size:12px;border:1px solid #624e40;border-radius:7px;background:#30261f;color:#f0c6a3;padding:10px;margin:10px 0}.diag-data{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.diag-data div{background:#111923;border:1px solid #2e3d4d;border-radius:6px;padding:8px;min-width:0}.diag-data b{display:block;overflow-wrap:anywhere;font-size:13px}.diag-data small{color:var(--soft);font-size:11px}.serial-log{font:11px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;max-height:150px;overflow:auto;background:#0f161e;border:1px solid #303d4a;padding:10px;border-radius:6px;overflow-wrap:anywhere;min-height:40px}
+details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;margin-top:12px}details.local-actions summary{cursor:pointer;font-weight:600;font-size:13px}details.local-actions>div{margin-top:10px}.local-actions button{margin-top:6px;white-space:normal}.local-actions .field label{font-size:12px}.diagbadge{font-size:12px;color:#9eb7ca}.inlinecheck{font-size:12px;line-height:1.4;align-items:flex-start}.inlinecheck input{flex:none;margin:3px 0 0}.device-layout .panelbuttons button{white-space:normal}.device-layout a:focus-visible{outline:2px solid var(--blue)}
+@media(max-width:780px){.device-layout{grid-template-columns:1fr}.catalog-col{border-right:0;border-bottom:1px solid var(--edge)}.dialog-head{padding:14px}.catalog-col,.diagnostic-col{padding:14px}.machine-btn{max-width:230px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark" aria-hidden="true">✳</div><div><h1>TRAZAR <span>STUDIO</span></h1><div class="subtitle">Versión 0.3 · Web</div></div></div>
+ <div class="badge">● Modo virtual</div>
+ <div class="actions"><button id="machineOpen" class="machine-btn"><span class="machine-dot"></span><span id="machineLabel">Máquina · Virtual</span></button><button id="newProject" title="Nuevo proyecto">Nuevo</button><button id="openProject">Abrir</button><button id="saveProject">Guardar</button><button id="exportDesign" class="primary">Exportar SVG</button></div>
+</header>
+<main>
+<aside class="left">
+ <section class="group"><h3>Herramientas</h3><div class="tools">
+  <button class="tool selected" id="selectTool"><b>↖</b> Selección</button>
+  <button class="tool" data-add="text"><b>T</b> Texto</button>
+  <button class="tool" data-add="rect"><b>▭</b> Rectángulo</button>
+  <button class="tool" data-add="ellipse"><b>○</b> Elipse</button>
+  <button class="tool" data-add="line"><b>╱</b> Línea</button>
+  <button class="tool" id="importImage"><b>▧</b> Imagen</button>
+ </div><div class="muted">Agregá objetos y arrastralos en el lienzo.</div></section>
+ <section class="group"><h3>Objetos <span id="objectCount">0</span></h3><div class="layers" id="layers"></div><div class="btnrow" style="margin-top:9px"><button id="undo" title="Deshacer Ctrl+Z">↶</button><button id="redo" title="Rehacer Ctrl+Y">↷</button><button id="duplicate" title="Duplicar objeto">Duplicar</button></div></section>
+ <section class="group"><h3>Propiedades</h3><div id="noSelection" class="no-selection">Seleccioná un objeto.</div><div id="properties" class="hidden">
+ <div class="field hidden" id="textField"><label for="objectText">Texto</label><input id="objectText" maxlength="100"></div>
+ <div class="formrow"><div class="field"><label for="objX">X (mm)</label><input id="objX" type="number" min="0" max="400" step="1"></div><div class="field"><label for="objY">Y (mm)</label><input id="objY" type="number" min="0" max="400" step="1"></div></div>
+ <div class="formrow"><div class="field"><label for="objW">Ancho (mm)</label><input id="objW" type="number" min="1" max="400" step="1"></div><div class="field"><label for="objH">Alto (mm)</label><input id="objH" type="number" min="1" max="400" step="1"></div></div>
+ <div class="field hidden" id="shapeFillField"><label for="shapeFill">Terminación del grabado</label><select id="shapeFill"><option value="outline">Contorno</option><option value="fill">Relleno</option></select></div>
+ <div class="field"><label for="operation">Operación</label><select id="operation"><option value="engrave">Grabado</option><option value="cut">Corte (visual)</option></select></div>
+ <button id="deleteObject" class="wide danger">Eliminar objeto</button></div></section>
+</aside>
+<section class="work">
+ 
+ <nav class="stagebar" aria-label="Etapas del flujo">
+   <button id="designMode" class="step selected"><span class="stepnum">1</span> Diseño</button>
+   <button id="simMode" class="step"><span class="stepnum">2</span> Simulación</button>
+   <button id="checkMode" class="step"><span class="stepnum">3</span> SmartCheck</button>
+   <button id="runMode" class="step" disabled><span class="stepnum">4</span> Ejecución</button>
+ </nav>
+ <div class="stagecard"><div><strong id="stageTitle">Editor de diseños</strong><p id="stageDetail">Área virtual de 400 × 400 mm</p></div><span class="statepill" id="workState">Sin verificar</span><button id="resetView" title="Ajustar lienzo">Ajustar</button></div>
+ <div class="workcanvas"><div class="canvas-holder" id="holder"><canvas id="canvas" width="640" height="640" aria-label="Lienzo editable de diseño"></canvas></div></div>
+ <div class="footbar"><div class="legend"><span><b></b>Área útil</span><span><b class="red"></b>Fuera de límites</span><span><b class="blue"></b>Encuadre</span></div><span id="coords">X: — Y: —</span></div>
+</section>
+<aside class="right">
+ <div id="editPanel">
+ <section class="group"><h3>Pieza virtual</h3>
+ <div class="formrow"><div class="field"><label for="pieceX">Posición X (mm)</label><input id="pieceX" type="number" min="0" max="399" step="1"></div><div class="field"><label for="pieceY">Posición Y (mm)</label><input id="pieceY" type="number" min="0" max="399" step="1"></div></div>
+ <div class="formrow"><div class="field"><label for="pieceW">Ancho (mm)</label><input id="pieceW" type="number" min="1" max="400" step="1"></div><div class="field"><label for="pieceH">Alto (mm)</label><input id="pieceH" type="number" min="1" max="400" step="1"></div></div>
+ <div class="field"><label for="pieceMargin">Margen de seguridad virtual (mm)</label><input id="pieceMargin" type="number" min="0" max="100" step="1"></div>
+ <button id="centerDesign" class="wide">Centrar diseño en pieza</button><div id="pieceWarning" role="status"></div>
+ </section>
+ <section class="group"><h3>Material de simulación</h3><div id="materials" class="swatches">
+ <button class="swatch selected" data-material="wood"><i class="sample" style="background:#d7b27d"></i> Madera</button>
+ <button class="swatch" data-material="mdf"><i class="sample" style="background:#b78c61"></i> MDF</button>
+ <button class="swatch" data-material="slate"><i class="sample" style="background:#454d53"></i> Pizarra</button>
+ <button class="swatch" data-material="metal"><i class="sample" style="background:#262b30"></i> Anodizado</button>
+ </div></section>
+ <section class="group"><h3>Parámetros virtuales</h3>
+ <div class="range"><div class="sliderhead"><label for="power">Potencia</label><output id="powerOut">45%</output></div><input id="power" type="range" min="5" max="100" value="45" step="5"></div>
+ <div class="range"><div class="sliderhead"><label for="speed">Velocidad</label><output id="speedOut">2000 mm/min</output></div><input id="speed" type="range" min="500" max="6000" value="2000" step="100"></div>
+ <div class="range"><div class="sliderhead"><label for="passes">Pasadas</label><output id="passesOut">1</output></div><input id="passes" type="range" min="1" max="5" value="1" step="1"></div>
+ <button class="wide" id="showPreview">Ver simulación</button>
+ <button style="margin-top:8px" class="primary wide" id="goCheck">Continuar a SmartCheck</button>
+ <button style="margin-top:8px" class="wide" id="exportPreview">Guardar vista PNG</button>
+ </section>
+ <div class="notice"><strong>Simulación conceptual</strong><br>Parámetros no calibrados. No envía comandos ni genera G-Code.</div></div>
+ <div id="checkPanel" class="hidden">
+ <section class="group"><h2>SmartCheck virtual</h2><div class="muted">Configurá las condiciones ficticias del escenario. El diagnóstico USB real es independiente.</div>
+ <div class="testbox" style="margin-top:12px">
+ <label><input id="virtualConnected" type="checkbox" checked> Controladora virtual conectada</label>
+ <label><input id="virtualHomed" type="checkbox" checked> Origen virtual referenciado</label>
+ <label><input id="virtualAlarm" type="checkbox"> Simular alarma</label>
+ <label><input id="virtualObstacle" type="checkbox"> Simular obstáculo sobre pieza</label>
+ <label><input id="virtualFocus" type="checkbox"> Confirmar enfoque (prueba)</label>
+ <label><input id="virtualProtection" type="checkbox"> Confirmar seguridad (prueba)</label>
+ </div></section>
+ <section class="group"><h3>Verificaciones</h3><div id="checkSummary" class="metric"></div><div id="checkList" class="checklist"></div>
+ <div class="panelbuttons">
+ <button id="doFrame">Simular encuadre</button>
+ <button id="approveJob">Validar configuración</button>
+ <button id="startVirtual" class="primary">Iniciar ejecución virtual</button>
+ <button id="backSim">Volver a simulación</button>
+ </div><p id="checkHint" class="warntext" aria-live="polite"></p></section>
+ <div class="notice">Las comprobaciones de máquina y las confirmaciones son ficticias. No verifican equipos físicos.</div>
+ </div>
+ <div id="runPanel" class="hidden">
+ <section class="group"><h2>Ejecución virtual</h2>
+ <div id="runStatus" class="statepill">Preparando</div>
+ <div class="metric" id="runPercent" style="margin-top:18px">0%</div><div class="progress"><div id="runBar" role="progressbar" aria-label="Progreso virtual"></div></div>
+ <div id="runDetail" class="muted"></div>
+ <div class="panelbuttons"><button id="pauseRun">Pausar demostración</button><button id="stopRun" class="danger">Cancelar demostración</button><button id="returnCheck">Volver a SmartCheck</button></div>
+ </section><section class="group"><h3>Configuración aprobada</h3><div id="runConfig" class="details"></div></section>
+ <div class="notice">Trayectorias simplificadas y tiempo acelerado, sin predicción de duración real. No se envía G-Code ni se activa el láser.</div>
+ </div>
+</aside>
+</main>
+<footer><span id="status" role="status">Listo · Proyecto de demostración</span><span id="usbFooter">USB: sin conexión · fabricación virtual</span></footer>
+<dialog id="machineModal" aria-labelledby="machineDialogTitle"><div class="dialog-head"><div><h2 id="machineDialogTitle">Máquinas y diagnóstico</h2><p>Catálogo local · GRBL en modo consulta</p></div><button id="closeMachine" aria-label="Cerrar">Cerrar ×</button></div>
+ <div class="device-layout">
+ <div class="catalog-col"><h3>Catálogo de fabricantes y módulos</h3>
+ <div class="catalog-controls"><input id="profileSearch" aria-label="Buscar modelo" placeholder="Buscar modelo…"><select id="brandFilter" aria-label="Filtrar fabricante"></select></div><p id="catalogCount"></p><div id="catalogList" class="catalog-list"></div>
+ <details class="local-actions"><summary>Agregar perfil de máquina propio</summary><div>
+ <div class="formrow"><div class="field"><label for="customBrand">Fabricante</label><input id="customBrand" maxlength="50"></div><div class="field"><label for="customName">Modelo</label><input id="customName" maxlength="60"></div></div>
+ <div class="formrow"><div class="field"><label for="customW">Área X (mm)</label><input id="customW" type="number" min="50" max="2000" value="400"></div><div class="field"><label for="customH">Área Y (mm)</label><input id="customH" type="number" min="50" max="2000" value="400"></div></div>
+ <div class="formrow"><div class="field"><label for="customPower">Potencia óptica (W)</label><input id="customPower" type="number" min="0.1" max="500" step=".1" placeholder="Opcional"></div><div class="field"><label for="customTech">Tecnología</label><select id="customTech"><option>Diodo azul</option><option>Infrarrojo</option><option>CO₂</option><option>Fibra</option><option>Otra / desconocida</option></select></div></div>
+ <div class="field"><label for="customWave">Longitud de onda (nm; opcional)</label><input id="customWave" type="number" min="100" max="20000" placeholder="Sin dato"></div>
+ <button id="addCustom" class="wide">Guardar perfil local</button><p id="customMessage" role="status"></p></div></details>
+ <details class="local-actions"><summary>Proyectos y configuración local</summary><div><button id="saveLocal" class="wide">Guardar proyecto en este navegador</button><button id="loadLocal" class="wide">Recuperar proyecto local</button><p id="localMessage" role="status">No se guardan autorizaciones ni estados USB.</p></div></details>
+ </div>
+ <div class="diagnostic-col">
+ <div id="profileSummary" class="profile-summary"></div>
+ <h3>Asistente de conexión USB</h3><div id="serialCapability" class="diagbadge"></div>
+ <div class="device-warning">Solo diagnóstico: la apertura del puerto puede reiniciar algunas controladoras. Verificá el manual, mantené la máquina en reposo, deshabilitá físicamente la emisión de acuerdo con el fabricante y conservá las protecciones. No se mandan órdenes de movimiento ni de grabado.</div>
+ <label class="inlinecheck"><input type="checkbox" id="knownGrbl"> Confirmo que mi controladora usa GRBL y conozco el puerto correcto.</label>
+ <label class="inlinecheck"><input type="checkbox" id="physicalSafe"> Confirmo que la emisión está deshabilitada físicamente y estoy junto al equipo en reposo.</label>
+ <div class="field"><label for="baudRate">Velocidad serie (según manual)</label><select id="baudRate"><option value="115200">115200 baud</option><option value="57600">57600 baud</option><option value="38400">38400 baud</option><option value="9600">9600 baud</option></select></div>
+ <div class="btnrow"><button id="connectSerial" class="primary">Conectar USB</button><button id="disconnectSerial" disabled>Desconectar</button></div>
+ <button id="readSerial" class="wide" style="margin-top:7px" disabled>Consultar GRBL</button>
+ <p id="serialStatus" role="status">Sin conexión física.</p>
+ <div id="diagData" class="diag-data"></div><details class="local-actions"><summary>Registro de respuestas</summary><pre class="serial-log" id="serialLog">Sin respuestas recibidas.</pre><button id="exportDiag" class="wide" disabled>Descargar diagnóstico JSON</button></details>
+ <p>La potencia óptica y el modelo no se deducen de GRBL; verificá la etiqueta. Esta versión no permite activar el láser.</p>
+ </div></div>
+ </dialog>
+<input id="projectFile" type="file" accept=".lasear,.laserAR,.json,application/json" hidden>
+<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d');
+const materials={wood:{bg:'#d7b27d',ink:'#3c200d'},mdf:{bg:'#b78c61',ink:'#2e180c'},slate:{bg:'#454d53',ink:'#e1dfd3'},metal:{bg:'#262b30',ink:'#e1e9ec'}};
+const label={text:'Texto',rect:'Rectángulo',ellipse:'Elipse',line:'Línea',image:'Imagen'};
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n)), copy=v=>JSON.parse(JSON.stringify(v)), finite=(v,f)=>Number.isFinite(Number(v))?Number(v):f;
+const defaultPiece=(w=400,h=400)=>({x:w*.1,y:h*.225,w:w*.8,h:h*.55,margin:Math.min(10,w*.025,h*.025)});
+let project={version:3,machineId:'virtual',width:400,height:400,material:'wood',power:45,speed:2000,passes:1,piece:defaultPiece(),objects:[]}, selected=null, mode='design', undoStack=[], redoStack=[], drag=null, seq=0, cache=new Map();
+let virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false}, revision=0, framed=null, approved=null, running=null, animationId=null, framing=null;
+const controlIds={connected:'virtualConnected',homed:'virtualHomed',alarm:'virtualAlarm',obstacle:'virtualObstacle',focus:'virtualFocus',protection:'virtualProtection'};
+const status=s=>{$('status').textContent=s};
+function id(){return 'obj-'+Date.now().toString(36)+'-'+(++seq)}
+function current(){return project.objects.find(o=>o.id===selected)}
+function snap(){return JSON.stringify(project)}
+function checkpoint(){invalidateProject();undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];buttons()}
+function buttons(){$('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length;$('duplicate').disabled=!current()}
+function restore(s){invalidateProject();project=JSON.parse(s);if(!current())selected=null;sync()}
+function undo(){if(undoStack.length){redoStack.push(snap());restore(undoStack.pop());status('Cambio deshecho')}}
+function redo(){if(redoStack.length){undoStack.push(snap());restore(redoStack.pop());status('Cambio rehecho')}}
+function defaults(type,extra={}){let w=Math.min(project.width,type==='text'?125:type==='line'?100:95),h=Math.min(project.height,type==='text'?22:type==='line'?45:75);return {id:id(),type,x:Math.round((project.width-w)/2),y:Math.round((project.height-h)/2),w,h,text:'Tu texto',operation:'engrave',fill:'outline',...extra}}
+function demo(){project.objects=[defaults('rect',{x:60,y:110,w:280,h:180,operation:'cut'}),defaults('ellipse',{x:78,y:183,w:22,h:22,operation:'cut'}),defaults('text',{x:112,y:155,w:200,h:30,text:'TRAZAR STUDIO'}),defaults('text',{x:108,y:194,w:205,h:38,text:'ARGENTINA'}),defaults('line',{x:151,y:245,w:120,h:1})];selected=null;sync()}
+function textFont(o,c=ctx){let size=o.h*.82;c.font='700 '+size+'px system-ui, sans-serif';let text=o.text||' ';const tw=c.measureText(text).width;if(tw>o.w){size=size*o.w/tw;c.font='700 '+size+'px system-ui, sans-serif'}return size}
+function getImage(src){if(!cache.has(src)){const im=new Image();im.onload=()=>render();im.src=src;cache.set(src,im)}return cache.get(src)}
+function texture(c){const m=materials[project.material],w=project.width,h=project.height;c.fillStyle=m.bg;c.fillRect(0,0,w,h);if(project.material==='wood'||project.material==='metal'){c.lineWidth=.65;for(let i=0;i<h/5;i++){const y=i*5;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(w*.35,y+Math.sin(i*.83)*4,w*.65,y-Math.cos(i*.5)*5,w,y+Math.sin(i)*3);c.strokeStyle=project.material==='wood'?(i%4===0?'rgba(83,44,20,.21)':'rgba(105,64,33,.10)'):'rgba(255,255,255,.035)';c.stroke()}}else{for(let i=0;i<1200;i++){let x=(i*71.71)%w,y=(i*39.37)%h;c.fillStyle=i%2?'#ffffff0b':'#0000000b';c.fillRect(x,y,1,1)}}}
+function objectDraw(c,o,sim){c.save();const cut=o.operation==='cut',ink=sim?materials[project.material].ink:(cut?'#d34f55':'#283f53');const a=clamp(.06+project.power/100*Math.pow(1500/project.speed,.75)*Math.pow(project.passes,.65),.07,.96);c.globalAlpha=sim?(cut?Math.min(.9,a+.2):a):1;c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=cut?1.8:1.35;c.lineJoin='round';c.lineCap='round';c.beginPath();
+ if(o.type==='rect')c.rect(o.x,o.y,o.w,o.h);
+ if(o.type==='ellipse')c.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,Math.PI*2);
+ if(o.type==='line'){c.moveTo(o.x,o.y);c.lineTo(o.x+o.w,o.y+o.h)}
+ if(o.type==='text'){textFont(o,c);c.textBaseline='middle';c.fillText(o.text||'',o.x,o.y+o.h/2,o.w)}
+ else if(o.type==='image'){let im=getImage(o.src);if(im.complete&&im.naturalWidth){if(sim)c.filter='grayscale(1)';c.drawImage(im,o.x,o.y,o.w,o.h)}else{c.strokeRect(o.x,o.y,o.w,o.h)}}
+ else if(o.fill==='fill'&&!cut&&o.type!=='line')c.fill();else c.stroke();c.restore()}
+function grid(c,sim){let w=project.width,h=project.height;c.fillStyle=sim?'#25333e':'#edf2f4';c.fillRect(0,0,w,h);let step=Math.max(10,Math.ceil(Math.max(w,h)/600)*10);for(let i=0;i<=Math.max(w,h);i+=step){c.strokeStyle=sim?(i%(step*5)===0?'#4c6270':'#344752'):(i%(step*5)===0?'#c6d4dc':'#dce4e8');c.lineWidth=i%(step*5)===0?.8:.48;c.beginPath();if(i<=w){c.moveTo(i,0);c.lineTo(i,h)}if(i<=h){c.moveTo(0,i);c.lineTo(w,i)}c.stroke()}c.font=Math.max(5,Math.max(w,h)/65)+'px system-ui';c.fillStyle=sim?'#bac9d5':'#80939e';for(let i=step*5;i<Math.max(w,h);i+=step*5){if(i<w)c.fillText(i,i+1,Math.max(8,Math.max(w,h)/55));if(i<h)c.fillText(i,2,i-2)}}
+function renderTo(c,w,h,view,selection=false){
+ c.setTransform(w/project.width,0,0,h/project.height,0,0);c.clearRect(0,0,project.width,project.height);let sim=view!=='design',p=project.piece;grid(c,sim);
+ c.save();c.beginPath();c.rect(p.x,p.y,p.w,p.h);c.clip();if(sim)texture(c);else{c.fillStyle='#d9e6ee66';c.fillRect(p.x,p.y,p.w,p.h)}c.restore();
+ c.strokeStyle=sim?'#b2c4c8':'#9ab2c4';c.lineWidth=.9;c.strokeRect(p.x,p.y,p.w,p.h);
+ if(p.w>2*p.margin&&p.h>2*p.margin){c.save();c.strokeStyle=sim?'#51d49a':'#16864e';c.setLineDash([4,2]);c.strokeRect(p.x+p.margin,p.y+p.margin,p.w-2*p.margin,p.h-2*p.margin);c.restore()}
+ for(const o of project.objects){objectDraw(c,o,sim);if(!objectFits(o)){c.save();c.setLineDash([3,3]);c.strokeStyle='#f05252';c.lineWidth=1.7;c.strokeRect(o.x-.6,o.y-.6,o.w+1.2,o.h+1.2);c.restore()}}
+ if(selection&&virtual.obstacle){let q=obstacleBox();c.fillStyle='#ec5f5770';c.fillRect(q.x,q.y,q.w,q.h);c.strokeStyle='#f36d65';c.lineWidth=1.4;c.strokeRect(q.x,q.y,q.w,q.h);c.font='8px system-ui';c.fillStyle='#fff';c.fillText('Obstáculo virtual',q.x+2,q.y+10)}
+ let o=current();if(selection&&view==='design'&&o){c.save();c.strokeStyle='#1688cc';c.lineWidth=1;c.setLineDash([4,3]);c.strokeRect(o.x-2,o.y-2,o.w+4,o.h+4);c.setLineDash([]);c.fillStyle='#1688cc';c.fillRect(o.x+o.w-2,o.y+o.h-2,4,4);c.restore()}
+ if(selection&&view!=='design'&&mode!=='run'&&(framed===revision||framing)){let b=bounds();if(b){c.strokeStyle='#65c7ff';c.lineWidth=1.6;c.setLineDash([5,3]);c.strokeRect(b.x,b.y,b.w,b.h);c.setLineDash([]);if(framing){let pt=positionAt(framing.plan,framing.distance);headMarker(c,pt)}}}
+ if(selection&&mode==='run'&&running){c.save();c.strokeStyle='#76c6ff';c.lineWidth=.9;c.globalAlpha=.7;let remaining=running.distance;for(let seg of running.plan.segments){if(remaining<=0)break;let t=Math.min(1,remaining/seg.len);c.beginPath();c.moveTo(seg.a.x,seg.a.y);c.lineTo(seg.a.x+(seg.b.x-seg.a.x)*t,seg.a.y+(seg.b.y-seg.a.y)*t);if(!seg.travel)c.stroke();remaining-=seg.len}c.restore();if(running.state!=='cancelled'){headMarker(c,positionAt(running.plan,running.distance))}}
+}
+function headMarker(c,pt){if(!pt)return;c.save();c.fillStyle='#75c6ff';c.strokeStyle='#082837';c.lineWidth=1.2;c.beginPath();c.arc(pt.x,pt.y,4,0,Math.PI*2);c.fill();c.stroke();c.restore()}
+function render(){renderTo(ctx,canvas.width,canvas.height,mode,true)}
+function sizeCanvas(){let holder=$('holder'),w=Math.max(120,holder.clientWidth),h=Math.max(120,holder.clientHeight),scale=Math.min(w/project.width,h/project.height),cw=Math.floor(project.width*scale),ch=Math.floor(project.height*scale),d=Math.min(window.devicePixelRatio||1,2);canvas.style.width=cw+'px';canvas.style.height=ch+'px';canvas.width=Math.max(1,Math.round(cw*d));canvas.height=Math.max(1,Math.round(ch*d));render()}
+function syncLayers(){const list=$('layers');list.replaceChildren();$('objectCount').textContent=project.objects.length;[...project.objects].reverse().forEach(o=>{let b=document.createElement('button');b.className='layer'+(o.id===selected?' selected':'');b.dataset.object=o.id;let dot=document.createElement('span');dot.className='dot'+(o.operation==='cut'?' cut':'');let t=document.createElement('span');t.textContent=o.type==='text'?(o.text||'Texto vacío'):label[o.type];b.append(dot,t);b.onclick=()=>{selected=o.id;setMode('design');sync()};list.append(b)});if(!project.objects.length){let n=document.createElement('div');n.className='muted';n.textContent='No hay objetos';list.append(n)}}
+function syncProps(){let o=current();$('properties').classList.toggle('hidden',!o);$('noSelection').classList.toggle('hidden',!!o);if(!o)return;$('textField').classList.toggle('hidden',o.type!=='text');$('shapeFillField').classList.toggle('hidden',!['rect','ellipse'].includes(o.type));$('objectText').value=o.text||'';for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH']])$(f).value=Math.round(o[k]*10)/10;$('shapeFill').value=o.fill;$('operation').value=o.operation;$('operation').querySelector('option[value=cut]').disabled=['text','image'].includes(o.type)}
+function syncSettings(){for(let k of ['power','speed','passes'])$(k).value=project[k];$('powerOut').textContent=project.power+'%';$('speedOut').textContent=project.speed+' mm/min';$('passesOut').textContent=project.passes;document.querySelectorAll('[data-material]').forEach(b=>b.classList.toggle('selected',b.dataset.material===project.material))}
+function sync(){syncLayers();syncProps();syncSettings();syncPiece();syncWorkflow();syncProfileHeader();buttons();sizeCanvas()}
+function setMode(v){if(v==='run'&&!running)return;if(framing&&v!=='check'){invalidate()}if(mode==='run'&&v!=='run'&&running&&['running','paused'].includes(running.state))cancelRun('Se abandonó la ejecución virtual');mode=v;if(v!=='design')selected=null;
+ for(const [k,n] of [['design','designMode'],['sim','simMode'],['check','checkMode'],['run','runMode']])$(n).classList.toggle('selected',v===k);
+ $('editPanel').classList.toggle('hidden',!['design','sim'].includes(v));$('checkPanel').classList.toggle('hidden',v!=='check');$('runPanel').classList.toggle('hidden',v!=='run');
+ const desc={design:['Editor de diseños','Área nominal de '+project.width+' × '+project.height+' mm'],sim:['Simulación y posicionamiento','Vista material y geometría de la pieza'],check:['SmartCheck · Preparación del trabajo','Verificaciones previas y encuadre virtual'],run:['Ejecución demostrativa','Trayectoria aproximada · Sin emisión láser']};
+ $('stageTitle').textContent=desc[v][0];$('stageDetail').textContent=desc[v][1];syncProps();syncLayers();buttons();syncWorkflow();render();status(desc[v][0]+' · Modo virtual')}
+function add(type,extra){checkpoint();let o=defaults(type,extra);project.objects.push(o);selected=o.id;setMode('design');sync();status(label[type]+' agregado')}
+function remove(){if(mode!=='design'||!current())return;checkpoint();project.objects=project.objects.filter(o=>o.id!==selected);selected=null;sync();status('Objeto eliminado')}
+function updateProp(k,v){let o=current();if(!o)return;checkpoint();if(['x','y','w','h'].includes(k)){v=finite(v,o[k]);if(k==='x')v=clamp(v,0,Math.max(0,project.width-o.w));if(k==='y')v=clamp(v,0,Math.max(0,project.height-o.h));if(k==='w')v=clamp(v,1,Math.max(1,project.width-o.x));if(k==='h')v=clamp(v,1,Math.max(1,project.height-o.y))}o[k]=v;sync()}
+function point(e){let r=canvas.getBoundingClientRect();return{x:clamp((e.clientX-r.left)/r.width*project.width,0,project.width),y:clamp((e.clientY-r.top)/r.height*project.height,0,project.height)}}
+canvas.addEventListener('pointerdown',e=>{if(mode!=='design')return;let p=point(e),o=current(),resize=o&&Math.abs(p.x-(o.x+o.w))<6&&Math.abs(p.y-(o.y+o.h))<6;if(!resize)o=[...project.objects].reverse().find(t=>p.x>=t.x-3&&p.x<=t.x+t.w+3&&p.y>=t.y-3&&p.y<=t.y+t.h+3);selected=o?.id||null;if(o){drag={id:o.id,start:p,old:copy(o),resize,before:snap(),changed:false};canvas.setPointerCapture(e.pointerId)}sync()});
+canvas.addEventListener('pointermove',e=>{let p=point(e);$('coords').textContent='X: '+Math.round(p.x)+' Y: '+Math.round(p.y)+' mm';if(!drag)return;let o=current();if(!o)return;let dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(!drag.changed&&Math.abs(dx)+Math.abs(dy)>.4){drag.changed=true;invalidateProject();syncWorkflow()}if(!drag.changed)return;if(drag.resize){o.w=clamp(drag.old.w+dx,1,Math.max(1,project.width-o.x));o.h=clamp(drag.old.h+dy,1,Math.max(1,project.height-o.y))}else{o.x=clamp(drag.old.x+dx,0,Math.max(0,project.width-o.w));o.y=clamp(drag.old.y+dy,0,Math.max(0,project.height-o.h))}render();syncProps();syncPiece();syncWorkflow()});
+function endDrag(){if(drag?.changed){undoStack.push(drag.before);if(undoStack.length>60)undoStack.shift();redoStack=[]}drag=null;buttons()}
+canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);canvas.addEventListener('lostpointercapture',endDrag);
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));$('selectTool').onclick=()=>setMode('design');$('designMode').onclick=()=>setMode('design');$('simMode').onclick=$('showPreview').onclick=()=>setMode('sim');$('goCheck').onclick=$('checkMode').onclick=()=>setMode('check');$('runMode').onclick=()=>setMode('run');$('backSim').onclick=()=>setMode('sim');$('resetView').onclick=sizeCanvas;$('deleteObject').onclick=remove;$('undo').onclick=undo;$('redo').onclick=redo;$('duplicate').onclick=()=>{let o=current();if(o){checkpoint();let n={...copy(o),id:id(),x:clamp(o.x+8,0,Math.max(0,project.width-o.w)),y:clamp(o.y+8,0,Math.max(0,project.height-o.h))};project.objects.push(n);selected=n.id;sync();status('Objeto duplicado')}};
+for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH'],['text','objectText'],['operation','operation'],['fill','shapeFill']])$(f).addEventListener('change',e=>updateProp(k,e.target.value));
+document.querySelectorAll('[data-material]').forEach(b=>b.onclick=()=>{checkpoint();project.material=b.dataset.material;sync();setMode('sim')});
+for(let k of ['power','speed','passes']){let before=null;$(k).addEventListener('pointerdown',()=>before=snap());$(k).addEventListener('keydown',()=>{if(!before)before=snap()});$(k).addEventListener('input',e=>{invalidateProject();project[k]=Number(e.target.value);syncSettings();syncWorkflow();render()});$(k).addEventListener('change',()=>{if(before&&before!==snap()){undoStack.push(before);if(undoStack.length>60)undoStack.shift();redoStack=[]}before=null;buttons()})}
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
+function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function save(){download(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}),'proyecto.lasear');status('Proyecto exportado')}
+$('saveProject').onclick=save;$('newProject').onclick=()=>{if(project.objects.length&&!confirm('¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.'))return;checkpoint();project.objects=[];project.piece=defaultPiece(project.width,project.height);virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;setMode('design');sync();status('Proyecto nuevo')};
+$('openProject').onclick=()=>$('projectFile').click();
+const imageRE=/^data:image\/(png|jpeg|webp|bmp);base64,[A-Za-z0-9+/=]+$/i;
+function validate(p){if(!p||![1,2,3].includes(p.version)||!Array.isArray(p.objects)||p.objects.length>500)throw Error('Formato de proyecto inválido');let profile=profileById(p.version===3?p.machineId:'virtual');if(!profile)throw Error('Perfil de máquina no disponible. Crealo o seleccioná un proyecto compatible.');let q={version:3,machineId:profile.id,width:profile.w,height:profile.h,material:Object.hasOwn(materials,p.material)?p.material:'wood',power:clamp(finite(p.power,45),5,100),speed:clamp(finite(p.speed,2000),500,6000),passes:Math.round(clamp(finite(p.passes,1),1,5)),objects:[]};q.piece=normalizePiece(p.version>=2?p.piece:defaultPiece(q.width,q.height),q);
+ for(let a of p.objects){if(!a||!['text','rect','ellipse','line','image'].includes(a.type))throw Error('Objeto no compatible');let o=defaults(a.type,{x:clamp(finite(a.x,0),0,2000),y:clamp(finite(a.y,0),0,2000)});o.w=clamp(finite(a.w,50),1,2000);o.h=clamp(finite(a.h,30),1,2000);o.text=String(a.text||'').slice(0,100);o.operation=a.operation==='cut'&&!['image','text'].includes(a.type)?'cut':'engrave';o.fill=a.fill==='fill'?'fill':'outline';if(a.type==='image'){if(typeof a.src!=='string'||a.src.length>10e6||!imageRE.test(a.src))throw Error('Imagen inválida');o.src=a.src}q.objects.push(o)}return q}
+$('projectFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>30e6)throw Error('El proyecto supera 30 MB');let p=validate(JSON.parse(await f.text()));checkpoint();project=p;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;sync();setMode('design');status('Proyecto abierto: '+f.name)}catch(err){alert('No se pudo abrir: '+err.message)}e.target.value=''};
+$('importImage').onclick=()=>$('imageFile').click();
+$('imageFile').onchange=e=>{let f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6||!/^image\/(png|jpeg|webp|bmp)$/.test(f.type)){alert('Importá una imagen PNG, JPG, WEBP o BMP de hasta 6 MB.');return}let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let ratio=im.width/im.height,side=Math.min(140,project.width,project.height),w=ratio>=1?side:side*ratio,h=ratio>=1?side/ratio:side;add('image',{src:r.result,w,h,x:(project.width-w)/2,y:(project.height-h)/2})};im.onerror=()=>alert('No se pudo leer la imagen');im.src=r.result};r.onerror=()=>alert('No se pudo leer el archivo');r.readAsDataURL(f)};
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[m]));
+function makeSVG(){let shapes=project.objects.map(o=>{let color=o.operation==='cut'?'#d34f55':'#283f53',fill=o.fill==='fill'&&o.operation!=='cut'?color:'none';let attrs=' stroke="'+color+'" stroke-width="1.35" fill="'+fill+'"';if(o.type==='rect')return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'"'+attrs+'/>';if(o.type==='ellipse')return '<ellipse cx="'+(o.x+o.w/2)+'" cy="'+(o.y+o.h/2)+'" rx="'+o.w/2+'" ry="'+o.h/2+'"'+attrs+'/>';if(o.type==='line')return '<line x1="'+o.x+'" y1="'+o.y+'" x2="'+(o.x+o.w)+'" y2="'+(o.y+o.h)+'"'+attrs+'/>';if(o.type==='text'){ctx.save();let font=textFont(o);ctx.restore();return '<text x="'+o.x+'" y="'+(o.y+o.h/2)+'" dominant-baseline="central" font-family="system-ui, sans-serif" font-weight="700" font-size="'+font+'" fill="'+color+'">'+esc(o.text)+'</text>'}if(o.type==='image'&&imageRE.test(o.src))return '<image x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" href="'+esc(o.src)+'"/>';return ''}).join('\n');return '<svg xmlns="http://www.w3.org/2000/svg" width="'+project.width+'mm" height="'+project.height+'mm" viewBox="0 0 '+project.width+' '+project.height+'">\n<!-- Diseño gráfico, no instrucciones de corte -->\n'+shapes+'\n</svg>'}
+$('exportDesign').onclick=()=>{download(new Blob([makeSVG()],{type:'image/svg+xml'}),'diseno-trazar.svg');status('SVG gráfico exportado · No es G-Code')};
+$('exportPreview').onclick=()=>{let c=document.createElement('canvas');let scale=1200/Math.max(project.width,project.height);c.width=Math.round(project.width*scale);c.height=Math.round(project.height*scale);renderTo(c.getContext('2d'),c.width,c.height,'sim');c.toBlob(b=>{if(b){download(b,'simulacion-trazar.png');status('Vista previa PNG exportada')}},'image/png')};
+// Smart Workflow v0.2 — todas las condiciones y movimientos son virtuales.
+function normalizePiece(v,bed=project){const d=defaultPiece(bed.width,bed.height),p=v&&typeof v==='object'?v:d;let x=clamp(finite(p.x,d.x),0,bed.width-1),y=clamp(finite(p.y,d.y),0,bed.height-1),w=clamp(finite(p.w,d.w),1,bed.width-x),h=clamp(finite(p.h,d.h),1,bed.height-y);return {x,y,w,h,margin:clamp(finite(p.margin,d.margin),0,100)}}
+function bounds(objects=project.objects){
+ if(!objects.length)return null;
+ let x=Math.min(...objects.map(o=>o.x)),y=Math.min(...objects.map(o=>o.y));
+ let right=Math.max(...objects.map(o=>o.x+o.w)),bottom=Math.max(...objects.map(o=>o.y+o.h));
+ return {x,y,w:right-x,h:bottom-y}
+}
+function pieceValid(p=project.piece){return p.w>2*p.margin&&p.h>2*p.margin&&p.x>=0&&p.y>=0&&p.x+p.w<=project.width+1e-7&&p.y+p.h<=project.height+1e-7}
+function objectFits(o,p=project.piece){return pieceValid(p)&&o.x>=p.x+p.margin-1e-7&&o.y>=p.y+p.margin-1e-7&&o.x+o.w<=p.x+p.w-p.margin+1e-7&&o.y+o.h<=p.y+p.h-p.margin+1e-7}
+function allFit(){return project.objects.length>0&&project.objects.every(o=>objectFits(o))}
+function obstacleBox(){let p=project.piece;const w=Math.min(40,p.w*.25),h=Math.min(30,p.h*.25);return {x:p.x+p.w/2-w/2,y:p.y+p.h/2-h/2,w,h}}
+function intersects(a,b){return !!a&&!!b&&a.x<=b.x+b.w&&a.x+a.w>=b.x&&a.y<=b.y+b.h&&a.y+a.h>=b.y}
+function baseChecks(){
+ let b=bounds();
+ return [
+  {label:'Perfil de máquina y área nominal',ok:!!profileById(project.machineId)&&project.width===profileById(project.machineId).w&&project.height===profileById(project.machineId).h,why:'Seleccioná un perfil del catálogo.'},
+  {label:'Máquina virtual conectada',ok:virtual.connected,why:'Simulá una desconexión para probar el bloqueo.'},
+  {label:'Origen virtual confirmado',ok:virtual.connected&&virtual.homed,why:'Sin una referencia no se autoriza movimiento.'},
+  {label:'Sin alarmas virtuales',ok:!virtual.alarm,why:'Una alarma impide continuar.'},
+  {label:'Diseño disponible',ok:!!b,why:'Agregá al menos un objeto.'},
+  {label:'Pieza y margen válidos',ok:pieceValid(),why:'El área útil debe tener dimensiones positivas.'},
+  {label:'Diseño dentro del área útil',ok:allFit(),why:'Centrá o ajustá los objetos fuera de límite.'},
+  {label:'Zona virtual sin obstáculos',ok:!virtual.obstacle,why:'Un obstáculo virtual activo bloquea el trabajo.'},
+  {label:'Enfoque confirmado (prueba)',ok:virtual.focus,why:'Confirmación ficticia; no mide altura real.'},
+  {label:'Protecciones confirmadas (prueba)',ok:virtual.protection,why:'Confirmación ficticia; no comprueba hardware.'},
+  {label:'Parámetros virtuales válidos',ok:Number.isFinite(project.power)&&project.power>=5&&project.power<=100&&project.speed>=500&&project.speed<=6000&&Number.isInteger(project.passes)&&project.passes>=1&&project.passes<=5,why:'No valida la compatibilidad física con materiales.'}
+ ]
+}
+function baseOK(){return baseChecks().every(c=>c.ok)}
+function frameOK(){return framed===revision&&baseOK()}
+function approvedOK(){return approved?.revision===revision&&frameOK()}
+function invalidate(){
+ revision++;framed=null;approved=null;
+ if(animationId!==null){cancelAnimationFrame(animationId);animationId=null}
+ framing=null;
+ if(running&&['running','paused'].includes(running.state)){running.state='cancelled';running.reason='Configuración modificada';}
+}
+function invalidateProject(){invalidate();virtual.focus=false;virtual.protection=false;if(running){running=null;if(mode==='run')setMode('design')}}
+function syncPiece(){
+ let p=project.piece;
+ for(let n of ['pieceX','pieceW','objX','objW'])$(n).max=project.width;for(let n of ['pieceY','pieceH','objY','objH'])$(n).max=project.height;
+ for(const [k,n] of [['x','pieceX'],['y','pieceY'],['w','pieceW'],['h','pieceH'],['margin','pieceMargin']])$(n).value=Math.round(p[k]*10)/10;
+ let b=bounds(),msg=!b?'Agregá un diseño para verificarlo.':!pieceValid()?'El margen no deja un área útil.':allFit()?'Diseño dentro del área útil.':project.objects.filter(o=>!objectFits(o)).length+' objeto(s) fuera del área útil.';
+ $('pieceWarning').textContent=msg;$('pieceWarning').classList.toggle('bad',!allFit());$('centerDesign').disabled=!b||!pieceValid()
+}
+function centerDesign(){
+ let b=bounds(),p=project.piece;
+ if(!b||!pieceValid()){status('No hay área útil o diseño');return false}
+ if(b.w>p.w-2*p.margin+1e-7||b.h>p.h-2*p.margin+1e-7){status('El diseño es mayor que la pieza útil: no se modificó su tamaño.');$('pieceWarning').textContent='El diseño no entra. Ampliá la pieza o reducí el diseño.';return false}
+ let dx=p.x+p.w/2-b.x-b.w/2,dy=p.y+p.h/2-b.y-b.h/2;
+ checkpoint();project.objects.forEach(o=>{o.x+=dx;o.y+=dy});sync();status('Diseño centrado sin cambiar las dimensiones');return true
+}
+function syncWorkflow(){
+ for(let k of Object.keys(controlIds))$(controlIds[k]).checked=virtual[k];
+ let checks=baseChecks(),ok=checks.every(c=>c.ok),verified=frameOK(),valid=approvedOK(),all=[...checks,{label:'Encuadre virtual completado',ok:verified,why:'Recorrido rectangular, sin láser real.'}];
+ $('checkSummary').textContent=all.filter(c=>c.ok).length+' / '+all.length;
+ const list=$('checkList');list.replaceChildren();for(const check of all){
+ let row=document.createElement('div');row.className='checkrow'+(check.ok?' ok':'');
+ let icon=document.createElement('span');icon.className='checkmark';icon.textContent=check.ok?'✓':'!';
+ let info=document.createElement('div'),title=document.createElement('b');title.textContent=check.label;info.append(title);
+ if(!check.ok){let small=document.createElement('small');small.textContent=check.why;info.append(small)}
+ row.append(icon,info);list.append(row)
+ }
+ $('workState').textContent=valid?'Autorizado virtual':framing?'Encuadre en curso':verified?'Encuadre verificado':ok?'Por encuadrar':'Pendiente';$('workState').className='statepill '+(valid||verified?'ok':ok?'':'bad');
+ if(mode==='run'&&running){$('workState').textContent={running:'En ejecución virtual',paused:'Pausado',finished:'Finalizado virtual',cancelled:'Cancelado'}[running.state];$('workState').className='statepill '+(running.state==='finished'?'ok':running.state==='cancelled'?'bad':'')}
+ $('simMode').classList.toggle('complete',allFit());$('checkMode').classList.toggle('complete',valid);
+ $('doFrame').disabled=!ok||!!framing;$('approveJob').disabled=!verified||!!framing;$('startVirtual').disabled=!valid||!!framing;
+ $('runMode').disabled=!running;
+ $('checkHint').textContent=framing?'Recorriendo el perímetro virtual…':!ok?'Resolvé las verificaciones pendientes.':!verified?'Ejecutá el encuadre virtual.':!valid?'Validá la revisión actual.':'Listo para iniciar una demostración.';
+ if(running)syncRun()
+}
+function setVirtual(k,value){if(!Object.hasOwn(virtual,k))return;invalidate();virtual[k]=!!value;if(['connected','homed','alarm','obstacle'].includes(k)){virtual.focus=false;virtual.protection=false}sync();status('Condición virtual modificada; validaciones reiniciadas')}
+for(const [k,n] of Object.entries(controlIds))$(n).addEventListener('change',e=>setVirtual(k,e.target.checked));
+for(const [k,n] of [['x','pieceX'],['y','pieceY'],['w','pieceW'],['h','pieceH'],['margin','pieceMargin']])$(n).addEventListener('change',e=>{
+ let v=finite(e.target.value,project.piece[k]);if(k==='x')v=clamp(v,0,project.width-project.piece.w);if(k==='y')v=clamp(v,0,project.height-project.piece.h);checkpoint();project.piece=normalizePiece({...project.piece,[k]:v});sync();status('Pieza virtual modificada')
+});
+$('centerDesign').onclick=centerDesign;
+// Trayectorias exclusivamente visuales. Las zonas rellenas, texto e imagen se representan por barrido genérico.
+function pathPlan(paths,home={x:0,y:0},includeTravel=true){
+ let segments=[],total=0,last=home;
+ function segment(a,b,travel=false,kind='Recorrido'){let len=Math.hypot(a.x-b.x,a.y-b.y);if(len>1e-8){segments.push({a,b,len,travel,kind});total+=len}}
+ for(const path of paths){
+  if(!path.points.length)continue;
+  if(includeTravel)segment(last,path.points[0],true,'Desplazamiento virtual');
+  for(let i=1;i<path.points.length;i++)segment(path.points[i-1],path.points[i],false,path.kind);
+  last=path.points[path.points.length-1]
+ }return {segments,total}
+}
+function rectPoints(b){return [{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h},{x:b.x,y:b.y}]}
+function objectPoints(o){
+ if(o.operation==='engrave'&&(['image','text'].includes(o.type)||(o.fill==='fill'&&['ellipse','rect'].includes(o.type)))){
+  let points=[],n=Math.max(2,Math.min(50,Math.ceil(o.h/8))),ellipse=o.type==='ellipse';
+  for(let i=0;i<n;i++){let t=(i+.5)/n,y=o.y+o.h*t,half=ellipse?o.w/2*Math.sqrt(Math.max(0,1-(2*t-1)**2)):o.w/2,c=o.x+o.w/2,left=c-half,right=c+half;points.push({x:i%2?right:left,y},{x:i%2?left:right,y})}
+  return points
+ }
+ if(o.type==='ellipse')return Array.from({length:33},(_,i)=>{let a=2*Math.PI*i/32;return{x:o.x+o.w*(.5+.5*Math.cos(a)),y:o.y+o.h*(.5+.5*Math.sin(a))}});
+ if(o.type==='line')return [{x:o.x,y:o.y},{x:o.x+o.w,y:o.y+o.h}];
+ return rectPoints(o)
+}
+function virtualPlan(p){
+ const paths=[],objects=[...p.objects].sort((a,b)=>(a.operation==='cut')-(b.operation==='cut')||((a.operation==='cut'&&b.operation==='cut')?a.w*a.h-b.w*b.h:0));
+ for(const o of objects)for(let i=0;i<p.passes;i++)paths.push({points:objectPoints(o),kind:(o.operation==='cut'?'Corte virtual':'Grabado virtual')+' · pasada '+(i+1)+'/'+p.passes});
+ return pathPlan(paths)
+}
+function positionAt(plan,distance){let d=clamp(distance,0,plan.total);for(const seg of plan.segments){if(d<=seg.len){let t=d/seg.len;return{x:seg.a.x+(seg.b.x-seg.a.x)*t,y:seg.a.y+(seg.b.y-seg.a.y)*t,kind:seg.kind}}d-=seg.len}let s=plan.segments.at(-1);return s?{...s.b,kind:s.kind}:null}
+function requestFrame(){
+ if(!baseOK()||framing)return false;
+ framed=null;approved=null;
+ let b=bounds(),plan=pathPlan([{points:rectPoints(b),kind:'Encuadre virtual'}],{x:b.x,y:b.y},false);
+ if(plan.total<=0)return false;
+ framing={plan,distance:0,revision,last:null};
+ syncWorkflow();status('Encuadre virtual en curso; no hay movimiento físico');animateFrame();return true
+}
+function frameTick(t){
+ if(!framing)return;
+ if(framing.revision!==revision||!baseOK()){invalidate();syncWorkflow();render();return}
+ if(framing.last===null)framing.last=t;
+ framing.distance=Math.min(framing.plan.total,framing.distance+Math.max(0,Math.min(100,t-framing.last))*framing.plan.total/2200);framing.last=t;
+ if(framing.distance>=framing.plan.total-1e-6){framed=revision;framing=null;animationId=null;syncWorkflow();render();status('Encuadre virtual completado; pendiente autorización')}
+ else{render();animateFrame()}
+}
+function animateFrame(){animationId=requestAnimationFrame(frameTick)}
+function approveJob(){
+ if(!frameOK())return false;
+ approved={revision,project:copy(project),virtual:copy(virtual),at:new Date().toISOString()};syncWorkflow();status('Configuración virtual aprobada · revisión '+revision);return true
+}
+function startRun(){
+ if(!approvedOK()||framing)return false;
+ let plan=virtualPlan(approved.project);if(!plan.total)return false;
+ if(running&&['running','paused'].includes(running.state))return false;
+ running={state:'running',distance:0,plan,revision:approved.revision,project:copy(approved.project),last:null,duration:clamp(plan.total*2.5,4500,13000)};
+ setMode('run');animateRun();return true
+}
+function syncRun(){
+ if(!running)return;let r=running,percent=Math.round(100*clamp(r.distance/r.plan.total,0,1));
+ let labels={running:'Demostración en curso',paused:'Demostración pausada',finished:'Demostración finalizada',cancelled:'Demostración cancelada'};
+ $('runStatus').textContent=labels[r.state];$('runStatus').className='statepill '+(r.state==='finished'?'ok':r.state==='cancelled'?'bad':'');$('runPercent').textContent=percent+'%';$('runBar').style.width=percent+'%';
+ let point=positionAt(r.plan,r.distance);$('runDetail').textContent=r.state==='cancelled'?(r.reason||'Cancelación virtual'):r.state==='finished'?'Recorrido virtual completado.':(point?.kind||'Preparando')+' · X '+Math.round(point?.x||0)+' / Y '+Math.round(point?.y||0)+' mm';
+ $('runConfig').textContent=r.project.objects.length+' objetos · '+r.project.power+'% · '+r.project.speed+' mm/min · '+r.project.passes+' pasada(s) · pieza '+r.project.piece.w+' × '+r.project.piece.h+' mm';
+ $('pauseRun').disabled=!['running','paused'].includes(r.state);$('pauseRun').textContent=r.state==='paused'?'Reanudar demostración':'Pausar demostración';$('stopRun').disabled=!['running','paused'].includes(r.state)
+}
+function animateRun(){animationId=requestAnimationFrame(runTick)}
+function runTick(t){
+ let r=running;if(!r||r.state!=='running')return;
+ if(r.revision!==revision||!approvedOK()){cancelRun('Configuración virtual ya no válida');return}
+ if(r.last===null)r.last=t;r.distance=Math.min(r.plan.total,r.distance+Math.max(0,Math.min(100,t-r.last))*r.plan.total/r.duration);r.last=t;
+ if(r.distance>=r.plan.total-1e-6){r.state='finished';animationId=null;approved=null;framed=null;syncWorkflow();render();status('Trabajo virtual finalizado; repetición requiere nueva validación')}
+ else{syncRun();render();animateRun()}
+}
+function pauseOrContinue(){
+ if(!running)return false;
+ if(running.state==='running'){if(animationId!==null){cancelAnimationFrame(animationId);animationId=null}running.state='paused';syncRun();return true}
+ if(running.state==='paused'&&approvedOK()&&running.revision===revision){running.state='running';running.last=null;syncRun();animateRun();return true}return false
+}
+function cancelRun(reason='Cancelación solicitada'){
+ if(!running||!['running','paused'].includes(running.state))return false;
+ invalidate();running.reason=reason;syncWorkflow();render();status('Ejecución virtual cancelada; volver a verificar');return true
+}
+$('doFrame').onclick=requestFrame;$('approveJob').onclick=approveJob;$('startVirtual').onclick=startRun;$('pauseRun').onclick=pauseOrContinue;$('stopRun').onclick=()=>cancelRun();$('returnCheck').onclick=()=>setMode('check');
+
+// Catálogo documental inicial. No equivale a compatibilidad física verificada.
+const documentedProfiles=[
+ {id:'virtual',brand:'Simulación',name:'Banco virtual genérico',tech:'Virtual',power:null,wave:null,w:400,h:400,module:'Sin módulo físico',source:null},
+ {id:'sculpfun-s9-55',brand:'Sculpfun',name:'S9 5.5W',tech:'Diodo azul',power:'5,5–6 W',wave:'450 ± 5 nm',w:410,h:415,module:'S9 diodo 5,5 W nominal',source:'https://eu.sculpfun.com/products/sculpfun-s9-laser-engraver'},
+ {id:'sculpfun-s10-10',brand:'Sculpfun',name:'S10 10W',tech:'Diodo azul',power:'10 W',wave:'455 ± 5 nm',w:390,h:400,module:'S10 diodo 10 W',source:'https://www.sculpfun.com/products/sculpfun-s10-laser-engraver-machine'},
+ {id:'sculpfun-s30-5',brand:'Sculpfun',name:'S30 5W',tech:'Diodo azul',power:'5 W',wave:'455 ± 5 nm',w:380,h:385,module:'S30 diodo 5 W',source:'https://www.sculpfun.com/products/sculpfun-s30-laser-engraver-machine-5w'},
+ {id:'ortur-lm3-10',brand:'Ortur',name:'Laser Master 3 10W',tech:'Diodo',power:'10 W (modelo)',wave:null,w:400,h:400,module:'Variante 10 W',source:'https://ortur.net/blogs/ortur-blog-center/ortur-laser-master-3-frequently-asked-questions-1'},
+ {id:'atomstack-a10-v2',brand:'AtomStack',name:'A10 Pro V2 10W',tech:'Diodo azul',power:'10 W',wave:'455 ± 5 nm',w:410,h:380,module:'A10 Pro V2 diodo 10 W',source:'https://atomstack.com/products/atomstack-a10-pro-v2-laser-engraver'},
+ {id:'xtool-d1pro-10',brand:'xTool',name:'D1 Pro 10W',tech:'Diodo azul',power:'10 W',wave:'455 ± 5 nm',w:430,h:400,module:'D1 10W',source:'https://xtool.zendesk.com/hc/en-us/articles/14109952045463-D1-Pro-Product-Introduction'},
+ {id:'creality-falcon-10',brand:'Creality',name:'CR-Laser Falcon 10W',tech:'Diodo azul',power:'10 W',wave:'455 ± 5 nm',w:400,h:415,module:'Falcon 10W',source:'https://www.creality.com/products/cr-laser-falcon-laser-engraver-10w'},
+ {id:'twotrees-tts10',brand:'TwoTrees',name:'TTS-10 Pro',tech:'Diodo',power:'10 W',wave:null,w:300,h:300,module:'TTS-10 Pro 10W',source:'https://twotrees3d.com/collections/machine/products/tts-10-pro-diode-laser-engraver-twotrees'}
+].map(p=>({...p,evidence:p.source?'Documentado':'Virtual',checked:p.source?'2026-12-22':null}));
+const STORE={profiles:'lasear.v03.profiles',preference:'lasear.v03.machine',project:'lasear.v03.project'};
+function readStore(key,fallback){try{const value=localStorage.getItem(key);return value===null?fallback:JSON.parse(value)}catch{return fallback}}
+function writeStore(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}}
+function validCustom(x){return x&&typeof x.id==='string'&&/^custom-[a-z0-9-]+$/.test(x.id)&&typeof x.brand==='string'&&x.brand.length<=50&&typeof x.name==='string'&&x.name.length<=60&&Number.isFinite(x.w)&&Number.isFinite(x.h)&&x.w>=50&&x.w<=2000&&x.h>=50&&x.h<=2000&&typeof x.tech==='string'&&x.tech.length<40&&(x.power===null||typeof x.power==='string'&&x.power.length<=20)&&(x.wave===null||typeof x.wave==='string'&&x.wave.length<=20)}
+const stored=readStore(STORE.profiles,[]);
+let customProfiles=Array.isArray(stored)?stored.filter(validCustom).slice(0,50).map(p=>({...p,source:null,evidence:'Declarado',module:'Módulo informado por el usuario'})):[];
+const profiles=()=>[...documentedProfiles,...customProfiles];
+function profileById(id){return profiles().find(p=>p.id===id)}
+function node(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e}
+function syncProfileHeader(){
+ const m=profileById(project.machineId)||documentedProfiles[0];
+ $('machineLabel').textContent=m.id==='virtual'?'Máquina · Virtual':m.brand+' '+m.name;
+ $('stageDetail').textContent=mode==='design'?'Área nominal de '+project.width+' × '+project.height+' mm':mode==='sim'?'Pieza y simulación · '+project.width+' × '+project.height+' mm':mode==='check'?'Verificaciones virtuales · '+m.brand+' '+m.name:'Trayectoria aproximada · Sin emisión láser';
+}
+function selectProfile(id,savePreference=true){
+ const m=profileById(id);if(!m||m.id===project.machineId)return false;
+ checkpoint();project.machineId=m.id;project.width=m.w;project.height=m.h;project.piece=normalizePiece(project.piece,project);selected=null;
+ if(savePreference)writeStore(STORE.preference,m.id);
+ sync();setMode('design');renderCatalog();renderProfile();status('Perfil seleccionado · '+m.brand+' '+m.name+' · geometría conservada; revisá límites');return true
+}
+function restorePreference(){let prev=readStore(STORE.preference,'virtual');if(typeof prev==='string'&&profileById(prev)&&prev!==project.machineId){selectProfile(prev,false);undoStack=[];redoStack=[];buttons()}}
+function renderFilters(){const s=$('brandFilter'),old=s.value;s.replaceChildren();const option=(v,t)=>{const o=node('option',t);o.value=v;s.append(o)};option('','Todos los fabricantes');for(const b of [...new Set(profiles().map(p=>p.brand))].sort((a,b)=>a.localeCompare(b)))option(b,b);if([...new Set(profiles().map(p=>p.brand))].includes(old))s.value=old}
+function renderCatalog(){
+ const q=String($('profileSearch').value||'').toLowerCase().trim(),brand=$('brandFilter').value||'',list=$('catalogList');
+ const matches=profiles().filter(p=>(!brand||p.brand===brand)&&(!q||[p.brand,p.name,p.module,p.tech].join(' ').toLowerCase().includes(q)));
+ $('catalogCount').textContent=matches.length+' perfiles · '+new Set(documentedProfiles.filter(p=>p.source).map(p=>p.brand)).size+' fabricantes documentados';
+ list.replaceChildren();if(!matches.length)list.append(node('p','No se encontraron perfiles.'));
+ for(const m of matches){const b=node('button',undefined,'machine-item'+(m.id===project.machineId?' selected':''));b.type='button';b.append(node('strong',m.brand+' · '+m.name),node('span',m.evidence,'tag'),node('small',m.w+' × '+m.h+' mm · '+(m.power||'Potencia no informada')+' · '+m.tech));b.onclick=()=>selectProfile(m.id);list.append(b)}
+}
+function renderProfile(){
+ let m=profileById(project.machineId)||documentedProfiles[0],root=$('profileSummary');root.replaceChildren();
+ root.append(node('h2',m.brand+' · '+m.name));root.append(node('p',m.id==='virtual'?'Sin hardware asociado.':m.source?'Especificación del fabricante. Compatibilidad física pendiente de prueba.':'Datos declarados localmente. Sin verificación documental ni física.'));
+ let specs=node('div',undefined,'specs');
+ for(const [label,val] of [['Área nominal',m.w+' × '+m.h+' mm'],['Potencia óptica',m.power||'Sin dato'],['Tecnología',m.tech],['Longitud de onda',m.wave||'Sin dato']]){let k=node('div',undefined,'spec');k.append(node('b',val),node('span',label));specs.append(k)}root.append(specs,node('p','Módulo: '+m.module));
+ if(m.source){const a=node('a','Ver ficha técnica oficial','source-link');a.href=m.source;a.target='_blank';a.rel='noopener noreferrer';root.append(a);root.append(node('p','Fuente consultada '+m.checked+'.'))}
+ renderDiagnosis()
+}
+$('machineOpen').onclick=()=>{renderFilters();renderCatalog();renderProfile();updateSerialUI();$('machineModal').showModal()};
+$('closeMachine').onclick=()=>$('machineModal').close();
+$('brandFilter').onchange=renderCatalog;$('profileSearch').oninput=renderCatalog;
+$('addCustom').onclick=()=>{
+ let brand=$('customBrand').value.trim(),name=$('customName').value.trim(),w=Number($('customW').value),h=Number($('customH').value),power=$('customPower').value.trim(),wave=$('customWave').value.trim(),tech=$('customTech').value;
+ let m={id:'custom-'+Date.now().toString(36)+'-'+(++seq),brand,name,w,h,tech,power:power?Number(power)+' W':null,wave:wave?Number(wave)+' nm':null,module:'Módulo informado por el usuario',source:null,evidence:'Declarado'};
+ if(!brand||!name||!validCustom(m)||customProfiles.length>=50||(power&&(!Number.isFinite(Number(power))||Number(power)<.1||Number(power)>500))||(wave&&(!Number.isFinite(Number(wave))||Number(wave)<100||Number(wave)>20000))){$('customMessage').textContent='Revisá los campos: fabricante, modelo y área de 50 a 2000 mm.';return}
+ const next=[...customProfiles,m];if(!writeStore(STORE.profiles,next)){$('customMessage').textContent='El navegador no permitió guardar el perfil. Usá otro navegador o revisá almacenamiento.';return}
+ customProfiles=next;$('customMessage').textContent='Perfil declarado guardado localmente.';$('profileSearch').value='';renderFilters();$('brandFilter').value='';selectProfile(m.id);renderCatalog()
+};
+$('saveLocal').onclick=()=>{let ok=writeStore(STORE.project,project);$('localMessage').textContent=ok?'Proyecto y configuración guardados en este navegador.':'No se pudo guardar localmente. Usá Guardar para descargar el archivo.'};
+$('loadLocal').onclick=()=>{try{let saved=readStore(STORE.project,null);if(!saved)throw Error('No hay proyecto guardado');let q=validate(saved);checkpoint();project=q;selected=null;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};sync();setMode('design');renderCatalog();renderProfile();$('localMessage').textContent='Proyecto recuperado. Verificaciones nuevas requeridas.'}catch(e){$('localMessage').textContent=e.message}};
+
+// USB de diagnóstico de solo consulta. No acepta comandos escritos por el usuario.
+const queryCommands=Object.freeze({'?':'?','$I':'$I\n','$$':'$$\n','$G':'$G\n'});
+let serialPort=null,serialReader=null,serialWriter=null,serialTask=null,serialBusy=false,serialConnecting=false,serialClosing=false,serialPending=null,serialToken=0,serialBuffer='',serialLines=[],diag=emptyDiagnosis();
+function emptyDiagnosis(){return {version:null,banner:null,state:null,mpos:null,wpos:null,wco:null,settings:{},modal:null,usb:null,complete:false,at:null}}
+function serialAvailable(){return typeof navigator!=='undefined'&&typeof window!=='undefined'&&window.isSecureContext===true&&!!navigator.serial}
+function serialConsent(){return $('knownGrbl').checked&&$('physicalSafe').checked}
+function serialMessage(msg){$('serialStatus').textContent=msg}
+function serialLog(line){serialLines.push(line.slice(0,500));if(serialLines.length>120)serialLines.shift();$('serialLog').textContent=serialLines.join('\n')}
+function fmt(v){return v===undefined||v===null||v===''?'—':String(v)}
+function parseSerialLine(line,d=diag){
+ if(/^Grbl\s+\d/i.test(line)){d.banner=line.slice(0,100);const m=line.match(/^Grbl\s+([^\s]+)/i);if(m)d.version=m[1]}
+ const ver=line.match(/^\[VER:([^\]]+)\]$/);if(ver){d.version=ver[1].split(':')[0];d.banner=line}
+ const setting=line.match(/^\$(\d+)\s*=\s*(-?\d+(?:\.\d+)?)$/);if(setting)d.settings[Number(setting[1])]=Number(setting[2]);
+ if(/^\[GC:.*\]$/.test(line))d.modal=line.slice(4,-1);
+ if(/^<(Idle|Run|Hold|Jog|Alarm|Door|Check|Home|Sleep)(?::\d+)?(?:\||>)/.test(line)&&line.endsWith('>')){
+  let fields=line.slice(1,-1).split('|');d.state=fields.shift();
+  for(const field of fields){let [k,v]=field.split(':');if(k==='MPos'||k==='WPos'||k==='WCO'){let vals=String(v||'').split(',').map(Number);if(vals.length>=2&&vals.length<=4&&vals.every(Number.isFinite))d[k==='MPos'?'mpos':k==='WPos'?'wpos':'wco']=vals}}
+ }
+ if(/^ALARM:/i.test(line))d.state='Alarm';return d
+}
+function isGrbl11(d=diag){return typeof d.version==='string'&&/^1\.1(?:[a-z]|$|\.)/i.test(d.version)}
+function renderDiagnosis(){
+ const root=$('diagData');if(!root)return;root.replaceChildren();
+ for(const [label,val] of [['Firmware',diag.version],['Estado informado',diag.state],['MPos (controladora)',diag.mpos?.join(', ')],['WPos (controladora)',diag.wpos?.join(', ')],['Recorrido X/Y configurado',Number.isFinite(diag.settings[130])&&Number.isFinite(diag.settings[131])?diag.settings[130]+' / '+diag.settings[131]+' mm':null],['Modo láser configurado',diag.settings[32]===1?'$32=1':diag.settings[32]===0?'$32=0':null],['Máx. valor S',diag.settings[30]],['Homing configurado',diag.settings[22]===1?'$22=1':diag.settings[22]===0?'$22=0':null]]){let item=node('div');item.append(node('small',label),node('b',fmt(val)));root.append(item)}
+ let m=profileById(project.machineId);if(m&&Number.isFinite(diag.settings[130])&&Number.isFinite(diag.settings[131])){let difference=Math.abs(diag.settings[130]-m.w)>.5||Math.abs(diag.settings[131]-m.h)>.5;let note=node('div',undefined,'device-warning');note.style.gridColumn='1/-1';note.textContent=difference?'Aviso: el recorrido configurado difiere del área nominal del perfil. No se ajusta automáticamente. Revisá manual y configuración.':'El recorrido configurado coincide numéricamente con el nominal; no certifica el área física.';root.append(note)}
+ $('exportDiag').disabled=!diag.at
+}
+function updateSerialUI(){
+ $('serialCapability').textContent=serialAvailable()?'Web Serial disponible en este navegador.':'Web Serial no disponible en este contexto. Abrí la dirección HTTPS en Chrome o Edge de escritorio.';
+ $('connectSerial').disabled=!serialAvailable()||!serialConsent()||!!serialPort||serialConnecting||serialClosing;
+ $('disconnectSerial').disabled=!serialPort||serialClosing;
+ $('readSerial').disabled=!serialPort||serialBusy||serialConnecting||serialClosing||!serialConsent();
+ $('baudRate').disabled=!!serialPort||serialConnecting;
+ $('usbFooter').textContent=serialPort?'USB: puerto abierto · solo consulta':'USB: sin conexión · fabricación virtual';renderDiagnosis()
+}
+function rejectQuery(reason){if(serialPending){let q=serialPending;serialPending=null;clearTimeout(q.timer);q.reject(Error(reason))}}
+function onSerialLine(raw){
+ let line=raw.trim();if(!line)return;
+ parseSerialLine(line);serialLog('← '+line);
+ if(serialPending){
+  let q=serialPending;if(/^error:|^ALARM:/i.test(line)){rejectQuery('Controladora informó '+line);return}
+  if(q.kind==='status'&&/^<(Idle|Run|Hold|Jog|Alarm|Door|Check|Home|Sleep)(?::\d+)?(?:\||>)/.test(line)&&line.endsWith('>')){serialPending=null;clearTimeout(q.timer);q.resolve([line])}
+  else if(q.kind==='ok'){q.lines.push(line);if(line==='ok'){serialPending=null;clearTimeout(q.timer);q.resolve(q.lines)}}
+ }
+ renderDiagnosis()
+}
+async function readLoop(reader,token){
+ const decoder=new TextDecoder();try{while(serialPort&&token===serialToken){const {value,done}=await reader.read();if(done)break;serialBuffer+=decoder.decode(value,{stream:true});if(serialBuffer.length>24000){serialBuffer='';throw Error('Respuesta demasiado extensa o protocolo no reconocido')}let lines=serialBuffer.split(/[\r\n]+/);serialBuffer=lines.pop();for(const line of lines)onSerialLine(line)}if(token===serialToken&&!serialClosing)throw Error('Conexión interrumpida')}
+ catch(e){if(token===serialToken&&!serialClosing){rejectQuery(e.message);serialMessage('Lectura interrumpida: '+e.message);setTimeout(()=>disconnectSerial('Puerto cerrado por interrupción.'),0)}}
+ finally{try{reader.releaseLock()}catch{}}
+}
+async function disconnectSerial(message='Puerto desconectado.'){
+ if(serialClosing)return;serialClosing=true;serialToken++;rejectQuery('Puerto desconectado');const current=serialPort,reader=serialReader,writer=serialWriter,task=serialTask;
+ serialPort=null;serialReader=null;serialWriter=null;serialTask=null;serialBusy=false;serialBuffer='';diag.complete=false;
+ try{if(reader)await reader.cancel()}catch{};try{if(task)await task}catch{};try{if(writer){await writer.abort();writer.releaseLock()}}catch{try{writer?.releaseLock()}catch{}};try{if(current)await current.close()}catch{}
+ serialClosing=false;serialConnecting=false;$('physicalSafe').checked=false;$('knownGrbl').checked=false;serialMessage(message);updateSerialUI()
+}
+async function connectSerial(){
+ if(!serialAvailable()||!serialConsent()||serialPort||serialConnecting)return;
+ serialConnecting=true;updateSerialUI();let picked=null,token=++serialToken;
+ try{
+  picked=await navigator.serial.requestPort();if(token!==serialToken||!serialConsent())throw Error('Confirmaciones cambiaron; no se abrió el puerto');
+  await picked.open({baudRate:Number($('baudRate').value),dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
+  if(token!==serialToken||!serialConsent())throw Error('Confirmaciones cambiaron');
+  if(!picked.readable||!picked.writable)throw Error('Puerto no disponible para consulta');
+  serialPort=picked;serialBuffer='';serialLines=[];diag=emptyDiagnosis();let info=picked.getInfo();diag.usb={vendorId:info.usbVendorId??null,productId:info.usbProductId??null,baudRate:Number($('baudRate').value)};
+  serialReader=picked.readable.getReader();serialWriter=picked.writable.getWriter();serialTask=readLoop(serialReader,token);serialLog('Puerto abierto; sin comandos automáticos.');serialMessage('Puerto abierto. Esperá que la controladora termine de iniciar; luego consultá GRBL.');
+ }catch(e){if(serialPort)await disconnectSerial('No se pudo abrir el puerto: '+e.message);else if(picked){try{await picked.close()}catch{}}serialMessage('No se pudo conectar: '+(e.name==='NotFoundError'?'No se seleccionó un puerto.':e.message))}
+ finally{serialConnecting=false;updateSerialUI()}
+}
+async function serialQuery(cmd,kind){
+ if(!Object.hasOwn(queryCommands,cmd)||!serialPort||!serialWriter||!serialConsent()||serialPending)throw Error('Consulta no autorizada.');
+ const promise=new Promise((resolve,reject)=>{serialPending={kind,resolve,reject,lines:[],timer:setTimeout(()=>rejectQuery('Tiempo de espera agotado; se canceló el diagnóstico.'),3500)}});
+ serialLog('→ '+cmd);
+ const writing=Promise.resolve().then(()=>serialWriter.write(new TextEncoder().encode(queryCommands[cmd]))).catch(e=>{rejectQuery('No se pudo escribir al puerto: '+e.message);throw e});
+ const results=await Promise.all([writing,promise]);return results[1]
+}
+async function readSerial(){
+ if(!serialPort||serialBusy||!serialConsent())return;serialBusy=true;diag.complete=false;diag.at=null;diag.settings={};diag.state=null;diag.mpos=null;diag.wpos=null;diag.wco=null;diag.modal=null;diag.version=null;diag.banner=null;updateSerialUI();serialMessage('Consultando estado…');
+ try{
+  await serialQuery('?','status');
+  if(diag.state!=='Idle')throw Error('La controladora informó '+fmt(diag.state)+'. Solo se permite diagnóstico ampliado en Idle.');
+  await serialQuery('$I','ok');if(!isGrbl11())throw Error('No se confirmó GRBL 1.1. No se enviarán más consultas.');
+  await serialQuery('$$','ok');if(!Object.keys(diag.settings).length)throw Error('Sin configuraciones GRBL reconocibles.');
+  await serialQuery('$G','ok');if(!diag.modal)throw Error('Sin estado modal GRBL reconocido.');
+  await serialQuery('?','status');if(diag.state!=='Idle')throw Error('La controladora dejó de estar Idle.');
+  diag.complete=true;diag.at=new Date().toISOString();serialMessage('Diagnóstico recibido. No se verificó movimiento, enfoque, seguridad ni potencia óptica reales.');
+ }catch(e){diag.at=new Date().toISOString();serialMessage('Diagnóstico parcial: '+e.message);if(serialPort)await disconnectSerial('Diagnóstico interrumpido: '+e.message+'. Puerto cerrado.')}
+ finally{serialBusy=false;updateSerialUI()}
+}
+$('connectSerial').onclick=connectSerial;$('disconnectSerial').onclick=()=>disconnectSerial();$('readSerial').onclick=readSerial;
+for(const id of ['knownGrbl','physicalSafe'])$(id).onchange=()=>{if(!serialConsent()&&(serialPort||serialConnecting))disconnectSerial('Confirmación retirada. Puerto cerrado.');else updateSerialUI()};
+$('exportDiag').onclick=()=>{if(diag.at)download(new Blob([JSON.stringify({profile:profileById(project.machineId)?.id,diagnostic:diag,log:serialLines},null,2)],{type:'application/json'}),'diagnostico-grbl.json')};
+if(typeof navigator!=='undefined'&&navigator.serial)navigator.serial.addEventListener('disconnect',e=>{if(serialPort&&(e.target===serialPort||e.port===serialPort))disconnectSerial('USB desconectado. No se reanuda automáticamente.')});
+if(typeof window.addEventListener==='function')window.addEventListener('pagehide',()=>{if(serialPort)disconnectSerial()});
+
+new ResizeObserver(sizeCanvas).observe($('holder'));demo();sizeCanvas();restorePreference();
+</script>
+</body></html>
