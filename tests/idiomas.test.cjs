@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),356);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),357);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);

@@ -7,6 +7,7 @@ const TRAZAR_JOB=(()=>{
  const within=(v,a,b)=>num(v)&&v>=a-1e-7&&v<=b+1e-7;
  const round=n=>Number(n.toFixed(3));
  const messages=Object.freeze({
+  emptyRaster:'Un objeto quedó sin píxeles para grabar. Revisá el contraste y la resolución.',
   size:'Archivo demasiado grande o vacío.',syntax:'Comando G-Code no admitido.',setup:'Falta una configuración explícita y compatible.',limit:'Trayectoria fuera de los límites declarados.',power:'Potencia o velocidad fuera del límite declarado.',safe:'Secuencia de apagado o movimiento no admitida.',empty:'El trabajo no contiene una trayectoria de grabado o corte.',geometry:'Geometría o pieza incompatible.',raster:'Imagen no disponible o rasterizado demasiado grande.',params:'Ingresá límites y parámetros de trabajo válidos.'
  });
  function limits(c){
@@ -54,7 +55,10 @@ const TRAZAR_JOB=(()=>{
     if(!explicitOff||!mm||!abs||!plane||!feedMode||scalars.has('X')||scalars.has('Y')||gs.some(g=>g===0||g===1))err(messages.setup,i);
     dynamic=true;ended=false;if(scalars.has('S')&&scalars.get('S')!==0)err(messages.safe,i);
    }
-   if(scalars.has('F')){feed=scalars.get('F');if(!within(feed,1,c.maxFeed))err(messages.power,i)}
+   if(scalars.has('F')){
+    if(!mm||!feedMode)err(messages.setup,i);
+    feed=scalars.get('F');if(!within(feed,1,c.maxFeed))err(messages.power,i);
+   }
    if(scalars.has('S')){power=scalars.get('S');if(!within(power,0,c.sMax))err(messages.power,i);if(ms.includes(5)&&power!==0)err(messages.safe,i)}
    if(gs.includes(0))modal=0;if(gs.includes(1))modal=1;
    const motion=scalars.has('X')||scalars.has('Y');
@@ -85,7 +89,10 @@ const TRAZAR_JOB=(()=>{
   }
   if(!lit)err(messages.empty);
   if(!ended||dynamic||power!==0||!/^M5(?: S0)?$/.test(lines.at(-1)))err(messages.safe,raw.length);
-  return {code:lines.join('\n')+'\n',lines,bounds,distance:round(distance),lit,segments};
+  // La salida ASCII incluye espacios entre palabras y el salto final.
+  const normalized=lines.join('\n')+'\n';
+  if(normalized.length>MAX_BYTES)err(messages.size);
+  return {code:normalized,lines,bounds,distance:round(distance),lit,segments};
  }
  function polygon(o){
   if(o.type==='line')return [{x:o.x,y:o.y},{x:o.x+o.w,y:o.y+o.h}];
@@ -124,6 +131,7 @@ const TRAZAR_JOB=(()=>{
    if(raster){
     const w=Math.ceil(o.w/config.resolution),h=Math.ceil(o.h/config.resolution);pixels+=w*h;if(pixels>MAX_PIXELS)err(messages.raster);
     paths=rasterPaths(o,config.resolution,maskFor(o,w,h));
+    if(!paths.length)err(messages.emptyRaster);
    }else paths=[polygon(o)];
    for(let pass=0;pass<config.passes;pass++)for(const path of paths){
     if(path.length<2)continue;

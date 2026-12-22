@@ -7,7 +7,7 @@ Software argentino de diseño, simulación y preparación de trabajos láser. Ap
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia; cada entrada reúne los cuatro idiomas alternativos. Comprende 356 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia; cada entrada reúne los cuatro idiomas alternativos. Comprende 357 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
@@ -33,12 +33,12 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-21 casos de lógica, 17 casos de integración Web Serial simulada y 20 casos de localización con DOM simulado 10 casos de política de escritorio y 22 casos de fabricación y transporte simulado, más 4 de configuración NSIS (94 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
+21 casos de lógica, 17 casos de integración Web Serial simulada y 20 casos de localización con DOM simulado, 10 casos de política de escritorio y 26 casos de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (102 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
 ## Publicación web
 GitHub Pages: configurar publicación desde la rama `main` y carpeta raíz `/(root)` en Settings → Pages. La página de inicio redirige a la aplicación en `dist/index.html`. URL pública: https://irizoft.github.io/trazar-studio/.
 
 ## Windows (preliminar)
-El instalador x64 se genera mediante GitHub Actions y, una vez superadas la compilación y las pruebas de arranque de escritorio, se publica gratuitamente en [GitHub Releases](https://github.com/irizoft/trazar-studio/releases). La versión de escritorio incluye la web localmente con Electron; no requiere Internet para editar, simular ni preparar trabajos. La selección USB es explícita, sin permisos persistidos. Consultar [notas de Windows](docs/windows-release.md).
+GitHub Actions compila y prueba el instalador x64. Solo el titular puede [autorizar manualmente la publicación de Windows](docs/distribucion-windows.md#aprobación-manual-de-windows) en [GitHub Releases](https://github.com/irizoft/trazar-studio/releases). La versión de escritorio incluye la web localmente con Electron; no requiere Internet para editar, simular ni preparar trabajos. La selección USB es explícita, sin permisos persistidos. Consultar [notas de Windows](docs/windows-release.md).
 
 Para compilar en Windows con Node.js 24: `npm install`, `npm test`, `npm run dist:win`. La carpeta `release` contiene el instalador. Las dependencias principales están fijadas; el flujo adjunta el lockfile de la compilación.
 
@@ -49,7 +49,7 @@ Servir dist en HTTPS. No incluye backend, cuentas ni servicios remotos. Si Web S
 Para explorar el editor y simulador, abrir `dist/index.html` en el navegador. Los archivos de proyecto conservan el formato histórico `.lasear` y la importación de JSON para mantener compatibilidad.
 
 ## Política de firma (Code signing policy) y privacidad
-Estamos preparando la solicitud de firma gratuita ante SignPath Foundation. La admisión y las firmas todavía no están confirmadas. Consultar la [política de firma y privacidad](https://irizoft.github.io/trazar-studio/docs/firmas.html) y el [plan de integración y requisitos](docs/signpath-preparacion.md).
+SignPath Foundation recibió la solicitud el 22/12/2026. La decisión está pendiente. El instalador v0.4.1 se distribuye sin firma certificada. Consultar la [política de firma y privacidad](https://irizoft.github.io/trazar-studio/docs/firmas.html) y el [plan de integración y requisitos](docs/signpath-preparacion.md).
 
 ## Licencia
 El código y los recursos originales del proyecto se publican bajo la **GNU General Public License, versión 3 exclusivamente (GPL-3.0-only)**, con autorización del titular del repositorio. Consultar [LICENSE](LICENSE) y [avisos de licencia](NOTICE.txt). Los componentes de terceros conservan sus propias licencias y avisos.

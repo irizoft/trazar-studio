@@ -1,6 +1,6 @@
-# SignPath Foundation — preparación de la solicitud
+# SignPath Foundation — solicitud y plan de integración
 
-Estado: **en preparación; la fundación todavía no ha aprobado el proyecto y los instaladores publicados no deben considerarse firmados**.
+**Solicitud enviada y recibida el 22/12/2026. Pendiente de decisión.** El titular confirmó la recepción. Todavía no hay admisión ni certificado confirmado. El instalador v0.4.1 sigue sin firma certificada. No corresponde volver a presentar la solicitud ni anunciar patrocinio.
 
 ## Datos del proyecto
 
@@ -10,7 +10,7 @@ Estado: **en preparación; la fundación todavía no ha aprobado el proyecto y l
 - Descargas: https://github.com/irizoft/trazar-studio/releases
 - Última versión preliminar publicada al preparar la solicitud: [v0.4.1](https://github.com/irizoft/trazar-studio/releases/tag/v0.4.1).
 - Compilación Windows: [GitHub Actions](https://github.com/irizoft/trazar-studio/actions/workflows/windows-release.yml).
-- Evidencias: 94 pruebas automatizadas de lógica, diagnóstico serial simulado, idiomas, escritorio, fabricación simulada y configuración NSIS; autoprueba del ejecutable empaquetado y verificación del idioma del asistente en Windows. No se ha validado fabricación ni grabado físicos con hardware.
+- Evidencias al enviar la solicitud: 94 pruebas automatizadas de lógica, diagnóstico serial simulado, idiomas, escritorio, fabricación simulada y configuración NSIS; autoprueba del ejecutable empaquetado y verificación del idioma del asistente en Windows. No se ha validado fabricación ni grabado físicos con hardware.
 - Proyecto nuevo, en fase preliminar; SignPath debe evaluar su reputación y control legítimo. No hay garantía de admisión.
 
 ## Requisitos y pasos
@@ -19,19 +19,15 @@ Estado: **en preparación; la fundación todavía no ha aprobado el proyecto y l
 | --- | --- |
 | Repositorio y publicaciones públicas | Disponibles. |
 | Licencia aprobada por OSI para los componentes propios, sin licenciamiento comercial dual | GPL-3.0-only autorizada por el titular; consultar [LICENSE](../LICENSE) y [NOTICE.txt](../NOTICE.txt). Completar la revisión de dependencias y avisos de terceros antes de la firma. |
-| Política de firma y privacidad | [Borrador público de política](firmas.html); no anunciar patrocinio hasta la aceptación. Enlace visible incorporado en el pie de la aplicación web; incorporar la política en las notas de descarga de las versiones firmadas. |
-| Responsables | El titular del repositorio `irizoft` debe confirmar autores, revisores y aprobadores; documentar miembros y responsabilidades. |
-| MFA | El titular y los demás miembros deberán verificar MFA en GitHub y SignPath. Titular indicó que aún no conoce su estado en GitHub; debe verificarlo y, si corresponde, activarlo, así como habilitar MFA en SignPath. |
+| Política de firma y privacidad | [Política pública](firmas.html); no anunciar patrocinio hasta la aceptación. Enlace visible incorporado en el pie de la aplicación web; incorporar la política en las notas de descarga de las versiones firmadas. |
+| Responsables | El titular de la cuenta irizoft autoriza las publicaciones de Windows y revisará personalmente cada futura solicitud de firma. |
+| MFA | El titular informó que activó la autenticación de dos factores en GitHub. Queda pendiente verificar MFA en SignPath cuando se habilite la cuenta. |
 | Origen verificable de binarios | GitHub Actions en runner hospedado, compilación desde el código del repositorio. Antes de habilitar la firma, revisar dependencias, incorporar lockfile al código fuente y usar `npm ci`; configurar la integración de procedencia de SignPath. |
 | Reglas de artefactos | Acordar con SignPath el formato NSIS, los binarios propios admisibles y la correspondencia de metadatos; no firmar bibliotecas o ejecutables upstream con este certificado. |
 | Política de aprobación | Cada solicitud de firma de una versión debe recibir aprobación humana en SignPath. |
-| Admisión | El propietario deberá presentar el formulario y aceptar los términos aplicables. |
+| Admisión | Solicitud recibida. Esperar la decisión de la fundación. |
 
-## Texto de presentación en inglés (borrador)
-
-> TRAZAR STUDIO is an Argentine, free-to-use, GPL-3.0-only open-source desktop and web application for laser design, virtual simulation, and G-code job preparation. Its current GRBL USB integration is read-only diagnostic access; it does not send laser jobs or motion commands to real hardware. The public project is in an early prerelease stage. The Windows x64 NSIS installer is built from repository source by GitHub-hosted Actions, with automated tests and Windows startup and installer checks. We are applying for free code signing of our own eligible Windows artifacts to improve distribution through GitHub Releases. We intend to enforce source provenance, metadata restrictions, and manual approval for every signing request, and to preserve upstream open-source license notices. We will confirm the supported signing approach for Electron/NSIS with SignPath.
-
-Completar el formulario oficial con GPL-3.0-only, el contacto del titular y la información de MFA y roles confirmada. No presentar este borrador como prueba de requisitos todavía pendientes.
+La [aprobación de Windows en GitHub](distribucion-windows.md#aprobación-manual-de-windows) funciona de forma independiente de la futura firma.
 
 ## Integración técnica tras la admisión
 

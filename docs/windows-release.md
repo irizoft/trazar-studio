@@ -21,10 +21,13 @@ Consultar la [documentación de fabricación v0.4](https://github.com/irizoft/tr
 - Diagnóstico GRBL exclusivamente de solo lectura. El usuario selecciona el puerto explícitamente. No se ejecuta homing, desbloqueo, movimiento, G-Code de fabricación ni emisión láser.
 - Si el firmware o estado no permiten una consulta segura, se cancela el diagnóstico. Abrir un puerto puede reiniciar algunas controladoras.
 - Antes de una prueba física, comprobá el manual del modelo exacto y mantené la emisión físicamente deshabilitada con todas las protecciones. No modifiques el cableado energizado ni anules interbloqueos.
-- La publicación se genera tras las pruebas de lógica, flujos seriales simulados, idiomas y política de permisos, y la autoprueba de arranque de la aplicación empaquetada en un runner Windows. La evidencia se adjunta en `resultado-escritorio.json`.
+- El titular debe autorizar manualmente la publicación de Windows. También se exigen las pruebas de lógica, flujos seriales simulados, idiomas y política de permisos, y la autoprueba de arranque de la aplicación empaquetada en un runner Windows. La evidencia se adjunta en `resultado-escritorio.json`.
 - Pendientes: instalación y QA visual manual en PC del usuario, UAT, compatibilidad con grabadoras reales y validación física. No representa una versión autorizada para fabricación real.
 
-Descarga gratuita. El proyecto todavía no ha definido una licencia general de reutilización o redistribución del código.
+## Licencia y código fuente
 
-## Licencia y código fuente de futuras compilaciones
-Los nuevos paquetes del código bajo GPL-3.0-only deben incluir LICENSE.txt y NOTICE.txt y mantener los avisos de terceros. La publicación debe indicar el código fuente exacto de la etiqueta que generó el instalador y la [política de firma y privacidad](https://irizoft.github.io/trazar-studio/docs/firmas.html) (Code signing policy). Las versiones anteriores no se reemplazan.
+TRAZAR STUDIO es gratuito. El código y los recursos originales actuales se distribuyen bajo [GPL-3.0-only](https://github.com/irizoft/trazar-studio/blob/main/LICENSE). Los componentes de terceros conservan sus [licencias y avisos](https://github.com/irizoft/trazar-studio/blob/main/NOTICE.txt).
+
+El [instalador v0.4.1](https://github.com/irizoft/trazar-studio/releases/tag/v0.4.1) es anterior a la incorporación de la GPL al repositorio. Se conserva intacto. Las nuevas distribuciones bajo GPL incluyen LICENSE.txt y NOTICE.txt y enlazan al código fuente del commit compilado, incluidos los scripts de compilación.
+
+SignPath Foundation recibió la solicitud el 22/12/2026. La admisión sigue pendiente. Consultá la [política de firma y privacidad](https://irizoft.github.io/trazar-studio/docs/firmas.html).

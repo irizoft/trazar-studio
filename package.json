@@ -7,7 +7,7 @@
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node tools/embed.cjs --check && node tests/test.cjs && node tests/serial.test.cjs && node tests/idiomas.test.cjs && node tests/escritorio.test.cjs && node tests/fabricacion.test.cjs && node tests/instalador.test.cjs",
+    "test": "node tools/embed.cjs --check && node tests/test.cjs && node tests/serial.test.cjs && node tests/idiomas.test.cjs && node tests/escritorio.test.cjs && node tests/fabricacion.test.cjs && node tests/instalador.test.cjs && node tests/publicacion.test.cjs",
     "dist:win": "node tools/nsis-es.cjs && electron-builder --win nsis --x64 --publish never",
     "build:web": "node tools/embed.cjs"
   },

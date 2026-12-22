@@ -25,6 +25,35 @@ test('Elipse discretizada mantiene límites y texto no se corta por caja',()=>{c
 test('Raster usa únicamente píxeles marcados, no una caja genérica',()=>{const o={...rect,type:'image',operation:'engrave',w:2,h:1};const r=api.compile(p([o]),config,(_o,w,h)=>{let mask=new Uint8Array(w*h);mask[0]=1;return mask});assert.equal(r.lit,1);assert.equal(r.bounds.xmax,20.5);assert.equal(r.bounds.xmin,20)});
 test('Raster vacío, no cargado, fuera de área o excesivo no produce archivo',()=>{const o={...rect,type:'image',operation:'engrave'};assert.throws(()=>api.compile(p([o]),config,()=>new Uint8Array(0)));assert.throws(()=>api.compile(p([o]),config,(_o,w,h)=>new Uint8Array(w*h)));assert.throws(()=>api.compile(p([{...o,x:90}]),config));assert.throws(()=>api.rasterPaths({...o,w:2000,h:2000},.25,new Uint8Array(0)))});
 test('Rechaza archivos grandes, líneas largas y caracteres de control',()=>{fail('a'.repeat(api.MAX_BYTES+1));fail(valid+';'+ 'a'.repeat(300));fail(valid.replace('M4 S0','M4\tS0\x00'))});
+test('Un raster vacío bloquea todo el trabajo aunque haya un corte válido',()=>{
+ const image={...rect,type:'image',operation:'engrave'};
+ const mixed=p([rect,image]);
+ assert.throws(()=>api.compile(mixed,config,(_,w,h)=>new Uint8Array(w*h)),e=>e.message===api.messages.emptyRaster);
+ const result=api.compile(mixed,config,(_,w,h)=>{const mask=new Uint8Array(w*h);mask[0]=1;return mask});
+ assert.equal(result.lit,5);
+});
+test('El avance requiere milímetros y modo de avance por minuto explícitos',()=>{
+ const withFeed=setup=>valid.replace('G21 G90 G17 G94',setup).replace(' F500 S100',' S100');
+ for(const setup of ['F500\nG21 G90 G17 G94','G21 F500\nG90 G17 G94','G94 F500\nG21 G90 G17']){
+  assert.throws(()=>api.inspect(withFeed(setup),config),e=>e.message===api.messages.setup&&e.line===2);
+ }
+ assert.equal(api.inspect(withFeed('G21 G90 G17 G94 F500'),config).lit,1);
+});
+function compactJob(pairs){
+ const pair='G1X40.123456Y70F500S100\nG1X20.123456Y70F500S100\n';
+ return valid.replace('G1 X40 Y70 F500 S100\n',pair.repeat(pairs));
+}
+test('Rechaza un archivo compacto si la normalización supera el límite',()=>{
+ const input=compactJob(9500);
+ assert.equal(input.length,456048);
+ assert.throws(()=>api.inspect(input,config),e=>e.message===api.messages.size);
+});
+test('Una salida de exactamente 500000 bytes admite reimportación sin cambios',()=>{
+ const input=compactJob(8927).replace('M4 S0','G21\n'.repeat(10)+'M4 S0');
+ const result=api.inspect(input,config);
+ assert.equal(result.code.length,api.MAX_BYTES);
+ assert.equal(api.inspect(result.code,config).code,result.code);
+});
 test('No usa transporte físico: estado inicial y pausa no envían',()=>{const t=new api.TrialStream(api.inspect(valid,config));assert.equal(t.index,0);assert.equal(t.start(),true);assert.equal(t.pause(),true);assert.equal(t.state,'paused');assert.equal(t.resume(),true)});
 (async()=>{
  const result=api.inspect(valid,config);
