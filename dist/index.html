@@ -44,7 +44,7 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
 </head>
 <body>
 <header>
- <div class="brand"><div class="mark" aria-hidden="true">✳</div><div><h1>TRAZAR <span>STUDIO</span></h1><div class="subtitle">Versión 0.3 · Web</div></div></div>
+ <div class="brand"><div class="mark" aria-hidden="true">✳</div><div><h1>TRAZAR <span>STUDIO</span></h1><div class="subtitle" id="editionLabel">Versión 0.3 · Web</div></div></div>
  <div class="badge">● Modo virtual</div>
  <label class="language-control" for="languageSelect"><span>Idioma</span><select id="languageSelect" aria-label="Idioma"><option value="es-AR" lang="es-AR">Castellano (Argentina)</option><option value="en" lang="en">English</option><option value="pt-BR" lang="pt-BR">Português (Brasil)</option><option value="fr" lang="fr">Français</option><option value="hi" lang="hi">हिन्दी</option></select></label>
  <div class="actions"><button id="machineOpen" class="machine-btn"><span class="machine-dot"></span><span id="machineLabel">Máquina · Virtual</span></button><button id="newProject" title="Nuevo proyecto">Nuevo</button><button id="openProject">Abrir</button><button id="saveProject">Guardar</button><button id="exportDesign" class="primary">Exportar SVG</button></div>
@@ -290,6 +290,8 @@ const MESSAGES=Object.freeze({
   "Velocidad serie (según manual)": ["Serial speed (per manual)", "Velocidade serial (conforme o manual)", "Vitesse série (selon le manuel)", "सीरियल गति (मैनुअल के अनुसार)"],
   "Ver simulación": ["View simulation", "Ver simulação", "Voir la simulation", "सिम्युलेशन देखें"],
   "Verificaciones": ["Checks", "Verificações", "Vérifications", "जाँच"],
+  "Versión 0.3 · Windows": ["Version 0.3 · Windows", "Versão 0.3 · Windows", "Version 0.3 · Windows", "संस्करण 0.3 · Windows"],
+  "Web Serial no disponible en esta versión de escritorio. No se puede conectar la máquina.": ["Web Serial is unavailable in this desktop version. The machine cannot be connected.", "Web Serial indisponível nesta versão para computador. Não é possível conectar a máquina.", "Web Serial est indisponible dans cette version de bureau. La machine ne peut pas être connectée.", "इस डेस्कटॉप संस्करण में Web Serial उपलब्ध नहीं है। मशीन कनेक्ट नहीं की जा सकती।"],
   "Versión 0.3 · Web": ["Version 0.3 · Web", "Versão 0.3 · Web", "Version 0.3 · Web", "संस्करण 0.3 · वेब"],
   "Volver a SmartCheck": ["Back to SmartCheck", "Voltar ao SmartCheck", "Retour à SmartCheck", "SmartCheck पर लौटें"],
   "Volver a simulación": ["Back to simulation", "Voltar à simulação", "Retour à la simulation", "सिम्युलेशन पर लौटें"],
@@ -624,6 +626,8 @@ function updateLanguage(value,persist=true){
  syncLayers();syncPiece();syncProfileHeader();renderStageTitle();syncWorkflow();
  renderFilters();renderCatalog();renderProfile();updateSerialUI();paintMessages();paintSerialLog();render();
 }
+const DESKTOP_EDITION=window.location?.protocol==='trazar:';
+if(DESKTOP_EDITION)$('editionLabel').textContent='Versión 0.3 · Windows';
 captureStaticText();
 
 const materials={wood:{bg:'#d7b27d',ink:'#3c200d'},mdf:{bg:'#b78c61',ink:'#2e180c'},slate:{bg:'#454d53',ink:'#e1dfd3'},metal:{bg:'#262b30',ink:'#e1e9ec'}};
@@ -962,7 +966,7 @@ function renderDiagnosis(){
  $('exportDiag').disabled=!diag.at
 }
 function updateSerialUI(){
- $('serialCapability').textContent=tr(serialAvailable()?'Web Serial disponible en este navegador.':'Web Serial no disponible en este contexto. Abrí la dirección HTTPS en Chrome o Edge de escritorio.');
+ $('serialCapability').textContent=tr(serialAvailable()?'Web Serial disponible en este navegador.':DESKTOP_EDITION?'Web Serial no disponible en esta versión de escritorio. No se puede conectar la máquina.':'Web Serial no disponible en este contexto. Abrí la dirección HTTPS en Chrome o Edge de escritorio.');
  $('connectSerial').disabled=!serialAvailable()||!serialConsent()||!!serialPort||serialConnecting||serialClosing;
  $('disconnectSerial').disabled=!serialPort||serialClosing;
  $('readSerial').disabled=!serialPort||serialBusy||serialConnecting||serialClosing||!serialConsent();

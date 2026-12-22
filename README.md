@@ -7,7 +7,7 @@ Software argentino de diseño, simulación y preparación de trabajos láser. Ap
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia; cada entrada reúne los cuatro idiomas alternativos. Comprende 287 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia; cada entrada reúne los cuatro idiomas alternativos. Comprende 289 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Cambios
 - Catálogo documental de 6 fabricantes y 8 perfiles comerciales, más perfil virtual. Las fuentes oficiales están vinculadas en cada ficha. No hay hardware validado.
@@ -23,11 +23,17 @@ Con Node.js instalado, desde la raíz del repositorio:
 node tests/test.cjs
 node tests/serial.test.cjs
 node tests/idiomas.test.cjs
+node tests/escritorio.test.cjs
 ```
 
-21 casos de lógica, 17 casos de integración Web Serial simulada y 20 casos de localización con DOM simulado (58 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
+21 casos de lógica, 17 casos de integración Web Serial simulada y 20 casos de localización con DOM simulado y 10 casos de política de escritorio (68 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
 ## Publicación web
-GitHub Pages: configurar publicación desde la rama `main` y carpeta raíz `/(root)` en Settings → Pages. La página de inicio redirige a la aplicación en `dist/index.html`. URL prevista: https://irizoft.github.io/trazar-studio/ (disponible una vez habilitada y publicada por GitHub Pages).
+GitHub Pages: configurar publicación desde la rama `main` y carpeta raíz `/(root)` en Settings → Pages. La página de inicio redirige a la aplicación en `dist/index.html`. URL pública: https://irizoft.github.io/trazar-studio/.
+
+## Windows (preliminar)
+El instalador x64 se genera mediante GitHub Actions y, una vez superadas la compilación y las pruebas de arranque de escritorio, se publica gratuitamente en [GitHub Releases](https://github.com/irizoft/trazar-studio/releases). La versión de escritorio incluye la web localmente con Electron; no requiere Internet para editar o simular. La selección USB es explícita, sin permisos persistidos. Consultar [notas de Windows](docs/windows-release.md).
+
+Para compilar en Windows con Node.js 24: `npm install`, `npm test`, `npm run dist:win`. La carpeta `release` contiene el instalador. Las dependencias principales están fijadas; el flujo adjunta el lockfile de la compilación.
 
 ## Lanzamiento
 Servir dist en HTTPS. No incluye backend, cuentas ni servicios remotos. Si Web Serial está bloqueado por el navegador, políticas o un marco embebido, abrir la URL directa de la web en Chrome/Edge de escritorio. En equipos donde no se disponga de Web Serial, sigue funcionando el modo virtual.

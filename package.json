@@ -1,0 +1,53 @@
+{
+  "name": "trazar-studio",
+  "version": "0.3.0",
+  "description": "Editor, simulador y diagnóstico de grabadoras láser. Prototipo de solo lectura.",
+  "author": "TRAZAR STUDIO",
+  "private": true,
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/test.cjs && node tests/serial.test.cjs && node tests/idiomas.test.cjs && node tests/escritorio.test.cjs",
+    "dist:win": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "ar.irizoft.trazarstudio",
+    "productName": "TRAZAR STUDIO",
+    "asar": true,
+    "files": [
+      "dist/index.html",
+      "desktop/*.cjs",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "TRAZAR-STUDIO-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerLanguages": ["es_ES"],
+      "language": "1034",
+      "multiLanguageInstaller": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TRAZAR STUDIO"
+    }
+  }
+}
