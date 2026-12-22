@@ -24,7 +24,7 @@ function setup(initial=new Map()){
   return {run,document,el,textNodes,attrs,storage,choose:language=>el('languageSelect').onchange({target:{value:language}}),text:node=>[node.textContent,...node.children.map(n=>typeof n==='string'?n:flatten(n))].join(' ')};
 }
 function flatten(node){return [node.textContent,...node.children.map(n=>typeof n==='string'?n:flatten(n))].join(' ')}
-const neutral=new Set(['0','0%','1','2','3','4','45%','115200 baud','57600 baud','38400 baud','9600 baud','2000 mm/min','CO₂','MDF','X (mm)','Y (mm)','X: — Y: —','STUDIO','TRAZAR','TRAZAR STUDIO · 0.3','SmartCheck','T','✳','↖','↶','↷','╱','▧','▭','○','Castellano (Argentina)','English']);
+const neutral=new Set(['0','0%','1','2','3','4','45%','115200 baud','57600 baud','38400 baud','9600 baud','2000 mm/min','CO₂','MDF','X (mm)','Y (mm)','X: — Y: —','STUDIO','TRAZAR','TRAZAR STUDIO · 0.3','SmartCheck','T','✳','↖','↶','↷','╱','▧','▭','○','Castellano (Argentina)','English','Português (Brasil)','Français','हिन्दी']);
 let n=0;function test(name,fn){fn();n++;console.log('OK · '+name)}
 test('Primera visita en castellano aunque el navegador esté en inglés',()=>{
  const s=setup();assert.equal(s.document.documentElement.lang,'es-AR');assert.equal(s.el('languageSelect').value,'es-AR');assert.equal(s.el('stageTitle').textContent,'Editor de diseños');assert.equal(s.el('status').textContent,'Listo · Proyecto de demostración');
@@ -74,4 +74,40 @@ test('Mensajes dinámicos, errores y estados se traducen sin alterar parámetros
  s.run("status('Configuración virtual aprobada · revisión 42')");assert.equal(s.el('status').textContent,'Virtual configuration approved · revision 42');
  s.choose('es-AR');assert.equal(s.el('status').textContent,'Configuración virtual aprobada · revisión 42');
 });
+const languages=[
+ {locale:'pt-BR',open:'Abrir',title:'Editor de desenhos',warning:'Desenho dentro da área útil.',technology:'Diodo azul',languageLabel:'Idioma',query:'Consultando estado…',state:'Em repouso (Idle)',revision:'Configuração virtual aprovada · revisão 42',err:'Tempo limite excedido; diagnóstico cancelado.',defaultText:'Seu texto',newProject:'Novo projeto'},
+ {locale:'fr',open:'Ouvrir',title:'Éditeur de dessins',warning:'Le dessin est dans la zone utile.',technology:'Diode bleue',languageLabel:'Langue',query:'Interrogation de l’état…',state:'Au repos (Idle)',revision:'Configuration virtuelle approuvée · révision 42',err:'Délai d’attente dépassé ; diagnostic annulé.',defaultText:'Votre texte',newProject:'Nouveau projet'},
+ {locale:'hi',open:'खोलें',title:'डिज़ाइन संपादक',warning:'डिज़ाइन उपयोगी क्षेत्र के भीतर है।',technology:'नीला डायोड',languageLabel:'भाषा',query:'स्थिति की क्वेरी जारी है…',state:'निष्क्रिय (Idle)',revision:'वर्चुअल कॉन्फ़िगरेशन स्वीकृत · संशोधन 42',err:'समय सीमा समाप्त; निदान रद्द।',defaultText:'आपका टेक्स्ट',newProject:'नया प्रोजेक्ट'}
+];
+test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
+ const s=setup();
+ assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),287);
+ assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
+ assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
+ assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
+});
+for(const x of languages){
+ test(x.locale+' · textos estáticos, catálogo, paneles dinámicos y accesibilidad',()=>{
+  const s=setup();s.choose(x.locale);assert.equal(s.document.documentElement.lang,x.locale);assert.equal(s.el('languageSelect').value,x.locale);
+  assert.ok(s.textNodes.some(n=>n.nodeValue.trim()===x.open));assert.ok(s.attrs.some(a=>a.original==='Idioma'&&a.value===x.languageLabel));
+  assert.equal(s.el('stageTitle').textContent,x.title);assert.equal(s.el('pieceWarning').textContent,x.warning);assert.ok(flatten(s.el('catalogList')).includes(x.technology));
+  for(const a of rawText.map(x=>x.trim()).filter(t=>!neutral.has(t)))assert.equal(s.run('Object.hasOwn(TRANSLATIONS[language],'+JSON.stringify(a)+')'),true,a);
+  assert.equal(s.run('tr("Nuevo proyecto")'),x.newProject);
+ });
+ test(x.locale+' · preferencia, revisión virtual, diseño y restauración al castellano',()=>{
+  const s=setup();s.run("virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:true,protection:true};setMode('check');requestFrame();for(let time=0;time<=2500;time+=50)frameTick(time);approveJob()");
+  const before=s.run('JSON.stringify({project,revision,framed,approved,virtual})');s.choose(x.locale);
+  assert.equal(s.run('JSON.stringify({project,revision,framed,approved,virtual})'),before);assert.equal(s.run('approvedOK()'),true);
+  assert.equal(setup(s.storage).document.documentElement.lang,x.locale);s.run("add('text')");assert.equal(s.run('current().text'),x.defaultText);
+  const design=s.run('JSON.stringify(project)');s.choose('es-AR');assert.equal(s.run('JSON.stringify(project)'),design);assert.equal(s.document.documentElement.lang,'es-AR');assert.equal(s.el('stageTitle').textContent,'Editor de diseños');
+ });
+ test(x.locale+' · diagnóstico USB: sin escrituras ni cambio de datos o consentimiento',()=>{
+  const s=setup();s.run("serialPort={close:()=>{throw Error('Cierre no autorizado')}};serialWriter={write:()=>{throw Error('Escritura no autorizada')}};$('knownGrbl').checked=true;$('physicalSafe').checked=true;diag.state='Idle';diag.version='1.1h';serialLog('→ ?');serialLog('← <Idle|MPos:0,0,0>');serialMessage('Consultando estado…')");
+  const before=s.run('JSON.stringify({diag,serialLines})');s.choose(x.locale);assert.equal(s.run('JSON.stringify({diag,serialLines})'),before);
+  assert.equal(s.run('serialConsent()'),true);assert.equal(s.run('serialPort!==null'),true);assert.equal(s.el('serialStatus').textContent,x.query);assert.ok(flatten(s.el('diagData')).includes(x.state));
+  assert.match(s.el('serialLog').textContent,/<Idle\|MPos:0,0,0>/);s.run("serialMessage('Tiempo de espera agotado; se canceló el diagnóstico.')");assert.equal(s.el('serialStatus').textContent,x.err);
+  s.run("status('Configuración virtual aprobada · revisión 42')");assert.equal(s.el('status').textContent,x.revision);s.choose('es-AR');assert.equal(s.el('status').textContent,'Configuración virtual aprobada · revisión 42');
+ });
+}
 console.log('TOTAL: '+n+' pruebas de idioma aprobadas; DOM y puerto simulados.');

@@ -5,9 +5,9 @@ Software argentino de diseño, simulación y preparación de trabajos láser. Ap
 
 ## Idiomas
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
-- El selector **Idioma** permite pasar a inglés y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
+- El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia para facilitar nuevos idiomas.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia; cada entrada reúne los cuatro idiomas alternativos. Comprende 287 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Cambios
 - Catálogo documental de 6 fabricantes y 8 perfiles comerciales, más perfil virtual. Las fuentes oficiales están vinculadas en cada ficha. No hay hardware validado.
@@ -25,7 +25,7 @@ node tests/serial.test.cjs
 node tests/idiomas.test.cjs
 ```
 
-21 casos de lógica, 17 casos de integración Web Serial simulada y 10 casos de localización con DOM simulado (48 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
+21 casos de lógica, 17 casos de integración Web Serial simulada y 20 casos de localización con DOM simulado (58 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
 ## Publicación web
 GitHub Pages: configurar publicación desde la rama `main` y carpeta raíz `/(root)` en Settings → Pages. La página de inicio redirige a la aplicación en `dist/index.html`. URL prevista: https://irizoft.github.io/trazar-studio/ (disponible una vez habilitada y publicada por GitHub Pages).
 
