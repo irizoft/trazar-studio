@@ -1,14 +1,15 @@
 {
   "name": "trazar-studio",
-  "version": "0.3.0",
-  "description": "Editor, simulador y diagnóstico de grabadoras láser. Prototipo de solo lectura.",
+  "version": "0.4.0",
+  "description": "Editor, simulador y preparación de trabajos G-Code. Diagnóstico GRBL de solo lectura.",
   "author": "TRAZAR STUDIO",
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node tests/test.cjs && node tests/serial.test.cjs && node tests/idiomas.test.cjs && node tests/escritorio.test.cjs",
-    "dist:win": "electron-builder --win nsis --x64 --publish never"
+    "test": "node tools/embed.cjs --check && node tests/test.cjs && node tests/serial.test.cjs && node tests/idiomas.test.cjs && node tests/escritorio.test.cjs && node tests/fabricacion.test.cjs",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "build:web": "node tools/embed.cjs"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -31,7 +32,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "build/icon.ico",
@@ -42,7 +45,9 @@
       "perMachine": false,
       "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
-      "installerLanguages": ["es_ES"],
+      "installerLanguages": [
+        "es_ES"
+      ],
       "language": "1034",
       "multiLanguageInstaller": false,
       "createDesktopShortcut": true,

@@ -55,9 +55,17 @@ async function runSelfTest(){
     const translations=[];
     for(const code of expected){updateLanguage(code,false);translations.push(document.getElementById('stageTitle').textContent)}
     updateLanguage('es-AR',false);
-    return {title:document.title,edition:document.getElementById('editionLabel').textContent,secureContext:window.isSecureContext,webSerial:!!navigator.serial,originalLanguage,codes,translations,projectUnchanged:original===snap(),revisionUnchanged:beforeRevision===revision,usbDisconnected:serialPort===null,queryWhitelist:Object.keys(queryCommands).sort()};
+    document.getElementById('sendToTrazar').click();
+    const jobModalOpened=document.getElementById('jobModal').open===true;
+    for(const [id,v] of [['jobSMax',1000],['jobMaxFeed',1000],['jobFeed',100],['jobPower',1],['jobPasses',1],['jobResolution',1]])document.getElementById(id).value=v;
+    const generated=prepareJob();
+    const jobValidation=generated&&jobPrepared.result.lines.length>5&&!document.getElementById('jobExport').disabled&&document.getElementById('jobPhysical').disabled;
+    const safeSvgValid=safeSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>').ratio===1;
+    let svgRejected=false;try{safeSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script></svg>')}catch{svgRejected=true}
+    closeJob();
+    return {jobModalOpened,jobValidation,safeSvgValid,svgRejected,title:document.title,edition:document.getElementById('editionLabel').textContent,secureContext:window.isSecureContext,webSerial:!!navigator.serial,originalLanguage,codes,translations,projectUnchanged:original===snap(),revisionUnchanged:beforeRevision===revision,usbDisconnected:serialPort===null,queryWhitelist:Object.keys(queryCommands).sort()};
   })()`);
-  const ok=res.title.includes('TRAZAR STUDIO')&&res.edition.includes('Windows')&&res.secureContext===true&&res.webSerial===true&&res.originalLanguage==='es-AR'&&JSON.stringify(res.codes)===JSON.stringify(['es-AR','en','pt-BR','fr','hi'])&&new Set(res.translations).size===5&&res.projectUnchanged&&res.revisionUnchanged&&res.usbDisconnected&&JSON.stringify(res.queryWhitelist)===JSON.stringify(['$$','$G','$I','?'].sort());
+  const ok=res.jobModalOpened&&res.jobValidation&&res.safeSvgValid&&res.svgRejected&&res.title.includes('TRAZAR STUDIO')&&res.edition.includes('Windows')&&res.secureContext===true&&res.webSerial===true&&res.originalLanguage==='es-AR'&&JSON.stringify(res.codes)===JSON.stringify(['es-AR','en','pt-BR','fr','hi'])&&new Set(res.translations).size===5&&res.projectUnchanged&&res.revisionUnchanged&&res.usbDisconnected&&JSON.stringify(res.queryWhitelist)===JSON.stringify(['$$','$G','$I','?'].sort());
   await writeReport({...res,ok,hardwareTested:false});
   if(!ok)throw Error('La prueba de arranque del escritorio no pasó.');
 }

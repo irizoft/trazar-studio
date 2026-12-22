@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'desktop/**'
+      - 'src/**'
+      - 'tools/**'
       - 'build/**'
       - 'package.json'
       - 'package-lock.json'

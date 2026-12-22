@@ -1,0 +1,37 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync(__dirname+'/../src/fabricacion.js','utf8');
+const api=vm.runInNewContext(source+'\nTRAZAR_JOB',{setTimeout,clearTimeout});
+const config={width:100,height:100,piece:{x:10,y:10,w:80,h:80,margin:5},sMax:1000,maxFeed:2000,power:100,feed:500,passes:1,resolution:.5};
+const rect={type:'rect',x:20,y:20,w:20,h:10,operation:'cut',fill:'outline'};
+const p=(objects=[rect])=>({width:100,height:100,objects});
+const valid='M5 S0\nG21 G90 G17 G94\nM4 S0\nG0 X20 Y70 S0\nG1 X40 Y70 F500 S100\nM5 S0\n';
+let count=0;
+function test(name,fn){fn();count++;console.log('OK · '+name)}
+function fail(s,c=config){assert.throws(()=>api.inspect(s,c))}
+test('G-Code vectorial con origen inferior izquierdo, apagado inicial/final y límite de potencia',()=>{let r=api.compile(p(),config);assert.equal(r.lines[0],'M5 S0');assert.equal(r.lines.at(-1),'M5 S0');assert.ok(r.code.includes('G0 X20 Y80 S0'));assert.equal(r.lit,4);assert.equal(r.bounds.ymin,70);assert.equal(r.bounds.ymax,80)});
+test('Importación directa: no requiere haber simulado ni encuadrado',()=>{let r=api.inspect(valid,config);assert.equal(r.lit,1);assert.equal(r.distance,20);assert.equal(r.lines.length,6)});
+test('Acepta comentarios ASCII, CRLF y minúsculas, normaliza sin perder precisión',()=>{let r=api.inspect(valid.toLowerCase().replaceAll('\n',' ; review\r\n'),config);assert.equal(r.code,valid)});
+test('Rechaza comandos de firmware, relativos, offsets, ejes extra, arcos y potencia constante',()=>{for(const s of ['$32=1','G91','G92 X0','G1 Z0','G2 X30 Y70 I5 J0','M3','M2','G20','G28','G10 L2 P1 X0','~','!','?','M8','%'])fail(valid.replace('M4 S0','M4 S0\n'+s))});
+test('Rechaza coordenadas fuera de área, viajes negativos y grabado fuera de pieza',()=>{for(const [a,b] of [['X40','X101'],['X20','X-1'],['X40','X86'],['Y70','Y95']])fail(valid.replace(a,b))});
+test('Rechaza potencia excesiva, avance excesivo, valores negativos y duplicados',()=>{for(const [a,b] of [['S100','S1001'],['F500','F2001'],['F500','F-5'],['X40','X40 X50'],['S100','S1e2']])fail(valid.replace(a,b))});
+test('Sin M5 inicial o final, modo dinámico, unidades o absoluto no se autoriza',()=>{for(const s of [valid.replace('M5 S0\n',''),valid.replace(/M5 S0\n$/,''),valid.replace('M4 S0\n',''),valid.replace('G21 ','').replace('G90 ',''),valid.replace('G94','')])fail(s)});
+test('Bloquea desplazamiento con potencia positiva y encendido sin trayectoria',()=>{fail(valid.replace('G0 X20 Y70 S0','G0 X20 Y70 S100'));fail(valid.replace('M4 S0','M4 S100'));fail(valid.replace('G1 X40 Y70 F500 S100','G1 X20 Y70 F500 S100'));fail(valid.replace('G1 X40 Y70 F500 S100','G1 X40 Y70 F500 S0'))});
+test('Requiere coordenada inicial con ambos ejes, no presume origen o estado',()=>{fail(valid.replace('G0 X20 Y70 S0','G0 X20 S0'));fail(valid.replace('G0 X20 Y70 S0','G1 X20 Y70 F500 S100'))});
+test('No permite herencia implícita de potencia en movimiento activo',()=>{fail(valid.replace('M5 S0\n','M5 S0\n').replace('M5 S0\n','M5 S0\n').replace(/M5 S0\n$/,'G1 X50 Y70\nM5 S0\n'))});
+test('Límites no finitos, pieza inválida y parámetros sin calibración bloqueados',()=>{for(const c of [{...config,sMax:NaN},{...config,maxFeed:0},{...config,piece:{...config.piece,margin:50}},{...config,power:0}])assert.throws(()=>api.compile(p(),c))});
+test('Genera grabado antes de corte, respeta pasadas y ordena contornos pequeños',()=>{const line={type:'line',x:20,y:20,w:10,h:5,operation:'engrave',fill:'outline'};const r=api.compile(p([rect,line]),{...config,passes:2});assert.equal(r.lit,10);assert.ok(r.code.indexOf('X30 Y75')<r.code.indexOf('X40 Y80'))});
+test('Elipse discretizada mantiene límites y texto no se corta por caja',()=>{const r=api.compile(p([{...rect,type:'ellipse'}]),config);assert.ok(r.lit>=32);assert.throws(()=>api.compile(p([{...rect,type:'text'}]),config))});
+test('Raster usa únicamente píxeles marcados, no una caja genérica',()=>{const o={...rect,type:'image',operation:'engrave',w:2,h:1};const r=api.compile(p([o]),config,(_o,w,h)=>{let mask=new Uint8Array(w*h);mask[0]=1;return mask});assert.equal(r.lit,1);assert.equal(r.bounds.xmax,20.5);assert.equal(r.bounds.xmin,20)});
+test('Raster vacío, no cargado, fuera de área o excesivo no produce archivo',()=>{const o={...rect,type:'image',operation:'engrave'};assert.throws(()=>api.compile(p([o]),config,()=>new Uint8Array(0)));assert.throws(()=>api.compile(p([o]),config,(_o,w,h)=>new Uint8Array(w*h)));assert.throws(()=>api.compile(p([{...o,x:90}]),config));assert.throws(()=>api.rasterPaths({...o,w:2000,h:2000},.25,new Uint8Array(0)))});
+test('Rechaza archivos grandes, líneas largas y caracteres de control',()=>{fail('a'.repeat(api.MAX_BYTES+1));fail(valid+';'+ 'a'.repeat(300));fail(valid.replace('M4 S0','M4\tS0\x00'))});
+test('No usa transporte físico: estado inicial y pausa no envían',()=>{const t=new api.TrialStream(api.inspect(valid,config));assert.equal(t.index,0);assert.equal(t.start(),true);assert.equal(t.pause(),true);assert.equal(t.state,'paused');assert.equal(t.resume(),true)});
+(async()=>{
+ const result=api.inspect(valid,config);
+ const t=new api.TrialStream(result);let sent=[];t.start();while(t.state==='running')await t.step(async l=>{sent.push(l);return 'ok'});assert.equal(t.state,'finished');assert.equal(t.index,result.lines.length);assert.deepEqual(sent,Array.from(result.lines));count++;console.log('OK · Transporte simulado uno por uno con acuse exacto y finalización');
+ const e=new api.TrialStream(result);e.start();await e.step(async()=> 'error:2');assert.equal(e.state,'failed');assert.equal(e.index,0);assert.equal(await e.step(async()=>{throw Error('no debe enviar')}),false);count++;console.log('OK · Error detiene la cola, sin reintentos');
+ const u=new api.TrialStream(result);u.start();await u.step(()=>new Promise(()=>{}),10);assert.equal(u.state,'failed');assert.equal(u.error,'timeout');count++;console.log('OK · Timeout detiene el envío simulado');
+ const z=new api.TrialStream(result);z.start();let resolve;const pending=z.step(()=>new Promise(r=>resolve=r));await Promise.resolve();assert.equal(z.cancel(),true);resolve('ok');await pending;assert.equal(z.index,0);assert.equal(z.state,'cancelled');count++;console.log('OK · Cancelación ignora acuse tardío y no reanuda');
+ const k=new api.TrialStream(result);k.start();let reply;const first=k.step(()=>new Promise(r=>reply=r));await Promise.resolve();assert.equal(await k.step(()=>{throw Error('concurrente')}),false);assert.equal(k.pause(),true);reply('ok');await first;assert.equal(k.index,1);assert.equal(k.state,'paused');assert.equal(await k.step(()=>{throw Error('pausado')}),false);assert.equal(k.resume(),true);count++;console.log('OK · Pausa y exclusión de escrituras simultáneas');
+ console.log('TOTAL: '+count+' pruebas de preparación y transporte simulado aprobadas; sin hardware.');
+})().catch(e=>{console.error(e);process.exitCode=1});

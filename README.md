@@ -1,14 +1,21 @@
-# TRAZAR STUDIO v0.3
+# TRAZAR STUDIO v0.4
 Software argentino de diseño, simulación y preparación de trabajos láser. Aplicación web estática original en desarrollo.
 
-**Estado:** prototipo v0.3. El piloto USB es exclusivamente de diagnóstico GRBL de solo lectura; no ejecuta trabajos físicos ni verifica la posición real de una pieza. No sustituye las protecciones de la máquina ni las indicaciones del fabricante.
+**Estado:** prototipo v0.4. El piloto USB es exclusivamente de diagnóstico GRBL de solo lectura; no ejecuta trabajos físicos ni verifica la posición real de una pieza. No sustituye las protecciones de la máquina ni las indicaciones del fabricante.
 
 ## Idiomas
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia; cada entrada reúne los cuatro idiomas alternativos. Comprende 289 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia; cada entrada reúne los cuatro idiomas alternativos. Comprende 355 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
+## Novedades v0.4
+- **Enviar a TRAZAR** desde el encabezado y la simulación. Permite preparar el diseño, importar G-Code y recuperar trabajos sin pasar por SmartCheck virtual.
+- Generación GRBL preliminar de contornos y raster binario de grabado; SVG importado como imagen después de un filtrado estricto. No convierte SVG a contornos de corte.
+- Validación local de un subconjunto explícito de G-Code absoluto en milímetros: comandos admitidos, límites nominales, pieza, velocidad y potencia declaradas. No supone que los parámetros virtuales sean de fabricación; el usuario debe ingresar sus límites y valores. No certifica seguridad ni compatibilidad física.
+- Exportación de G-Code normalizado, historial local limitado, prueba de transporte con progreso, pausa/reanudación y cancelación. Nunca se transmite G-Code a USB; el envío real permanece bloqueado hasta QA con hardware.
+- Modo de bajo consumo (resolución del lienzo limitada a 1× y textura simplificada).
+- [Alcance y validación de trabajos v0.4](docs/fabricacion-v04.md).
 ## Cambios
 - Catálogo documental de 6 fabricantes y 8 perfiles comerciales, más perfil virtual. Las fuentes oficiales están vinculadas en cada ficha. No hay hardware validado.
 - Selección de máquina y ajuste de área nominal, geometría y exportación SVG. El diseño se conserva al cambiar de perfil y puede quedar fuera de límites.
@@ -20,18 +27,15 @@ Software argentino de diseño, simulación y preparación de trabajos láser. Ap
 Con Node.js instalado, desde la raíz del repositorio:
 
 ```sh
-node tests/test.cjs
-node tests/serial.test.cjs
-node tests/idiomas.test.cjs
-node tests/escritorio.test.cjs
+npm test
 ```
 
-21 casos de lógica, 17 casos de integración Web Serial simulada y 20 casos de localización con DOM simulado y 10 casos de política de escritorio (68 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
+21 casos de lógica, 17 casos de integración Web Serial simulada y 20 casos de localización con DOM simulado 10 casos de política de escritorio y 22 casos de fabricación y transporte simulado (90 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
 ## Publicación web
 GitHub Pages: configurar publicación desde la rama `main` y carpeta raíz `/(root)` en Settings → Pages. La página de inicio redirige a la aplicación en `dist/index.html`. URL pública: https://irizoft.github.io/trazar-studio/.
 
 ## Windows (preliminar)
-El instalador x64 se genera mediante GitHub Actions y, una vez superadas la compilación y las pruebas de arranque de escritorio, se publica gratuitamente en [GitHub Releases](https://github.com/irizoft/trazar-studio/releases). La versión de escritorio incluye la web localmente con Electron; no requiere Internet para editar o simular. La selección USB es explícita, sin permisos persistidos. Consultar [notas de Windows](docs/windows-release.md).
+El instalador x64 se genera mediante GitHub Actions y, una vez superadas la compilación y las pruebas de arranque de escritorio, se publica gratuitamente en [GitHub Releases](https://github.com/irizoft/trazar-studio/releases). La versión de escritorio incluye la web localmente con Electron; no requiere Internet para editar, simular ni preparar trabajos. La selección USB es explícita, sin permisos persistidos. Consultar [notas de Windows](docs/windows-release.md).
 
 Para compilar en Windows con Node.js 24: `npm install`, `npm test`, `npm run dist:win`. La carpeta `release` contiene el instalador. Las dependencias principales están fijadas; el flujo adjunta el lockfile de la compilación.
 
