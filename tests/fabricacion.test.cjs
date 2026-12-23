@@ -9,6 +9,20 @@ const valid='M5 S0\nG21 G90 G17 G94\nM4 S0\nG0 X20 Y70 S0\nG1 X40 Y70 F500 S100\
 let count=0;
 function test(name,fn){fn();count++;console.log('OK · '+name)}
 function fail(s,c=config){assert.throws(()=>api.inspect(s,c))}
+test('El giro vectorial conserva la trayectoria al invertir el eje Y',()=>{
+ const r=api.compile(p([{...rect,angle:90}]),config);
+ assert.deepEqual([r.bounds.xmin,r.bounds.ymin,r.bounds.xmax,r.bounds.ymax],[20,60,30,80]);
+ assert.equal(r.lines[3],'G0 X30 Y80 S0');assert.equal(r.lit,4);
+});
+test('Raster girado con píxeles parciales coincide con la vista de diseño',()=>{
+ const obj={...rect,type:'image',operation:'engrave',w:2,h:1,angle:90};
+ const r=api.compile(p([obj]),config,()=>Uint8Array.of(1,0,0,0,0,0,0,0));
+ assert.deepEqual([r.bounds.xmin,r.bounds.xmax,r.bounds.ymin,r.bounds.ymax],[20.75,20.75,79.5,80]);
+});
+test('Giros inválidos o que exceden el margen no generan un trabajo',()=>{
+ for(const angle of [NaN,Infinity,'30',361])assert.throws(()=>api.compile(p([{...rect,angle}]),config));
+ assert.throws(()=>api.compile(p([{...rect,y:74,angle:90}]),config),e=>e.message===api.messages.geometry);
+});
 test('G-Code vectorial con origen inferior izquierdo, apagado inicial/final y límite de potencia',()=>{let r=api.compile(p(),config);assert.equal(r.lines[0],'M5 S0');assert.equal(r.lines.at(-1),'M5 S0');assert.ok(r.code.includes('G0 X20 Y80 S0'));assert.equal(r.lit,4);assert.equal(r.bounds.ymin,70);assert.equal(r.bounds.ymax,80)});
 test('Importación directa: no requiere haber simulado ni encuadrado',()=>{let r=api.inspect(valid,config);assert.equal(r.lit,1);assert.equal(r.distance,20);assert.equal(r.lines.length,6)});
 test('Acepta comentarios ASCII, CRLF y minúsculas, normaliza sin perder precisión',()=>{let r=api.inspect(valid.toLowerCase().replaceAll('\n',' ; review\r\n'),config);assert.equal(r.code,valid)});

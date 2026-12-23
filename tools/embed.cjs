@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),file=path.join(root,'dist','index.html');
 const readText=p=>fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n');
 let html=readText(file);
-for(const name of ['fabricacion','trabajos-ui']){
+for(const name of ['fabricacion','trabajos-ui','mesa']){
  const start='// BEGIN '+name+' (generated)',end='// END '+name+' (generated)';
  const a=html.indexOf(start),b=html.indexOf(end);
  if(a<0||b<a)throw Error('Missing embed markers: '+name);

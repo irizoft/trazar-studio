@@ -115,16 +115,35 @@ const TRAZAR_JOB=(()=>{
   }
   return paths;
  }
+ // X e Y son la esquina superior izquierda de la envolvente girada.
+ // El ancho y el alto originales se conservan en el sistema local del objeto.
+ function geometry(o){
+  const angle=o.angle===undefined?0:o.angle;
+  if(!within(angle,-360,360)||!num(o.w)||!num(o.h)||o.w<=0||o.h<=0)err(messages.geometry);
+  const rad=angle*Math.PI/180;
+  const cos=angle%90===0?Math.round(Math.cos(rad)):Math.cos(rad);
+  const sin=angle%90===0?Math.round(Math.sin(rad)):Math.sin(rad);
+  const w=Math.abs(o.w*cos)+Math.abs(o.h*sin),h=Math.abs(o.h*cos)+Math.abs(o.w*sin);
+  const cx=o.x+w/2,cy=o.y+h/2,ox=o.x+o.w/2,oy=o.y+o.h/2;
+  function point(q){
+   if(!angle)return q;
+   const dx=q.x-ox,dy=q.y-oy;
+   return {x:cx+dx*cos-dy*sin,y:cy+dx*sin+dy*cos};
+  }
+  return {x:o.x,y:o.y,w,h,cx,cy,ox,oy,rad,point};
+ }
  function compile(project,config,maskFor){
   limits(config);
   if(!project||!Array.isArray(project.objects)||!project.objects.length||project.objects.length>500||project.width!==config.width||project.height!==config.height)err(messages.geometry);
   if(!within(config.feed,1,config.maxFeed)||!within(config.power,1,config.sMax)||!Number.isInteger(config.passes)||config.passes<1||config.passes>5||!within(config.resolution,.25,2))err(messages.params);
   const p=config.piece;let lines=['M5 S0','G21 G90 G17 G94','M4 S0'],pixels=0;
   const push=line=>{lines.push(line);if(lines.length>MAX_LINES-1)err(messages.size)};
-  const coord=q=>'X'+round(q.x)+' Y'+round(config.height-q.y);
   const objects=project.objects.slice().sort((a,b)=>(a.operation==='cut')-(b.operation==='cut')||((a.operation==='cut'&&b.operation==='cut')?a.w*a.h-b.w*b.h:0));
   for(const o of objects){
-   if(!['rect','ellipse','line','text','image'].includes(o.type)||!['cut','engrave'].includes(o.operation)||!within(o.x,p.x+p.margin,p.x+p.w-p.margin)||!within(o.y,p.y+p.margin,p.y+p.h-p.margin)||!within(o.w,.01,p.x+p.w-p.margin-o.x)||!within(o.h,.01,p.y+p.h-p.margin-o.y))err(messages.geometry);
+   const g=geometry(o);
+   if(!within(o.w,.01,2000)||!within(o.h,.01,2000))err(messages.geometry);
+   if(!['rect','ellipse','line','text','image'].includes(o.type)||!['cut','engrave'].includes(o.operation)||!within(o.x,p.x+p.margin,p.x+p.w-p.margin)||!within(o.y,p.y+p.margin,p.y+p.h-p.margin)||!within(g.w,.01,p.x+p.w-p.margin-o.x)||!within(g.h,.01,p.y+p.h-p.margin-o.y))err(messages.geometry);
+   const coord=pt=>{const q=g.point(pt);return 'X'+round(q.x)+' Y'+round(config.height-q.y)};
    const raster=['text','image'].includes(o.type)||o.operation==='engrave'&&o.fill==='fill'&&o.type!=='line';
    if(raster&&o.operation==='cut')err(messages.geometry);
    let paths;
@@ -169,5 +188,5 @@ const TRAZAR_JOB=(()=>{
    }finally{clearTimeout(timer);this.busy=false}
   }
  }
- return Object.freeze({inspect,compile,TrialStream,limits,rasterPaths,MAX_BYTES,MAX_LINES,MAX_PIXELS,messages});
+ return Object.freeze({inspect,compile,geometry,TrialStream,limits,rasterPaths,MAX_BYTES,MAX_LINES,MAX_PIXELS,messages});
 })();

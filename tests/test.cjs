@@ -14,6 +14,69 @@ vm.createContext(sandbox);vm.runInContext(src,sandbox);
 const run=s=>vm.runInContext(s,sandbox);
 let n=0;
 function test(name,fn){fn();n++;console.log('OK · '+name)}
+function mesa(name,fn){
+ test('Mesa · '+name,()=>{
+  const nodes=new Map();
+  const document={...sandbox.document,getElementById:id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id)}};
+  const ctx=vm.createContext({...sandbox,document,localStorage:{getItem:()=>null,setItem:noop}});
+  vm.runInContext(src,ctx);
+  const go=code=>vm.runInContext(code,ctx);
+  go("project.objects=[];add('rect',{x:100,y:150,w:40,h:20});undoStack=[]");
+  fn(go);
+  assert.equal(go('serialPort'),null);
+ });
+}
+mesa('nueve posiciones con margen y sin escala',go=>{
+ for(let i=0;i<9;i++){
+  assert.ok(go('place('+i+')'));
+  assert.equal(go('current().x'),50+130*(i%3));assert.equal(go('current().y'),100+90*Math.floor(i/3));
+  assert.ok(go('allFit()&&current().w===40&&current().h===20'));
+ }
+});
+mesa('alineación conjunta, deshacer y rehacer sin deformar',go=>{
+ go("add('rect',{x:175,y:190,w:40,h:20});selected=null");
+ const before=go('snap()');go('place(8)');
+ assert.equal(go('bounds().x+bounds().w'),350);assert.equal(go('project.objects[1].x-project.objects[0].x'),75);
+ const after=go('snap()');go('undo()');assert.equal(go('snap()'),before);go('redo()');assert.equal(go('snap()'),after);
+});
+mesa('el bloqueo impide mover, redimensionar, girar o centrar el conjunto',go=>{
+ go("$('objLock').onchange({target:{checked:true}})");const before=go('snap()');
+ go("updateProp('angle',90);updateProp('x',25);updateProp('w',1);place(8);selected=null;place(0);centerDesign()");
+ assert.equal(go('snap()'),before);
+});
+mesa('guías de pieza, cuadrícula, otros objetos y omisión con Alt',go=>{
+ go('desk.step=0');assert.equal(go("snapAxis(52,40,'x')"),50);
+ assert.equal(go("snapAxis(52,40,'x',true)"),52);
+ go("desk.step=10");assert.equal(go("snapAxis(121,40,'x')"),120);
+ go("add('rect',{x:137,y:180,w:20,h:20});selected=project.objects[0].id");
+ assert.equal(go("snapAxis(138,40,'x')"),137);
+ go('desk.snap=false');assert.equal(go("snapAxis(138,40,'x')"),138);
+});
+mesa('giro, límites, distancias y exportación SVG coherentes',go=>{
+ go("updateProp('angle',90);place(0)");
+ assert.equal(go('bounds().w'),20);assert.equal(go('bounds().h'),40);
+ assert.equal(go('edgeGaps(bounds(),project.piece).join()'),'10,10,290,170');
+ assert.equal(go('objectPoints(current())[0].x'),70);assert.ok(go('makeSVG()').includes('rotate(90)'));
+ assert.ok(go("updateProp('x',123.125)"));assert.equal(go('current().x'),123.125);
+});
+mesa('no se alinea una figura si no cabe y el giro invalida SmartCheck',go=>{
+ go("approved=framed=revision;virtual.focus=virtual.protection=true;updateProp('angle',45)");
+ assert.ok(go('approved===null&&framed===null&&!virtual.focus&&!virtual.protection'));
+ go('project.piece.w=50');const before=go('snap()');assert.equal(go('place(4)'),false);assert.equal(go('snap()'),before);
+});
+mesa('v3 sin extensiones, v4 con giro y bloqueo, y rechazo de datos inválidos',go=>{
+ assert.equal(go('portableProject().version'),3);
+ go("updateProp('angle',-37.5);current().locked=true");
+ assert.equal(go('portableProject().version'),4);
+ assert.ok(go('validate(portableProject()).objects[0].locked'));assert.equal(go('validate(portableProject()).objects[0].angle'),-37.5);
+ assert.throws(()=>go("validate({...portableProject(),objects:[{type:'rect',angle:'abc'}]})"));
+});
+mesa('distancia entre cajas y controles de vista sin cambiar el proyecto',go=>{
+ go("add('rect',{x:143,y:174,w:5,h:5})");assert.equal(go('nearestGap(geom(current()))'),'5 mm');
+ const before=go('snap()'),rev=go('revision');
+ go("$('deskRulers').onchange({target:{checked:false}});$('deskGrid').onchange({target:{value:'5'}})");
+ assert.equal(go('snap()'),before);assert.equal(go('revision'),rev);
+});
 test('Carga inicial v3 y pieza original',()=>{assert.equal(run('project.version'),3);assert.equal(run('project.objects.length'),5);assert.equal(run('allFit()'),true)});
 test('Editor: alta, duplicación, eliminación, undo/redo',()=>{run("add('text',{text:'Prueba & AR'})");assert.equal(run('project.objects.length'),6);assert.equal(run('current().text'),'Prueba & AR');assert.ok(run('makeSVG()').includes('Prueba &amp; AR'));run("updateProp('x',999)");assert.ok(run('current().x+current().w<=400'));run('remove()');assert.equal(run('project.objects.length'),5);run('undo()');assert.equal(run('project.objects.length'),6);run('redo()');assert.equal(run('project.objects.length'),5)});
 test('Migración v1; validación de archivos inválidos',()=>{assert.equal(run('validate({version:1,objects:[],material:"__proto__"}).version'),3);assert.equal(run('validate({version:2,objects:[],piece:{x:500,w:1000}}).piece.x'),399);assert.throws(()=>run('validate({version:4,objects:[]})'));assert.throws(()=>run('validate({version:1,objects:[{type:"image",src:"https://example.com/x"}]})'));assert.equal(run('validate({version:1,objects:[{type:"text",x:399,w:900,operation:"cut"}]}).objects[0].operation'),'engrave')});
