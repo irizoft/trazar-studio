@@ -47,6 +47,8 @@ function saveHistory(){
  if(writeStore(JOB_HISTORY,next)){jobHistory=next;return true}return false;
 }
 function renderJob(){
+ $('jobLayerBox').classList.toggle('hidden',!!jobInput);
+ $('jobLayers').textContent=jobInput?'':layerSummary(project,jobConfig());
  const state=jobTrial?.state||'ready',active=trialActive(),valid=jobCurrent(),p=jobPrepared?.result;
  $('jobSourceLabel').textContent=jobInput?jobInput.name:tr('Diseño actual');
  $('jobProfile').textContent=profileDisplayName(profileById(project.machineId)||documentedProfiles[0]);

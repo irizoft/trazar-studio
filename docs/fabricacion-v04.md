@@ -1,6 +1,11 @@
 # TRAZAR STUDIO v0.4 — preparación de trabajos
 
 ## Criterios funcionales
+
+El diseño admite hasta 64 capas y 500 objetos. El generador y la simulación recorren las capas incluidas en el orden indicado. Primero van los grabados y marcados, luego los cortes en orden de capa. Dentro de cada capa se priorizan los cortes de menor área de caja. Esta regla no comprueba si un contorno contiene a otro. Los grupos solo afectan la edición.
+
+Cada capa puede reemplazar F, S y pasadas. El generador comprueba los valores efectivos contra los máximos del trabajo y vuelve a validar el archivo completo. Si no queda ninguna trayectoria incluida, la preparación se bloquea. Las operaciones de las capas no se aplican a archivos de G-Code importados ni a trabajos recuperados del historial.
+
 1. **Enviar a TRAZAR** abre la preparación desde cualquier etapa de diseño o simulación. No requiere ejecutar SmartCheck virtual.
 2. El usuario puede preparar el diseño, cargar un archivo `.gcode`, `.gc`, `.nc`, `.tap` o `.txt` o recuperar uno del historial. Los archivos deben aprobar el validador y no se envían al puerto.
 3. Las coordenadas del editor (Y hacia abajo) se convierten en coordenadas cartesianas (origen inferior izquierdo del área nominal) solo para el G-Code generado. No se mide ni cambia el origen real de la controladora.

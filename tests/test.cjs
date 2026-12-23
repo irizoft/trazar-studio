@@ -18,7 +18,8 @@ function mesa(name,fn){
  test('Mesa · '+name,()=>{
   const nodes=new Map();
   const document={...sandbox.document,getElementById:id=>{if(!nodes.has(id))nodes.set(id,el());return nodes.get(id)}};
-  const ctx=vm.createContext({...sandbox,document,localStorage:{getItem:()=>null,setItem:noop}});
+  const store=new Map();
+  const ctx=vm.createContext({...sandbox,document,localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}});
   vm.runInContext(src,ctx);
   const go=code=>vm.runInContext(code,ctx);
   go("project.objects=[];add('rect',{x:100,y:150,w:40,h:20});undoStack=[]");
@@ -26,6 +27,59 @@ function mesa(name,fn){
   assert.equal(go('serialPort'),null);
  });
 }
+function grouped(go){
+ go("add('ellipse',{x:160,y:160,w:15,h:15});project.objects.forEach(o=>marked.add(o.id))");
+ assert.ok(go('groupPicked()'));
+}
+mesa('el grupo conserva las distancias y se alinea como unidad',go=>{
+ grouped(go);
+ go("updateProp('x',125);updateProp('w',100)");
+ assert.equal(go("project.objects.map(o=>o.x).join()"),'125,185');
+ assert.equal(go('current().w'),40);
+ assert.ok(go('place(0)'));
+ assert.equal(go("project.objects.map(o=>o.x).join()"),'50,110');
+});
+mesa('duplicar, separar, eliminar y deshacer grupos',go=>{
+ grouped(go);assert.ok(go('duplicateSet()'));
+ assert.equal(go('new Set(project.objects.map(o=>o.group)).size'),2);
+ assert.ok(go('ungroup()'));go('undo();remove()');
+ assert.equal(go('project.objects.length'),2);
+ go('undo()');assert.equal(go('project.objects.length'),4);
+ go('redo()');assert.equal(go('project.objects.length'),2);
+});
+mesa('el guardado del navegador recupera grupos, exclusiones y parámetros',go=>{
+ grouped(go);
+ go("changeLayer({...active(),enabled:false,power:125});$('saveLocal').onclick();remove();$('loadLocal').onclick()");
+ assert.equal(go('project.objects.length'),2);
+ assert.ok(go('project.objects[0].group&&members(project.objects[0]).length===2'));
+ assert.equal(go('planned().length'),0);assert.equal(go('active().power'),125);
+});
+mesa('guardar y leer v5 conserva grupos y operaciones',go=>{
+ go("newLayer();changeLayer({...active(),operation:'mark',passes:3,feed:450,power:70});chooseLayer('base')");
+ grouped(go);assert.ok(go('assignLayer(listOf()[1].id)'));
+ go('const saved=JSON.parse(JSON.stringify(portableProject()));const reopened=validate(saved)');
+ assert.equal(go('saved.version'),5);
+ assert.ok(go('reopened.objects.every(o=>o.group&&o.group===saved.objects[0].group&&o.layer===saved.layers[1].id)'));
+ assert.equal(go('planned(reopened)[0].settings.feed'),450);
+ assert.ok(go("virtualPlan(reopened).segments.some(s=>s.kind.includes('3/3'))"));
+ assert.throws(()=>go("saved.objects[0].layer='base';validate(saved)"));
+});
+mesa('bloqueo de capa y exclusión de referencias',go=>{
+ go("changeLayer({...active(),locked:true,operation:'reference'});remove();updateProp('x',5)");
+ assert.equal(go('current().x'),100);assert.equal(go('duplicateSet()'),false);
+ assert.equal(go('designObjects().length'),1);assert.equal(go('planned().length'),0);
+ go('changeLayer({...active(),visible:false})');
+ assert.equal(go('designObjects().length'),0);assert.equal(go('current()==null'),true);
+});
+mesa('cambiar una capa invalida aprobaciones y preparaciones',go=>{
+ go("framed=revision;approved=revision;jobPrepared={key:jobKey()};changeLayer({...active(),power:42})");
+ assert.ok(go('!jobCurrent()&&!approvedOK()&&framed!==revision'));
+});
+mesa('texto incompatible no cambia de capa ni modifica el historial',go=>{
+ go("newLayer();changeLayer({...active(),operation:'cut'});chooseLayer('base');add('text');const before=snap(),rev=revision");
+ assert.equal(go('assignLayer(listOf()[1].id)'),false);
+ assert.ok(go('before===snap()&&rev===revision'));
+});
 mesa('nueve posiciones con margen y sin escala',go=>{
  for(let i=0;i<9;i++){
   assert.ok(go('place('+i+')'));

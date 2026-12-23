@@ -10,13 +10,21 @@ En **Diseño**, ingresá las medidas de la pieza, su posición y el margen en mi
 - Seleccioná un objeto o hacé clic en una zona vacía para alinear el diseño completo. Los nueve botones de **Alinear en el área útil** respetan el margen y mantienen la escala. Las flechas indican distancias desde la caja hasta los bordes de la pieza. La separación mínima usa cajas rectangulares, por lo que puede ser cero aunque los contornos no se toquen.
 - En **Propiedades**, X e Y indican la esquina superior izquierda de la caja que contiene el objeto girado. Ancho y alto son las dimensiones antes del giro. Los ángulos positivos giran en sentido horario. El centro se conserva siempre que el objeto quepa en esa posición. Para redimensionar objetos girados usá los campos numéricos.
 - **Bloquear posición** impide mover, girar o redimensionar el objeto y bloquea el centrado colectivo. Se puede editar el texto y la operación. Una copia queda desbloqueada.
-- Se leen proyectos v1 a v4. Los archivos .lasear con giro o bloqueo usan el formato v4 para evitar que lectores anteriores ignoren esos datos. Sin esas propiedades se conserva v3. La versión de la aplicación se mantiene en 0.4.1.
+
+## Capas, grupos y operaciones
+En **Diseño**, elegí **Nueva capa** para definir un nombre y una operación. Los objetos nuevos se agregan a la capa activa. Para trasladar los existentes, marcá sus casillas, elegí el destino y pulsá **Mover a capa**. Podés reordenar las capas con las flechas y eliminar las que estén vacías y desbloqueadas, salvo la inicial.
+
+- **Agrupar** reúne dos o más objetos de una misma capa. El número entre corchetes identifica al grupo dentro de esa capa. Podés moverlo, alinearlo, duplicarlo y eliminarlo como unidad. Para girar o redimensionar sus objetos, usá **Desagrupar**. Si una posición está bloqueada, el grupo no se mueve.
+- **Por objeto** respeta las operaciones individuales. **Grabado**, **Marcado vectorial** y **Corte (visual)** las sustituyen mientras los objetos pertenezcan a esa capa. El marcado recorre el contorno sin relleno. El texto y las imágenes solo admiten grabado o referencia.
+- **Solo referencia**, las capas ocultas y las que tienen desactivado **Incluir en el trabajo** quedan fuera del encuadre virtual, la simulación y el G-Code generado. El SVG gráfico conserva todas las capas visibles. Bloquear edición mantiene la capa en el trabajo si estaba incluida.
+- Podés fijar el avance F en mm/min, la potencia S y de 1 a 5 pasadas por capa. Los campos vacíos heredan los valores del trabajo. La simulación usa el orden y las pasadas de cada capa, con velocidad y potencia visuales globales. Los cortes se preparan al final.
+- Se leen proyectos v1 a v5. Las capas y los grupos requieren el formato de archivo v5, incompatible con lectores anteriores. Sin esas funciones, se conserva v4 para giro o bloqueo y v3 para el resto. La aplicación sigue en 0.4.1.
 
 ## Idiomas
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 383 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 420 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
@@ -42,7 +50,7 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-29 casos de lógica y mesa, 17 de integración Web Serial simulada, 21 de localización con DOM simulado, 10 de política de escritorio, 29 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (114 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
+36 casos de lógica y mesa, 17 de integración Web Serial simulada, 22 de localización con DOM simulado, 10 de política de escritorio, 33 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (126 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
 ## Publicación web
 GitHub Pages: configurar publicación desde la rama `main` y carpeta raíz `/(root)` en Settings → Pages. La página de inicio redirige a la aplicación en `dist/index.html`. URL pública: https://irizoft.github.io/trazar-studio/.
 

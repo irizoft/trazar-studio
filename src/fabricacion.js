@@ -132,17 +132,60 @@ const TRAZAR_JOB=(()=>{
   }
   return {x:o.x,y:o.y,w,h,cx,cy,ox,oy,rad,point};
  }
+ // Una sola definición de orden y operaciones para simulación y archivo.
+ const baseLayer=Object.freeze({id:'base',name:'',operation:'object',visible:true,enabled:true,locked:false});
+ function layerList(p){return p.layers===undefined?[baseLayer]:p.layers}
+ function validateLayers(p){
+  const layers=layerList(p),ids=new Set(),groups=new Map();
+  const validId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v);
+  if(!Array.isArray(layers)||!layers.length||layers.length>64)err(messages.geometry);
+  for(const l of layers){
+   if(!l||!validId(l.id)||ids.has(l.id)||typeof l.name!=='string'||l.name.length>60||
+     !['object','engrave','mark','cut','reference'].includes(l.operation)||
+     !['visible','enabled','locked'].every(k=>typeof l[k]==='boolean'))err(messages.geometry);
+   for(const k of ['power','feed','passes']){
+    if(l[k]!=null&&(!within(l[k],1,k==='passes'?5:100000)||(k==='passes'&&!Number.isInteger(l[k]))))err(messages.params);
+   }
+   ids.add(l.id);
+  }
+  if(!ids.has('base'))err(messages.geometry);
+  for(const o of p.objects){
+   const layer=layers.find(l=>l.id===(o.layer??'base'));
+   if(!layer||!['engrave','cut'].includes(o.operation))err(messages.geometry);
+   if(['image','text'].includes(o.type)&&(['cut','mark'].includes(layer.operation)||o.operation==='cut'))err(messages.geometry);
+   if(o.group!=null){
+    if(!validId(o.group)||(groups.has(o.group)&&groups.get(o.group)!==layer.id))err(messages.geometry);
+    groups.set(o.group,layer.id);
+   }
+  }
+ }
+ function planObjects(p){
+  const out=[];
+  for(const layer of layerList(p)){
+   if(!layer.visible||!layer.enabled||layer.operation==='reference')continue;
+   const items=p.objects.filter(o=>(o.layer??'base')===layer.id).map(o=>{
+    const operation=layer.operation==='object'?o.operation:layer.operation;
+    return {...o,operation,fill:operation==='mark'?'outline':o.fill,settings:layer};
+   });
+   out.push(...items.filter(o=>o.operation!=='cut'),...items.filter(o=>o.operation==='cut').sort((a,b)=>a.w*a.h-b.w*b.h));
+  }
+  return out.sort((a,b)=>(a.operation==='cut')-(b.operation==='cut'));
+ }
  function compile(project,config,maskFor){
   limits(config);
   if(!project||!Array.isArray(project.objects)||!project.objects.length||project.objects.length>500||project.width!==config.width||project.height!==config.height)err(messages.geometry);
-  if(!within(config.feed,1,config.maxFeed)||!within(config.power,1,config.sMax)||!Number.isInteger(config.passes)||config.passes<1||config.passes>5||!within(config.resolution,.25,2))err(messages.params);
+  validateLayers(project);
+  if(!within(config.resolution,.25,2))err(messages.params);
   const p=config.piece;let lines=['M5 S0','G21 G90 G17 G94','M4 S0'],pixels=0;
   const push=line=>{lines.push(line);if(lines.length>MAX_LINES-1)err(messages.size)};
-  const objects=project.objects.slice().sort((a,b)=>(a.operation==='cut')-(b.operation==='cut')||((a.operation==='cut'&&b.operation==='cut')?a.w*a.h-b.w*b.h:0));
+  const objects=planObjects(project);
+  if(!objects.length)err(messages.empty);
   for(const o of objects){
+   const feed=o.settings.feed??config.feed,power=o.settings.power??config.power,passes=o.settings.passes??config.passes;
+   if(!within(feed,1,config.maxFeed)||!within(power,1,config.sMax)||!Number.isInteger(passes)||passes<1||passes>5)err(messages.params);
    const g=geometry(o);
    if(!within(o.w,.01,2000)||!within(o.h,.01,2000))err(messages.geometry);
-   if(!['rect','ellipse','line','text','image'].includes(o.type)||!['cut','engrave'].includes(o.operation)||!within(o.x,p.x+p.margin,p.x+p.w-p.margin)||!within(o.y,p.y+p.margin,p.y+p.h-p.margin)||!within(g.w,.01,p.x+p.w-p.margin-o.x)||!within(g.h,.01,p.y+p.h-p.margin-o.y))err(messages.geometry);
+   if(!['rect','ellipse','line','text','image'].includes(o.type)||!['cut','engrave','mark'].includes(o.operation)||!within(o.x,p.x+p.margin,p.x+p.w-p.margin)||!within(o.y,p.y+p.margin,p.y+p.h-p.margin)||!within(g.w,.01,p.x+p.w-p.margin-o.x)||!within(g.h,.01,p.y+p.h-p.margin-o.y))err(messages.geometry);
    const coord=pt=>{const q=g.point(pt);return 'X'+round(q.x)+' Y'+round(config.height-q.y)};
    const raster=['text','image'].includes(o.type)||o.operation==='engrave'&&o.fill==='fill'&&o.type!=='line';
    if(raster&&o.operation==='cut')err(messages.geometry);
@@ -152,12 +195,12 @@ const TRAZAR_JOB=(()=>{
     paths=rasterPaths(o,config.resolution,maskFor(o,w,h));
     if(!paths.length)err(messages.emptyRaster);
    }else paths=[polygon(o)];
-   for(let pass=0;pass<config.passes;pass++)for(const path of paths){
+   for(let pass=0;pass<passes;pass++)for(const path of paths){
     if(path.length<2)continue;
     push('G0 '+coord(path[0])+' S0');
     for(let j=1;j<path.length;j++){
      if(coord(path[j])===coord(path[j-1]))continue;
-     push('G1 '+coord(path[j])+' F'+round(config.feed)+' S'+round(config.power));
+     push('G1 '+coord(path[j])+' F'+round(feed)+' S'+round(power));
     }
    }
   }
@@ -188,5 +231,5 @@ const TRAZAR_JOB=(()=>{
    }finally{clearTimeout(timer);this.busy=false}
   }
  }
- return Object.freeze({inspect,compile,geometry,TrialStream,limits,rasterPaths,MAX_BYTES,MAX_LINES,MAX_PIXELS,messages});
+ return Object.freeze({inspect,compile,geometry,layerList,validateLayers,planObjects,TrialStream,limits,rasterPaths,MAX_BYTES,MAX_LINES,MAX_PIXELS,messages});
 })();

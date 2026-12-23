@@ -3,10 +3,10 @@ const geom=TRAZAR_JOB.geometry;
 const desk={step:10,snap:true,rulers:true,guides:{}};
 const mm=v=>Number(v.toFixed(3));
 const anchors=['Arriba a la izquierda','Arriba al centro','Arriba a la derecha','Centro a la izquierda','Centro de la pieza','Centro a la derecha','Abajo a la izquierda','Abajo al centro','Abajo a la derecha'];
-function scopeObjects(){return current()?[current()]:project.objects}
+function scopeObjects(){return current()?members(current()):editableObjects()}
 function place(index){
  const items=scopeObjects(),b=bounds(items),p=project.piece;
- if(mode!=='design'||!b||items.some(o=>o.locked)||!pieceValid()||!Number.isInteger(index)||index<0||index>8)return false;
+ if(mode!=='design'||!b||items.some(locked)||!pieceValid()||!Number.isInteger(index)||index<0||index>8)return false;
  const freeX=p.w-2*p.margin-b.w,freeY=p.h-2*p.margin-b.h;
  if(Math.min(freeX,freeY)<-1e-7){status('El diseño no entra. Ampliá la pieza o reducí el diseño.');return false}
  const dx=p.x+p.margin+Math.max(0,freeX)*(index%3)/2-b.x;
@@ -42,8 +42,9 @@ function snapAxis(value,size,axis,skip=false){
  }
  const offsets=[0,size/2,size];
  if(pieceValid())offsets.forEach((off,i)=>offer(p[axis]+p.margin+(p[width]-2*p.margin)*i/2,off));
- for(const o of project.objects){
-  if(o.id===selected)continue;
+ const moving=new Set(members(current()));
+ for(const o of editableObjects()){
+  if(moving.has(o))continue;
   const span=geom(o)[width];
   offsets.forEach((off,i)=>offer(o[axis]+span*i/2,off));
   offer(o[axis]+span,0);offer(o[axis],size);
@@ -56,25 +57,26 @@ function edgeGaps(b,p){
 }
 function nearestGap(b){
  let min=Infinity;
- for(const other of project.objects){
-  if(other.id===selected)continue;
+ const moving=new Set(members(current()));
+ for(const other of editableObjects()){
+  if(moving.has(other))continue;
   const r=geom(other);
   min=Math.min(min,Math.hypot(Math.max(0,r.x-b.x-b.w,b.x-r.x-r.w),Math.max(0,r.y-b.y-b.h,b.y-r.y-r.h)));
  }
  return Number.isFinite(min)?mm(min)+' mm':'—'
 }
 function syncDesk(){
- const o=current(),items=scopeObjects(),b=bounds(items),locked=items.some(t=>t.locked);
+ const o=current(),items=scopeObjects(),b=bounds(items),fixed=items.some(locked);
  $('deskTools').classList.toggle('hidden',mode!=='design');
  $('deskPanel').classList.toggle('hidden',mode!=='design');
- $('deskTarget').textContent=tr(o?'Objeto seleccionado':'Diseño completo');
+ $('deskTarget').textContent=tr(o?.group?'Grupo':o?'Objeto seleccionado':'Diseño completo');
  $('deskGrid').value=String(desk.step);$('deskSnap').checked=desk.snap;$('deskRulers').checked=desk.rulers;
  $('objAngle').value=o?mm(o.angle||0):0;$('objLock').checked=!!o?.locked;
- for(const id of ['objX','objY','objW','objH','objAngle'])$(id).disabled=!!o?.locked;
- $('centerDesign').disabled=!project.objects.length||!pieceValid()||project.objects.some(t=>t.locked);
- $('deskLocked').classList.toggle('hidden',!locked);
+ for(const id of ['objX','objY','objW','objH','objAngle'])$(id).disabled=fixed||!!o?.group&&!['objX','objY'].includes(id);
+ $('centerDesign').disabled=!editableObjects().length||!pieceValid()||editableObjects().some(locked);
+ $('deskLocked').classList.toggle('hidden',!fixed);
  anchors.forEach((s,i)=>{
-  const btn=$('anchor'+i);btn.disabled=!b||locked||!pieceValid();
+  const btn=$('anchor'+i);btn.disabled=!b||fixed||!pieceValid();
   btn.title=tr(s);btn.setAttribute?.('aria-label',btn.title);
  });
  const gaps=b?edgeGaps(b,project.piece):[];
@@ -117,4 +119,7 @@ $('deskGrid').onchange=e=>{const n=Number(e.target.value);if([0,1,5,10,20,50].in
 $('objLock').onchange=e=>{const o=current();if(!o)return;checkpoint();o.locked=e.target.checked;sync()};
 $('objAngle').onchange=e=>updateProp('angle',e.target.value);
 anchors.forEach((_,i)=>$('anchor'+i).onclick=()=>place(i));
-function portableProject(){return {...project,version:project.objects.some(o=>o.angle||o.locked)?4:3}}
+function portableProject(){
+ if(project.layers||project.objects.some(o=>o.group))return {...project,layers:listOf(),version:5};
+ return {...project,version:project.objects.some(o=>o.angle||o.locked)?4:3}
+}

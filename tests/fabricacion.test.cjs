@@ -9,6 +9,34 @@ const valid='M5 S0\nG21 G90 G17 G94\nM4 S0\nG0 X20 Y70 S0\nG1 X40 Y70 F500 S100\
 let count=0;
 function test(name,fn){fn();count++;console.log('OK · '+name)}
 function fail(s,c=config){assert.throws(()=>api.inspect(s,c))}
+const base=api.layerList({})[0],mark={...base,id:'m',operation:'mark',feed:650,power:90,passes:2};
+const mixed=(layer=mark)=>({...p([rect,{...rect,layer:'m',fill:'fill'}]),layers:[base,layer]});
+test('Marcado de contorno con parámetros propios antes del corte',()=>{
+ const r=api.compile(mixed(),config);
+ const strokes=r.lines.filter(l=>l.startsWith('G1 '));
+ assert.equal(strokes.length,12);
+ assert.ok(strokes.slice(0,8).every(l=>l.endsWith('F650 S90')));
+ assert.ok(strokes.slice(8).every(l=>l.endsWith('F500 S100')));
+});
+test('Las capas excluidas nunca producen trayectorias',()=>{
+ for(const flags of [{visible:false},{enabled:false},{operation:'reference'}]){
+  const design=mixed({...mark,...flags});
+  assert.equal(api.compile(design,config).code,api.compile(p(),config).code);
+  design.objects.shift();assert.throws(()=>api.compile(design,config));
+ }
+});
+test('Los máximos de la máquina también rigen por capa',()=>{
+ for(const flags of [{power:1001},{feed:2001},{passes:6},{passes:1.5},{power:0},{feed:'500'}])
+  assert.throws(()=>api.compile(mixed({...mark,...flags}),config));
+});
+test('Se rechazan capas ambiguas, huérfanas y operaciones no compatibles',()=>{
+ for(const flags of [{id:'base'},{id:'otra'},{operation:'otro'},{visible:1}])
+  assert.throws(()=>api.compile(mixed({...mark,...flags}),config));
+ for(const type of ['text','image'])for(const operation of ['mark','cut']){
+  const design=mixed({...mark,operation});Object.assign(design.objects[1],{type,operation:'engrave'});
+  assert.throws(()=>api.validateLayers(design));
+ }
+});
 test('El giro vectorial conserva la trayectoria al invertir el eje Y',()=>{
  const r=api.compile(p([{...rect,angle:90}]),config);
  assert.deepEqual([r.bounds.xmin,r.bounds.ymin,r.bounds.xmax,r.bounds.ymax],[20,60,30,80]);

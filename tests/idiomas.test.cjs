@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),383);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),420);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
@@ -110,6 +110,17 @@ for(const x of languages){
   s.run("status('Configuración virtual aprobada · revisión 42')");assert.equal(s.el('status').textContent,x.revision);s.choose('es-AR');assert.equal(s.el('status').textContent,'Configuración virtual aprobada · revisión 42');
  });
 }
+test('Las capas conservan nombres y límites al cambiar de idioma',()=>{
+ const s=setup(),titles=new Set();
+ s.run("newLayer();add('rect');changeLayer({...active(),name:'Madera',locked:true,power:95,operation:'mark'})");
+ const before=s.run('snap()');
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  s.choose(lang);titles.add(s.el('layerInfo').textContent);
+  assert.match(flatten(s.el('layers')),/Madera/);assert.equal(s.run('snap()'),before);
+  assert.equal(s.el('jobPhysical').disabled,true);
+ }
+ assert.equal(titles.size,5);
+});
 test('La mesa traduce las nueve referencias sin cambiar posición, bloqueo ni conexión',()=>{
  const s=setup();s.run("add('rect');updateProp('angle',30);place(0);$('objLock').onchange({target:{checked:true}})");
  const before=s.run('snap()'),rev=s.run('revision'),titles=new Set();
