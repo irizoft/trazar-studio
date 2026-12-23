@@ -81,6 +81,7 @@ function ungroup(){
 function duplicateSet(){
  const items=members(current());
  if(mode!=='design'||!items.length||layerFor(current()).locked||project.objects.length+items.length>500)return false;
+ try{TRAZAR_JOB.validateVectors([...project.objects,...items])}catch{return failLayer('Geometría o pieza incompatible.')}
  const b=bounds(items),dx=Math.min(8,Math.max(0,project.width-b.x-b.w)),dy=Math.min(8,Math.max(0,project.height-b.y-b.h));
  let group;do{group=id()}while(project.objects.some(o=>o.group===group));
  checkpoint();
@@ -98,7 +99,7 @@ function moveGroup(items,k,value){
  checkpoint();for(const o of items)o[k]+=d;sync();return true
 }
 function readLayers(p,q){
- if(p.version!==5){
+ if(p.version<5){
   if(p.layers!==undefined||p.objects.some(o=>o.layer!=null||o.group!=null))throw Error('Formato de proyecto inválido');
   return
  }

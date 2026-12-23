@@ -18,20 +18,28 @@ En **Diseño**, elegí **Nueva capa** para definir un nombre y una operación. L
 - **Por objeto** respeta las operaciones individuales. **Grabado**, **Marcado vectorial** y **Corte (visual)** las sustituyen mientras los objetos pertenezcan a esa capa. El marcado recorre el contorno sin relleno. El texto y las imágenes solo admiten grabado o referencia.
 - **Solo referencia**, las capas ocultas y las que tienen desactivado **Incluir en el trabajo** quedan fuera del encuadre virtual, la simulación y el G-Code generado. El SVG gráfico conserva todas las capas visibles. Bloquear edición mantiene la capa en el trabajo si estaba incluida.
 - Podés fijar el avance F en mm/min, la potencia S y de 1 a 5 pasadas por capa. Los campos vacíos heredan los valores del trabajo. La simulación usa el orden y las pasadas de cada capa, con velocidad y potencia visuales globales. Los cortes se preparan al final.
-- Se leen proyectos v1 a v5. Las capas y los grupos requieren el formato de archivo v5, incompatible con lectores anteriores. Sin esas funciones, se conserva v4 para giro o bloqueo y v3 para el resto. La aplicación sigue en 0.4.1.
+- Se leen proyectos v1 a v6. Los trazados editables requieren el formato de archivo v6. Sin vectores se usa v5 para capas o grupos, v4 para giro o bloqueo y v3 para el resto. Los lectores anteriores no pueden abrir formatos posteriores. La aplicación sigue en 0.4.1.
+
+## Importación vectorial y edición de nodos
+1. En **Diseño**, elegí una capa visible y desbloqueada. Pulsá **Importar SVG o DXF**. Para conservar un SVG como imagen de grabado, usá **SVG como imagen**.
+2. Comprobá las dimensiones en milímetros y la escala antes de incorporar los contornos. En DXF sin unidades, elegí milímetros, centímetros o pulgadas. Los trazados se centran sobre la pieza dentro de los límites de la mesa. Verificá el margen después de importar.
+3. Si hay varios trazados, se agrupan para conservar sus posiciones relativas. Usá **Desagrupar** y seleccioná uno para **Editar nodos**. Podés elegir un vértice en la vista previa o por número, cambiar X e Y, insertar un punto medio, quitar un nodo, abrir o cerrar el contorno, reflejarlo o invertir su recorrido.
+4. **Aplicar cambios** convierte la figura seleccionada en un trazado sin relleno, con el giro incorporado en los puntos. También funciona con rectángulos, líneas y elipses. Podés deshacer toda la operación en un paso.
+
+Probá [curvas.svg](tests/ejemplos/curvas.svg) y [placa.dxf](tests/ejemplos/placa.dxf). Ambos dibujos miden 50 × 30 mm al 100 %. Consultá los [formatos admitidos y límites](docs/fabricacion-v04.md#trazados-editables).
 
 ## Idiomas
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 420 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 446 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
 - Consultar [plan para firma y distribución confiable](docs/distribucion-windows.md).
 ## Novedades v0.4
 - **Enviar a TRAZAR** desde el encabezado y la simulación. Permite preparar el diseño, importar G-Code y recuperar trabajos sin pasar por SmartCheck virtual.
-- Generación GRBL preliminar de contornos y raster binario de grabado; SVG importado como imagen después de un filtrado estricto. No convierte SVG a contornos de corte.
+- Generación GRBL preliminar de contornos y raster binario de grabado. Se puede importar SVG como imagen o como trazados editables según su contenido.
 - Validación local de un subconjunto explícito de G-Code absoluto en milímetros: comandos admitidos, límites nominales, pieza, velocidad y potencia declaradas. No supone que los parámetros virtuales sean de fabricación; el usuario debe ingresar sus límites y valores. No certifica seguridad ni compatibilidad física.
 - Exportación de G-Code normalizado, historial local limitado, prueba de transporte con progreso, pausa/reanudación y cancelación. Nunca se transmite G-Code a USB; el envío real permanece bloqueado hasta QA con hardware.
 - Modo de bajo consumo (resolución del lienzo limitada a 1× y textura simplificada).
@@ -50,7 +58,9 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-36 casos de lógica y mesa, 17 de integración Web Serial simulada, 22 de localización con DOM simulado, 10 de política de escritorio, 33 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (126 en total). No constituyen QA visual ni test de hardware. Consultar el [plan de validación USB](docs/validacion-usb.md).
+48 casos de lógica, mesa y vectores, 17 de integración Web Serial simulada, 23 de localización con DOM simulado, 10 de política de escritorio, 36 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (142 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
+
+Como comprobación adicional, ejecutá `node tests/vectores-navegador.cjs` y abrí la dirección local que imprime. La página usa los dos ejemplos en memoria y verifica escala, agrupamiento, edición, reapertura y bloqueo físico. No prueba el selector de archivos del sistema ni el hardware. Cerrá el servidor con Ctrl+C.
 ## Publicación web
 GitHub Pages: configurar publicación desde la rama `main` y carpeta raíz `/(root)` en Settings → Pages. La página de inicio redirige a la aplicación en `dist/index.html`. URL pública: https://irizoft.github.io/trazar-studio/.
 

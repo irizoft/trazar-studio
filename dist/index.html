@@ -95,6 +95,15 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
 #layerError{color:#ffb39f}#jobLayers{white-space:pre-wrap;overflow-wrap:anywhere;color:#a6dfff;max-height:140px;overflow:auto}
 #layerDialog .pair button{padding:10px}
 @media(max-width:430px){.layerFields{grid-template-columns:1fr}}
+#vectorDialog{width:min(565px,95vw);padding:20px;max-height:92vh;overflow:auto}
+#vectorDialog h2{margin:0;font-size:18px}
+#vectorDialog p,#vectorStats,#vectorError{font-size:13px;line-height:1.45;margin:9px 0}
+#vectorCanvas{display:block;width:100%;height:auto;max-height:35vh;background:#eaf2f6;border-radius:8px}
+#vectorStats{font-variant-numeric:tabular-nums;color:#86dfdf}
+#vectorError{color:#ffbd83}
+#vectorDialog .pair{align-items:center;margin-top:8px}
+#vectorDialog button{padding:9px 6px}
+#editNodes{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -112,7 +121,7 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
   <button class="tool" data-add="rect"><b>▭</b> Rectángulo</button>
   <button class="tool" data-add="ellipse"><b>○</b> Elipse</button>
   <button class="tool" data-add="line"><b>╱</b> Línea</button>
-  <button class="tool" id="importImage"><b>▧</b> Imagen</button><button class="tool" id="importSvg">Importar SVG</button>
+  <button class="tool" id="importImage"><b>▧</b> Imagen</button><button class="tool" id="importSvg">SVG como imagen</button><button class="tool" style="grid-column:1/-1" id="importVector">Importar SVG o DXF</button>
  </div><div class="muted">Agregá objetos y arrastralos en el lienzo.</div></section>
  <section class="group" id="layerTools">
  <h3><label for="activeLayer">Capas</label></h3>
@@ -132,7 +141,7 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
  <div class="formrow"><div class="field"><label for="objW">Ancho (mm)</label><input id="objW" type="number" min="1" max="400" step="1"></div><div class="field"><label for="objH">Alto (mm)</label><input id="objH" type="number" min="1" max="400" step="1"></div></div>
  <div class="field hidden" id="shapeFillField"><label for="shapeFill">Terminación del grabado</label><select id="shapeFill"><option value="outline">Contorno</option><option value="fill">Relleno</option></select></div>
  <div class="field"><label for="operation">Operación</label><select id="operation"><option value="mark" hidden>Marcado vectorial</option><option value="reference" hidden>Solo referencia</option><option value="engrave">Grabado</option><option value="cut">Corte (visual)</option></select></div>
- <button id="deleteObject" class="wide danger">Eliminar objeto</button></div></section>
+ <button class="wide" id="editNodes">Editar nodos</button><button id="deleteObject" class="wide danger">Eliminar objeto</button></div></section>
 </aside>
 <section class="work">
  
@@ -281,6 +290,26 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
 <input id="jobFile" type="file" accept=".gcode,.gc,.nc,.tap,.txt" hidden>
 <input id="svgFile" type="file" accept=".svg,image/svg+xml" hidden>
 <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+<input type="file" id="vectorFile" accept=".svg,.dxf" hidden>
+<dialog id="vectorDialog" aria-labelledby="vectorTitle">
+ <h2 id="vectorTitle">Vista previa vectorial</h2>
+ <p id="vectorHint">Contornos sin relleno. Verificá la escala y las curvas segmentadas.</p>
+ <p id="nodeHint">Elegí un nodo y ajustá sus coordenadas en la mesa. Al aplicar se guarda un contorno sin relleno.</p>
+ <canvas id="vectorCanvas" width="960" height="400"></canvas>
+ <div id="vectorStats"></div>
+ <div id="importTools">
+  <div class="pair"><label id="unitLabel">Unidad DXF sin declarar<select id="vectorUnit"><option value="1">Milímetros</option><option value="10">Centímetros</option><option value="25.4">Pulgadas</option></select></label>
+  <label>Escala (%)<input type="number" min="0.001" max="100000" step="any" id="vectorScale"></label></div>
+ </div>
+ <div id="nodeTools">
+  <div class="layerFields"><label>Nodo<input type="number" min="1" id="nodeIndex"></label><label>X (mm)<input type="number" step="any" id="nodeX"></label><label>Y (mm)<input type="number" step="any" id="nodeY"></label></div>
+  <div class="pair"><button id="nodeAdd">Insertar nodo</button><button id="nodeRemove">Quitar nodo</button></div>
+  <div class="pair"><button id="mirrorX">Reflejar horizontalmente</button><button id="mirrorY">Reflejar verticalmente</button></div>
+  <div class="pair"><button id="reversePath">Invertir sentido</button><label><input type="checkbox" id="nodeClose"> Cerrar contorno</label></div>
+ </div>
+ <div id="vectorError" role="alert"></div>
+ <div class="pair"><button id="vectorCancel">Volver al editor</button><button class="primary" id="vectorApply">Incorporar al diseño</button></div>
+</dialog>
 <dialog id="layerDialog" aria-labelledby="layerTitle">
  <h2 id="layerTitle">Editar capa</h2>
  <div class="field"><label for="layerName">Nombre de capa</label><input id="layerName" maxlength="60"></div>
@@ -303,6 +332,32 @@ const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getConte
 // Cada frase canónica agrupa inglés, portugués de Brasil, francés e hindi.
 const LOCALE_ORDER=Object.freeze(['en','pt-BR','fr','hi']);
 const MESSAGES=Object.freeze({
+ "SVG como imagen": ["SVG as image","SVG como imagem","SVG comme image","चित्र के रूप में SVG"],
+ "Importar SVG o DXF": ["Import SVG or DXF","Importar SVG ou DXF","Importer SVG ou DXF","SVG या DXF आयात करें"],
+ "Trazado": ["Path","Traçado","Tracé","पथ"],
+ "Editar nodos": ["Edit nodes","Editar nós","Modifier les nœuds","नोड संपादित करें"],
+ "Vista previa vectorial": ["Vector preview","Prévia vetorial","Aperçu vectoriel","वेक्टर पूर्वावलोकन"],
+ "Contornos sin relleno. Verificá la escala y las curvas segmentadas.": ["Outlines only. Check scale and segmented curves.","Apenas contornos. Confira a escala e as curvas segmentadas.","Contours seuls. Vérifiez l’échelle et les courbes segmentées.","केवल रूपरेखाएँ। पैमाना और खंडों में बँटे वक्र जाँचें।"],
+ "Unidad DXF sin declarar": ["Unspecified DXF unit","Unidade DXF não declarada","Unité DXF non définie","DXF की इकाई निर्दिष्ट नहीं है"],
+ "Milímetros": ["Millimeters","Milímetros","Millimètres","मिलीमीटर"],
+ "Pulgadas": ["Inches","Polegadas","Pouces","इंच"],
+ "Centímetros": ["Centimeters","Centímetros","Centimètres","सेंटीमीटर"],
+ "Escala (%)": ["Scale (%)","Escala (%)","Échelle (%)","पैमाना (%)"],
+ "Trazados": ["Paths","Traçados","Tracés","पथ"],
+ "Nodos": ["Nodes","Nós","Nœuds","नोड"],
+ "Incorporar al diseño": ["Add to design","Adicionar ao desenho","Ajouter au dessin","डिज़ाइन में जोड़ें"],
+ "Archivo vectorial incompatible o demasiado complejo. Revisá las entidades y las unidades.": ["Unsupported or overly complex vector file. Check entities and units.","Arquivo vetorial incompatível ou muito complexo. Confira as entidades e as unidades.","Fichier vectoriel incompatible ou trop complexe. Vérifiez les entités et les unités.","वेक्टर फ़ाइल असंगत या बहुत जटिल है। आकृतियाँ और इकाइयाँ जाँचें।"],
+ "Los trazados superan la mesa. Ajustá la escala.": ["Paths exceed the work area. Adjust the scale.","Os traçados excedem a mesa. Ajuste a escala.","Les tracés dépassent le plateau. Ajustez l’échelle.","पथ कार्यक्षेत्र से बड़े हैं। पैमाना बदलें।"],
+ "Trazados importados": ["Paths imported","Traçados importados","Tracés importés","पथ आयात किए गए"],
+ "Nodo": ["Node","Nó","Nœud","नोड"],
+ "Insertar nodo": ["Insert node","Inserir nó","Insérer un nœud","नोड जोड़ें"],
+ "Quitar nodo": ["Remove node","Remover nó","Supprimer le nœud","नोड हटाएँ"],
+ "Cerrar contorno": ["Close path","Fechar contorno","Fermer le tracé","पथ बंद करें"],
+ "Reflejar horizontalmente": ["Flip horizontally","Espelhar horizontalmente","Retourner horizontalement","क्षैतिज पलटें"],
+ "Reflejar verticalmente": ["Flip vertically","Espelhar verticalmente","Retourner verticalement","लंबवत पलटें"],
+ "Invertir sentido": ["Reverse direction","Inverter direção","Inverser le sens","दिशा उलटें"],
+ "Elegí un nodo y ajustá sus coordenadas en la mesa. Al aplicar se guarda un contorno sin relleno.": ["Select a node and adjust its table coordinates. Applying saves an unfilled path.","Escolha um nó e ajuste as coordenadas na mesa. Ao aplicar, o contorno fica sem preenchimento.","Sélectionnez un nœud et réglez ses coordonnées sur le plateau. La validation crée un tracé sans remplissage.","नोड चुनें और मेज़ पर उसके निर्देशांक बदलें। लागू करने पर केवल रूपरेखा सहेजी जाएगी।"],
+ "Hay trazados repetidos. Revisá el archivo antes de importar.": ["Duplicate paths detected. Check the file before importing.","Há traçados repetidos. Confira o arquivo antes de importar.","Tracés en double. Vérifiez le fichier avant l’importation.","दोहराए गए पथ मिले। आयात से पहले फ़ाइल जाँचें।"],
  "Capas": ["Layers","Camadas","Calques","परतें"],
  "Capa": ["Layer","Camada","Calque","परत"],
  "Capa inicial": ["Initial layer","Camada inicial","Calque de départ","आरंभिक परत"],
@@ -2675,7 +2730,7 @@ if(DESKTOP_EDITION)$('editionLabel').textContent='Versión 0.4.1 · Windows';
 captureStaticText();
 
 const materials={wood:{bg:'#d7b27d',ink:'#3c200d'},mdf:{bg:'#b78c61',ink:'#2e180c'},slate:{bg:'#454d53',ink:'#e1dfd3'},metal:{bg:'#262b30',ink:'#e1e9ec'}};
-const label={text:'Texto',rect:'Rectángulo',ellipse:'Elipse',line:'Línea',image:'Imagen'};
+const label={vector:'Trazado',text:'Texto',rect:'Rectángulo',ellipse:'Elipse',line:'Línea',image:'Imagen'};
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n)), copy=v=>JSON.parse(JSON.stringify(v)), finite=(v,f)=>Number.isFinite(Number(v))?Number(v):f;
 const defaultPiece=(w=400,h=400)=>({x:w*.1,y:h*.225,w:w*.8,h:h*.55,margin:Math.min(10,w*.025,h*.025)});
 let project={version:3,machineId:'virtual',width:400,height:400,material:'wood',power:45,speed:2000,passes:1,piece:defaultPiece(),objects:[]}, selected=null, mode='design', undoStack=[], redoStack=[], drag=null, seq=0, cache=new Map();
@@ -2696,6 +2751,7 @@ function textFont(o,c=ctx){let size=o.h*.82;c.font='700 '+size+'px system-ui, sa
 function getImage(src){if(!cache.has(src)){const im=new Image();im.onload=()=>render();im.src=src;cache.set(src,im)}return cache.get(src)}
 function texture(c){const m=materials[project.material],w=project.width,h=project.height;c.fillStyle=m.bg;c.fillRect(0,0,w,h);if(lowResource)return;if(project.material==='wood'||project.material==='metal'){c.lineWidth=.65;for(let i=0;i<h/5;i++){const y=i*5;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(w*.35,y+Math.sin(i*.83)*4,w*.65,y-Math.cos(i*.5)*5,w,y+Math.sin(i)*3);c.strokeStyle=project.material==='wood'?(i%4===0?'rgba(83,44,20,.21)':'rgba(105,64,33,.10)'):'rgba(255,255,255,.035)';c.stroke()}}else{for(let i=0;i<1200;i++){let x=(i*71.71)%w,y=(i*39.37)%h;c.fillStyle=i%2?'#ffffff0b':'#0000000b';c.fillRect(x,y,1,1)}}}
 function objectDraw(c,o,sim){c.save();if(o.angle){const g=geom(o);c.translate(g.cx,g.cy);c.rotate(g.rad);c.translate(-g.ox,-g.oy)}const cut=o.operation==='cut',ink=sim?materials[project.material].ink:(cut?'#d34f55':'#283f53');const a=clamp(.06+project.power/100*Math.pow(1500/project.speed,.75)*Math.pow(o.settings?.passes??project.passes,.65),.07,.96);c.globalAlpha=sim?(cut?Math.min(.9,a+.2):a):1;if(o.excluded)c.globalAlpha*=.38;c.strokeStyle=o.operation==='mark'&&!sim?'#873db0':ink;c.fillStyle=ink;c.lineWidth=cut?1.8:1.35;c.lineJoin='round';c.lineCap='round';c.beginPath();
+ if(o.type==='vector'){const path=TRAZAR_JOB.vectorPoints(o);path.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));if(o.closed)c.closePath()}
  if(o.type==='rect')c.rect(o.x,o.y,o.w,o.h);
  if(o.type==='ellipse')c.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,Math.PI*2);
  if(o.type==='line'){c.moveTo(o.x,o.y);c.lineTo(o.x+o.w,o.y+o.h)}
@@ -2719,7 +2775,7 @@ function headMarker(c,pt){if(!pt)return;c.save();c.fillStyle='#75c6ff';c.strokeS
 function render(){renderTo(ctx,canvas.width,canvas.height,mode,true)}
 function sizeCanvas(){let holder=$('holder'),pad=mode==='design'&&desk.rulers?26:0,w=Math.max(1,holder.clientWidth-pad),h=Math.max(1,holder.clientHeight-pad),scale=Math.min(w/project.width,h/project.height),cw=Math.floor(project.width*scale),ch=Math.floor(project.height*scale),d=Math.min(window.devicePixelRatio||1,lowResource?1:2);$('bedFrame').style.margin=pad+'px 0 0 '+pad+'px';drawRulers(cw,ch,d);canvas.style.width=cw+'px';canvas.style.height=ch+'px';canvas.width=Math.max(1,Math.round(cw*d));canvas.height=Math.max(1,Math.round(ch*d));render()}
 /* La lista de objetos se genera en src/capas.js. */
-function syncProps(){let o=current();$('properties').classList.toggle('hidden',!o);$('noSelection').classList.toggle('hidden',!!o);if(!o)return;$('textField').classList.toggle('hidden',o.type!=='text');$('shapeFillField').classList.toggle('hidden',!['rect','ellipse'].includes(o.type));$('objectText').value=o.text||'';for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH']])$(f).value=mm(o[k]);$('shapeFill').value=o.fill;$('operation').value=o.operation;$('operation').querySelector('option[value=cut]').disabled=['text','image'].includes(o.type);syncLayerProps(o)}
+function syncProps(){let o=current();$('properties').classList.toggle('hidden',!o);$('noSelection').classList.toggle('hidden',!!o);if(!o)return;$('textField').classList.toggle('hidden',o.type!=='text');$('shapeFillField').classList.toggle('hidden',!['rect','ellipse'].includes(o.type));$('objectText').value=o.text||'';for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH']])$(f).value=mm(o[k]);$('shapeFill').value=o.fill;$('operation').value=o.operation;$('operation').querySelector('option[value=cut]').disabled=['text','image'].includes(o.type);syncLayerProps(o);$('editNodes').classList.toggle('hidden',!['vector','line','rect','ellipse'].includes(o.type));$('editNodes').disabled=!!o.group||locked(o)||mode!=='design';for(const k of ['objW','objH']){$(k).min=o.type==='vector'?.01:1;$(k).step=o.type==='vector'?'any':1}}
 function syncSettings(){for(let k of ['power','speed','passes'])$(k).value=project[k];$('powerOut').textContent=project.power+'%';$('speedOut').textContent=project.speed+' mm/min';$('passesOut').textContent=project.passes;document.querySelectorAll('[data-material]').forEach(b=>b.classList.toggle('selected',b.dataset.material===project.material))}
 function sync(){syncLayers();syncProps();syncSettings();syncPiece();syncWorkflow();syncProfileHeader();buttons();sizeCanvas()}
 function setMode(v){if(v==='run'&&!running)return;if(framing&&v!=='check'){invalidate()}if(mode==='run'&&v!=='run'&&running&&['running','paused'].includes(running.state))cancelRun('Se abandonó la ejecución virtual');mode=v;if(v!=='design'){selected=null;marked.clear()}
@@ -2752,19 +2808,22 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.a
 for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH'],['text','objectText'],['operation','operation'],['fill','shapeFill']])$(f).addEventListener('change',e=>updateProp(k,e.target.value));
 document.querySelectorAll('[data-material]').forEach(b=>b.onclick=()=>{checkpoint();project.material=b.dataset.material;sync();setMode('sim')});
 for(let k of ['power','speed','passes']){let before=null;$(k).addEventListener('pointerdown',()=>before=snap());$(k).addEventListener('keydown',()=>{if(!before)before=snap()});$(k).addEventListener('input',e=>{invalidateProject();project[k]=Number(e.target.value);syncSettings();syncWorkflow();render()});$(k).addEventListener('change',()=>{if(before&&before!==snap()){undoStack.push(before);if(undoStack.length>60)undoStack.shift();redoStack=[]}before=null;buttons()})}
-document.addEventListener('keydown',e=>{if($('layerDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
+document.addEventListener('keydown',e=>{if($('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
 function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function save(){download(new Blob([JSON.stringify(portableProject(),null,2)],{type:'application/json'}),'proyecto.lasear');status('Proyecto exportado')}
 $('saveProject').onclick=save;$('newProject').onclick=()=>{if((project.objects.length||project.layers)&&!confirm(tr('¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.')))return;checkpoint();marked.clear();delete project.layers;activeLayer="base";project.objects=[];project.piece=defaultPiece(project.width,project.height);virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;setMode('design');sync();status('Proyecto nuevo')};
 $('openProject').onclick=()=>$('projectFile').click();
 const imageRE=/^data:image\/(png|jpeg|webp|bmp);base64,[A-Za-z0-9+/=]+$/i;
-function validate(p){if(!p||![1,2,3,4,5].includes(p.version)||!Array.isArray(p.objects)||p.objects.length>500)throw Error('Formato de proyecto inválido');let profile=profileById(p.version>=3?p.machineId:'virtual');if(!profile)throw Error('Perfil de máquina no disponible. Crealo o seleccioná un proyecto compatible.');let q={version:3,machineId:profile.id,width:profile.w,height:profile.h,material:Object.hasOwn(materials,p.material)?p.material:'wood',power:clamp(finite(p.power,45),5,100),speed:clamp(finite(p.speed,2000),500,6000),passes:Math.round(clamp(finite(p.passes,1),1,5)),objects:[]};q.piece=normalizePiece(p.version>=2?p.piece:defaultPiece(q.width,q.height),q);
- for(let a of p.objects){if(!a||!['text','rect','ellipse','line','image'].includes(a.type))throw Error('Objeto no compatible');let o=defaults(a.type,{x:clamp(finite(a.x,0),0,2000),y:clamp(finite(a.y,0),0,2000)});o.w=clamp(finite(a.w,50),1,2000);o.h=clamp(finite(a.h,30),1,2000);o.text=String(a.text||'').slice(0,100);o.operation=a.operation==='cut'&&!['image','text'].includes(a.type)?'cut':'engrave';o.fill=a.fill==='fill'?'fill':'outline';if(a.type==='image'){if(typeof a.src!=='string'||a.src.length>10e6||!imageRE.test(a.src))throw Error('Imagen inválida');o.src=a.src}if(p.version>=4){if(a.angle!==undefined&&(!Number.isFinite(a.angle)||Math.abs(a.angle)>360))throw Error('Objeto no compatible');o.angle=a.angle||0;o.locked=a.locked===true}q.objects.push(o)}readLayers(p,q);return q}
+function validate(p){if(!p||![1,2,3,4,5,6].includes(p.version)||!Array.isArray(p.objects)||p.objects.length>500)throw Error('Formato de proyecto inválido');let profile=profileById(p.version>=3?p.machineId:'virtual');if(!profile)throw Error('Perfil de máquina no disponible. Crealo o seleccioná un proyecto compatible.');let q={version:3,machineId:profile.id,width:profile.w,height:profile.h,material:Object.hasOwn(materials,p.material)?p.material:'wood',power:clamp(finite(p.power,45),5,100),speed:clamp(finite(p.speed,2000),500,6000),passes:Math.round(clamp(finite(p.passes,1),1,5)),objects:[]};q.piece=normalizePiece(p.version>=2?p.piece:defaultPiece(q.width,q.height),q);
+ for(let a of p.objects){if(!a||(!['text','rect','ellipse','line','image'].includes(a.type)&&!(p.version===6&&a.type==='vector')))throw Error('Objeto no compatible');let o=defaults(a.type,{x:clamp(finite(a.x,0),0,2000),y:clamp(finite(a.y,0),0,2000)});o.w=clamp(finite(a.w,50),1,2000);o.h=clamp(finite(a.h,30),1,2000);o.text=String(a.text||'').slice(0,100);o.operation=a.operation==='cut'&&!['image','text'].includes(a.type)?'cut':'engrave';o.fill=a.fill==='fill'?'fill':'outline';if(a.type==='image'){if(typeof a.src!=='string'||a.src.length>10e6||!imageRE.test(a.src))throw Error('Imagen inválida');o.src=a.src}if(p.version>=4){if(a.angle!==undefined&&(!Number.isFinite(a.angle)||Math.abs(a.angle)>360))throw Error('Objeto no compatible');o.angle=a.angle||0;o.locked=a.locked===true}if(a.type==='vector'){
+  if(!(a.x>=0&&a.y>=0&&a.x<=2000&&a.y<=2000))throw Error('Objeto no compatible');
+  TRAZAR_JOB.validateVectors([a]);Object.assign(o,{nodes:a.nodes.map(([x,y])=>[x,y]),closed:a.closed,w:a.w,h:a.h})
+ }q.objects.push(o)}readLayers(p,q);return q}
 $('projectFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>30e6)throw Error('El proyecto supera 30 MB');let p=validate(JSON.parse(await f.text()));checkpoint();marked.clear();activeLayer='base';project=p;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;sync();setMode('design');status('Proyecto abierto: '+f.name)}catch(err){alert(tr('No se pudo abrir: '+err.message))}e.target.value=''};
 $('importImage').onclick=()=>$('imageFile').click();
 $('imageFile').onchange=e=>{let f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6||!/^image\/(png|jpeg|webp|bmp)$/.test(f.type)){alert(tr('Importá una imagen PNG, JPG, WEBP o BMP de hasta 6 MB.'));return}let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let ratio=im.width/im.height,side=Math.min(140,project.width,project.height),w=ratio>=1?side:side*ratio,h=ratio>=1?side/ratio:side;add('image',{src:r.result,w,h,x:(project.width-w)/2,y:(project.height-h)/2})};im.onerror=()=>alert(tr('No se pudo leer la imagen'));im.src=r.result};r.onerror=()=>alert(tr('No se pudo leer el archivo'));r.readAsDataURL(f)};
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[m]));
-function svgObject(o){let color=o.operation==='cut'?'#d34f55':'#283f53',fill=o.fill==='fill'&&o.operation!=='cut'?color:'none';let attrs=' stroke="'+color+'" stroke-width="1.35" fill="'+fill+'"';if(o.type==='rect')return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'"'+attrs+'/>';if(o.type==='ellipse')return '<ellipse cx="'+(o.x+o.w/2)+'" cy="'+(o.y+o.h/2)+'" rx="'+o.w/2+'" ry="'+o.h/2+'"'+attrs+'/>';if(o.type==='line')return '<line x1="'+o.x+'" y1="'+o.y+'" x2="'+(o.x+o.w)+'" y2="'+(o.y+o.h)+'"'+attrs+'/>';if(o.type==='text'){ctx.save();let font=textFont(o);ctx.restore();return '<text x="'+o.x+'" y="'+(o.y+o.h/2)+'" dominant-baseline="central" font-family="system-ui, sans-serif" font-weight="700" font-size="'+font+'" fill="'+color+'">'+esc(o.text)+'</text>'}if(o.type==='image'&&imageRE.test(o.src))return '<image x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" href="'+esc(o.src)+'"/>';return ''}
+function svgObject(o){let color=o.operation==='cut'?'#d34f55':'#283f53',fill=o.fill==='fill'&&o.operation!=='cut'?color:'none';let attrs=' stroke="'+color+'" stroke-width="1.35" fill="'+fill+'"';if(o.type==='vector'){const tag=o.closed?'polygon':'polyline';return '<'+tag+' points="'+TRAZAR_JOB.vectorPoints(o).slice(0,o.nodes.length).map(p=>p.x+','+p.y).join(' ')+'"'+attrs+'/>'}if(o.type==='rect')return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'"'+attrs+'/>';if(o.type==='ellipse')return '<ellipse cx="'+(o.x+o.w/2)+'" cy="'+(o.y+o.h/2)+'" rx="'+o.w/2+'" ry="'+o.h/2+'"'+attrs+'/>';if(o.type==='line')return '<line x1="'+o.x+'" y1="'+o.y+'" x2="'+(o.x+o.w)+'" y2="'+(o.y+o.h)+'"'+attrs+'/>';if(o.type==='text'){ctx.save();let font=textFont(o);ctx.restore();return '<text x="'+o.x+'" y="'+(o.y+o.h/2)+'" dominant-baseline="central" font-family="system-ui, sans-serif" font-weight="700" font-size="'+font+'" fill="'+color+'">'+esc(o.text)+'</text>'}if(o.type==='image'&&imageRE.test(o.src))return '<image x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" href="'+esc(o.src)+'"/>';return ''}
 function makeSVG(){let shapes=designObjects().map(o=>{
  const shape=svgObject(o);if(!o.angle)return shape;
  const g=geom(o);return '<g transform="translate('+g.cx+' '+g.cy+') rotate('+o.angle+') translate('+(-g.ox)+' '+(-g.oy)+')">'+shape+'</g>'
@@ -2866,6 +2925,7 @@ function pathPlan(paths,home={x:0,y:0},includeTravel=true){
 function rectPoints(b){return [{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h},{x:b.x,y:b.y}]}
 function objectPoints(o){return localPoints(o).map(geom(o).point)}
 function localPoints(o){
+ if(o.type==='vector')return TRAZAR_JOB.vectorPoints(o);
  if(o.operation==='engrave'&&(['image','text'].includes(o.type)||(o.fill==='fill'&&['ellipse','rect'].includes(o.type)))){
   let points=[],n=Math.max(2,Math.min(50,Math.ceil(o.h/8))),ellipse=o.type==='ellipse';
   for(let i=0;i<n;i++){let t=(i+.5)/n,y=o.y+o.h*t,half=ellipse?o.w/2*Math.sqrt(Math.max(0,1-(2*t-1)**2)):o.w/2,c=o.x+o.w/2,left=c-half,right=c+half;points.push({x:i%2?right:left,y},{x:i%2?left:right,y})}
@@ -3204,7 +3264,26 @@ const TRAZAR_JOB=(()=>{
   if(normalized.length>MAX_BYTES)err(messages.size);
   return {code:normalized,lines,bounds,distance:round(distance),lit,segments};
  }
+ function vectorPoints(o){
+  const points=o.nodes.map(([x,y])=>({x:o.x+x*o.w,y:o.y+y*o.h}));
+  if(o.closed)points.push(points[0]);
+  return points
+ }
+ function validateVectors(objects){
+  let count=0;
+  for(const o of objects)if(o.type==='vector'){
+   if(!Array.isArray(o.nodes)||typeof o.closed!=='boolean'||o.nodes.length<(o.closed?3:2)||
+     (count+=o.nodes.length)>16000||o.fill!=='outline'||!within(o.w,.01,2000)||!within(o.h,.01,2000)||
+     !num(o.x)||!num(o.y))err(messages.geometry);
+   for(let i=0;i<o.nodes.length;i++){
+    const p=o.nodes[i],prev=o.nodes[i-1]||(o.closed?o.nodes.at(-1):null);
+    if(!Array.isArray(p)||p.length!==2||!p.every(v=>num(v)&&v>=0&&v<=1)||
+       (prev&&prev[0]===p[0]&&prev[1]===p[1]))err(messages.geometry)
+   }
+  }
+ }
  function polygon(o){
+  if(o.type==='vector')return vectorPoints(o);
   if(o.type==='line')return [{x:o.x,y:o.y},{x:o.x+o.w,y:o.y+o.h}];
   if(o.type==='rect')return [{x:o.x,y:o.y},{x:o.x+o.w,y:o.y},{x:o.x+o.w,y:o.y+o.h},{x:o.x,y:o.y+o.h},{x:o.x,y:o.y}];
   if(o.type==='ellipse'){
@@ -3246,6 +3325,7 @@ const TRAZAR_JOB=(()=>{
  const baseLayer=Object.freeze({id:'base',name:'',operation:'object',visible:true,enabled:true,locked:false});
  function layerList(p){return p.layers===undefined?[baseLayer]:p.layers}
  function validateLayers(p){
+  validateVectors(p.objects);
   const layers=layerList(p),ids=new Set(),groups=new Map();
   const validId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v);
   if(!Array.isArray(layers)||!layers.length||layers.length>64)err(messages.geometry);
@@ -3295,7 +3375,7 @@ const TRAZAR_JOB=(()=>{
    if(!within(feed,1,config.maxFeed)||!within(power,1,config.sMax)||!Number.isInteger(passes)||passes<1||passes>5)err(messages.params);
    const g=geometry(o);
    if(!within(o.w,.01,2000)||!within(o.h,.01,2000))err(messages.geometry);
-   if(!['rect','ellipse','line','text','image'].includes(o.type)||!['cut','engrave','mark'].includes(o.operation)||!within(o.x,p.x+p.margin,p.x+p.w-p.margin)||!within(o.y,p.y+p.margin,p.y+p.h-p.margin)||!within(g.w,.01,p.x+p.w-p.margin-o.x)||!within(g.h,.01,p.y+p.h-p.margin-o.y))err(messages.geometry);
+   if(!['rect','ellipse','line','vector','text','image'].includes(o.type)||!['cut','engrave','mark'].includes(o.operation)||!within(o.x,p.x+p.margin,p.x+p.w-p.margin)||!within(o.y,p.y+p.margin,p.y+p.h-p.margin)||!within(g.w,.01,p.x+p.w-p.margin-o.x)||!within(g.h,.01,p.y+p.h-p.margin-o.y))err(messages.geometry);
    const coord=pt=>{const q=g.point(pt);return 'X'+round(q.x)+' Y'+round(config.height-q.y)};
    const raster=['text','image'].includes(o.type)||o.operation==='engrave'&&o.fill==='fill'&&o.type!=='line';
    if(raster&&o.operation==='cut')err(messages.geometry);
@@ -3341,7 +3421,7 @@ const TRAZAR_JOB=(()=>{
    }finally{clearTimeout(timer);this.busy=false}
   }
  }
- return Object.freeze({inspect,compile,geometry,layerList,validateLayers,planObjects,TrialStream,limits,rasterPaths,MAX_BYTES,MAX_LINES,MAX_PIXELS,messages});
+ return Object.freeze({inspect,compile,geometry,layerList,validateLayers,planObjects,validateVectors,vectorPoints,TrialStream,limits,rasterPaths,MAX_BYTES,MAX_LINES,MAX_PIXELS,messages});
 })();
 // END fabricacion (generated)
 // BEGIN trabajos-ui (generated)
@@ -3489,7 +3569,7 @@ jobFields.forEach(id=>$(id).oninput=()=>{if(!trialActive()){jobPrepared=null;job
 // no se resuelven recursos, scripts, CSS ni referencias externas.
 const SAFE_SVG_TAGS=new Set(['svg','g','path','rect','circle','ellipse','line','polyline','polygon','text','tspan','title','desc']);
 const SAFE_SVG_ATTRS=new Set(['xmlns','viewBox','width','height','x','y','x1','x2','y1','y2','cx','cy','r','rx','ry','d','points','transform','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','fill-rule','fill-opacity','stroke-opacity','opacity','font-size','font-family','font-weight','text-anchor','dominant-baseline','preserveAspectRatio']);
-function safeSvg(text){
+function safeSvg(text,vector=false){
  if(typeof text!=='string'||text.length>200000||/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(text))throw Error('SVG no admitido: contiene elementos o referencias no compatibles.');
  const d=new DOMParser().parseFromString(text,'image/svg+xml'),root=d.documentElement;
  if(root.localName!=='svg'||root.namespaceURI!=='http://www.w3.org/2000/svg'||d.querySelector('parsererror'))throw Error('SVG no admitido: contiene elementos o referencias no compatibles.');
@@ -3500,6 +3580,7 @@ function safeSvg(text){
    if(!SAFE_SVG_ATTRS.has(a.name)||/url\s*\(|javascript:|https?:|data:|@import/i.test(a.value)&&a.name!=='xmlns')throw Error('SVG no admitido: contiene elementos o referencias no compatibles.');
   }
  }
+ if(vector)return root;
  let box=root.getAttribute('viewBox')?.trim().split(/[ ,]+/).map(Number),w=box?.length===4?box[2]:Number(root.getAttribute('width')?.replace(/px$/,'')),h=box?.length===4?box[3]:Number(root.getAttribute('height')?.replace(/px$/,''));
  if((box&&(!box.every(Number.isFinite)||box.length!==4))||!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0||w/h>100||h/w>100)throw Error('SVG no admitido: contiene elementos o referencias no compatibles.');
  if(!box||box.length!==4)root.setAttribute('viewBox','0 0 '+w+' '+h);
@@ -3543,7 +3624,7 @@ function changeGeometry(o,k,v){
  if(o.locked||String(v).trim()===''||!Number.isFinite(Number(v))){syncProps();syncDesk();return false}
  const prev=geom(o),next={...o,[k]:Number(v)};
  if(k==='angle')next.angle=next.angle%360;
- if(k==='w'||k==='h')next[k]=clamp(next[k],1,2000);
+ if(k==='w'||k==='h')next[k]=clamp(next[k],o.type==='vector'?.01:1,2000);
  const g=geom(next);
  if(k==='angle'){next.x=prev.cx-g.w/2;next.y=prev.cy-g.h/2}
  if(g.w>project.width+1e-7||g.h>project.height+1e-7){
@@ -3643,6 +3724,7 @@ $('objLock').onchange=e=>{const o=current();if(!o)return;checkpoint();o.locked=e
 $('objAngle').onchange=e=>updateProp('angle',e.target.value);
 anchors.forEach((_,i)=>$('anchor'+i).onclick=()=>place(i));
 function portableProject(){
+ if(project.objects.some(o=>o.type==='vector'))return {...project,layers:listOf(),version:6};
  if(project.layers||project.objects.some(o=>o.group))return {...project,layers:listOf(),version:5};
  return {...project,version:project.objects.some(o=>o.angle||o.locked)?4:3}
 }
@@ -3731,6 +3813,7 @@ function ungroup(){
 function duplicateSet(){
  const items=members(current());
  if(mode!=='design'||!items.length||layerFor(current()).locked||project.objects.length+items.length>500)return false;
+ try{TRAZAR_JOB.validateVectors([...project.objects,...items])}catch{return failLayer('Geometría o pieza incompatible.')}
  const b=bounds(items),dx=Math.min(8,Math.max(0,project.width-b.x-b.w)),dy=Math.min(8,Math.max(0,project.height-b.y-b.h));
  let group;do{group=id()}while(project.objects.some(o=>o.group===group));
  checkpoint();
@@ -3748,7 +3831,7 @@ function moveGroup(items,k,value){
  checkpoint();for(const o of items)o[k]+=d;sync();return true
 }
 function readLayers(p,q){
- if(p.version!==5){
+ if(p.version<5){
   if(p.layers!==undefined||p.objects.some(o=>o.layer!=null||o.group!=null))throw Error('Formato de proyecto inválido');
   return
  }
@@ -3874,6 +3957,375 @@ $('groupItems').onclick=groupPicked;
 $('ungroupItems').onclick=ungroup;
 $('moveItems').onclick=()=>assignLayer($('destLayer').value);
 // END capas (generated)
+// BEGIN vectores (generated)
+// Geometría local en mm. No se insertan elementos del archivo en el DOM del editor.
+const VECTORES=(()=>{
+ const invalid=()=>{throw Error('Geometría o pieza incompatible.')};
+ const check=ok=>{if(!ok)invalid()};
+ const numeric=/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
+ const number=s=>{check(numeric.test(String(s).trim())&&Math.abs(+s)<=1e7);return +s};
+ function tokens(s,commands=false){
+  const out=[],rx=/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[a-z]/igy;
+  let i=0;
+  while(i<s.length){
+   if(/\s/.test(s[i])){i++;continue}
+   if(s[i]===','){check(typeof out.at(-1)==='number'&&/^\s*[+\-.\d]/.test(s.slice(i+1)));i++;continue}
+   rx.lastIndex=i;const m=rx.exec(s);check(m);
+   if(numeric.test(m[0]))out.push(number(m[0]));
+   else{check(commands);out.push(m[0])}
+   i=rx.lastIndex
+  }
+  return out
+ }
+ const rad=Math.PI/180,identity=[1,0,0,1,0,0];
+ const map=([a,b,c,d,e,f],[x,y])=>[a*x+c*y+e,b*x+d*y+f];
+ function mul(m,[a,b,c,d,e,f]){
+  const [u,v,w,z]=m;
+  return [u*a+w*b,v*a+z*b,u*c+w*d,v*c+z*d,...map(m,[e,f])]
+ }
+ function transform(s){
+  let m=identity;
+  while(s.trim()){
+   const part=/^\s*,?\s*(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^()]*)\)/.exec(s);
+   check(part);s=s.slice(part[0].length);
+   const args=tokens(part[2]),[x,y,z]=args,n=args.length,co=Math.cos(x*rad),si=Math.sin(x*rad);
+   switch(part[1]){
+    case 'matrix':check(n===6);m=mul(m,args);break;
+    case 'translate':check(n===1||n===2);m=mul(m,[1,0,0,1,x,y??0]);break;
+    case 'scale':check(n===1||n===2);m=mul(m,[x,0,0,y??x,0,0]);break;
+    case 'rotate':check(n===1||n===3);m=mul(m,[co,si,-si,co,(y||0)*(1-co)+(z||0)*si,(z||0)*(1-co)-(y||0)*si]);break;
+    default:check(n===1);m=mul(m,[1,part[1]==='skewY'?Math.tan(x*rad):0,part[1]==='skewX'?Math.tan(x*rad):0,1,0,0])
+   }
+   check(m.every(Number.isFinite))
+  }
+  return m
+ }
+ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ // Subdivisión en coordenadas finales. Se limita el presupuesto antes de añadir cada punto.
+ function builder(){
+  const paths=[];let points=[],total=0;
+  function push(p){
+   check(p.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e7)&&++total<=16000);
+   if(!points.length||distance(points.at(-1),p)>1e-8)points.push(p)
+  }
+  function end(closed=false){
+   if(!points.length)return;
+   if(points.length>2&&distance(points[0],points.at(-1))<1e-8){points.pop();closed=true}
+   check(points.length>=(closed?3:2)&&paths.length<500);paths.push({points,closed});points=[]
+  }
+  function curve(a,b,c,d,level=0){
+   const flat=p=>{
+    const x=d[0]-a[0],y=d[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y||1)));
+    return distance(p,[a[0]+t*x,a[1]+t*y])
+   };
+   if(Math.max(flat(b),flat(c))<=.05)return push(d);
+   check(level<16);
+   const ab=mid(a,b),bc=mid(b,c),cd=mid(c,d),l=mid(ab,bc),r=mid(bc,cd),h=mid(l,r);
+   curve(a,ab,l,h,level+1);curve(h,r,cd,d,level+1)
+  }
+  function arc(m,cx,cy,rx,ry,start,sweep){
+   check(rx>0&&ry>0&&sweep!==0);
+   const radius=Math.max(rx,ry)*Math.hypot(...m.slice(0,4));
+   const n=4*Math.max(1,Math.ceil(Math.abs(sweep)/4/Math.min(Math.PI/8,Math.sqrt(.4/radius))));
+   check(n<=16000);
+   for(let i=0;i<=n;i++){const t=start+sweep*i/n;push(map(m,[cx+rx*Math.cos(t),cy+ry*Math.sin(t)]))}
+  }
+  return {paths,push,end,curve,arc}
+ }
+ function svgPath(s,m,out){
+  const t=tokens(s,true);let i=0,cmd,p=[0,0],start,last,control;
+  const take=()=>{const n=t[i++];check(typeof n==='number');return n};
+  const tr=q=>map(m,q);
+  while(i<t.length){
+   if(typeof t[i]==='string')cmd=t[i++];
+   check(cmd);const op=cmd.toUpperCase(),rel=cmd!==op;
+   const x=rel?p[0]:0,y=rel?p[1]:0,pair=()=>[x+take(),y+take()];
+   const reflected=()=>[2*p[0]-control[0],2*p[1]-control[1]];
+   if(op==='M'){out.end();p=pair();start=p;out.push(tr(p));cmd=rel?'l':'L'}
+   else{
+    check(start);
+    if(op==='Z'){out.end(true);p=start;start=null;cmd=null}
+    else if('LHV'.includes(op)){p=op==='L'?pair():op==='H'?[x+take(),p[1]]:[p[0],y+take()];out.push(tr(p))}
+    else if('CSQT'.includes(op)){
+     const cubic=op==='C'||op==='S';
+     let b=op==='C'||op==='Q'?pair():(cubic?'CS':'QT').includes(last)?reflected():p;
+     let c=cubic?pair():b;control=c;const d=pair();
+     if(!cubic){b=b.map((v,j)=>(2*v+p[j])/3);c=c.map((v,j)=>(2*v+d[j])/3)}
+     out.curve(tr(p),tr(b),tr(c),tr(d));p=d
+    }else if(op==='A'){
+     let rx=take(),ry=take();const a=take()*rad,large=take(),sweep=take(),d=pair();
+     check(rx>=0&&ry>=0&&[0,1].includes(large)&&[0,1].includes(sweep));
+     if(!rx||!ry)out.push(tr(d));
+     else if(distance(p,d)>1e-8){
+      const co=Math.cos(a),si=Math.sin(a),dx=(p[0]-d[0])/2,dy=(p[1]-d[1])/2;
+      const u=co*dx+si*dy,v=-si*dx+co*dy,k=Math.max(1,Math.hypot(u/rx,v/ry));rx*=k;ry*=k;
+      const f=(large===sweep?-1:1)*Math.sqrt(Math.max(0,1/((u/rx)**2+(v/ry)**2)-1));
+      const cx=f*rx*v/ry,cy=-f*ry*u/rx;
+      const begin=Math.atan2((v-cy)/ry,(u-cx)/rx);
+      let delta=Math.atan2((-v-cy)/ry,(-u-cx)/rx)-begin;
+      if(sweep&&delta<0)delta+=2*Math.PI;if(!sweep&&delta>0)delta-=2*Math.PI;
+      out.arc(mul(m,[co,si,-si,co,(p[0]+d[0])/2,(p[1]+d[1])/2]),cx,cy,rx,ry,begin,delta)
+     }
+     p=d
+    }else invalid()
+   }
+   last=op
+  }
+  out.end()
+ }
+ function svg(root,scale=1){
+  const out=builder(),get=k=>root.getAttribute(k);
+  const length=s=>{
+   const match=/^([+\-.\deE]+)(mm|cm|in|px|pt|pc)?$/.exec(s.trim());check(match);
+   const n=number(match[1]);check(n>0);
+   return n*({mm:1,cm:10,in:25.4,px:25.4/96,pt:25.4/72,pc:25.4/6}[match[2]||'px'])
+  };
+  let sx=25.4/96,sy=sx;
+  if(get('viewBox')!=null){
+   const box=tokens(get('viewBox'));check(box.length===4&&box[2]>0&&box[3]>0);
+   if(get('width'))sx=length(get('width'))/box[2];
+   if(get('height'))sy=length(get('height'))/box[3];
+   if(!get('width'))sx=sy;if(!get('height'))sy=sx;
+   const fit=get('preserveAspectRatio')||'xMidYMid meet';
+   if(fit!=='none')sx=sy=fit.includes('slice')?Math.max(sx,sy):Math.min(sx,sy)
+  }
+  function visit(el,parent,depth){
+   check(depth<48);const attr=k=>el.getAttribute(k),n=(k,v)=>number(attr(k)??v),tag=el.localName;
+   const m=mul(parent,transform(attr('transform')||''));
+   check(Math.abs(m[0]*m[3]-m[1]*m[2])>1e-14&&+ (attr('opacity')??1)>0);
+   if(tag==='title'||tag==='desc')return;
+   if(el===root||tag==='g'){for(const child of el.children)visit(child,m,depth+1);return}
+   const push=(x,y)=>out.push(map(m,[x,y]));
+   if(tag==='path'){check(attr('d')?.trim());svgPath(attr('d'),m,out);return}
+   if(tag==='line'){push(n('x1',0),n('y1',0));push(n('x2',0),n('y2',0))}
+   else if(tag==='rect'){
+    const x=n('x',0),y=n('y',0),w=n('width'),h=n('height');check(w>0&&h>0);
+    const rx=Math.min(w/2,n('rx',n('ry',0))),ry=Math.min(h/2,n('ry',n('rx',0)));check(rx>=0&&ry>=0);
+    if(rx&&ry)[[x+w-rx,y+ry],[x+w-rx,y+h-ry],[x+rx,y+h-ry],[x+rx,y+ry]].forEach(([u,v],i)=>out.arc(m,u,v,rx,ry,(i-1)*Math.PI/2,Math.PI/2));
+    else{push(x,y);push(x+w,y);push(x+w,y+h);push(x,y+h)}
+   }else if(tag==='ellipse'||tag==='circle'){
+    const rx=n(tag==='circle'?'r':'rx');out.arc(m,n('cx',0),n('cy',0),rx,tag==='circle'?rx:n('ry'),0,2*Math.PI)
+   }else if(tag==='polyline'||tag==='polygon'){
+    const pts=tokens(attr('points'));check(pts.length>=4&&pts.length%2===0);
+    for(let i=0;i<pts.length;i+=2)push(pts[i],pts[i+1])
+   }else invalid();
+   out.end(!['line','polyline'].includes(tag))
+  }
+  visit(root,[sx*scale,0,0,sy*scale,0,0],0);check(out.paths.length);return out.paths
+ }
+ function dxf(text,unit=1,scale=1){
+  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r\n?|\n/);check(lines.length%2===0&&lines.length<=100000);
+  const pairs=[];
+  for(let i=0;i<lines.length;i+=2){check(/^\d+$/.test(lines[i].trim()));pairs.push([+lines[i],lines[i+1].trim()])}
+  const header=pairs.findIndex(([k,v])=>k===9&&v==='$INSUNITS');
+  if(header>=0){check(pairs[header+1]?.[0]===70);const code=number(pairs[header+1][1]);if(code)unit=({1:25.4,2:304.8,4:1,5:10,6:100,9:.0254,14:100})[code]}
+  check(unit>0&&unit<=305);
+  const out=builder(),m=[unit*scale,0,0,-unit*scale,0,0];
+  let i=pairs.findIndex(([k,v])=>k===2&&v==='ENTITIES');
+  check(i>0&&pairs[i-1][0]===0&&pairs[i-1][1]==='SECTION');i++;
+  let poly=null,done=false;
+  while(i<pairs.length){
+   const [code,type]=pairs[i++];check(code===0);
+   if(type==='ENDSEC'){done=true;break}
+   const fields=[];while(i<pairs.length&&pairs[i][0]!==0)fields.push(pairs[i++]);
+   const n=(key,fallback)=>number(fields.find(([k])=>k===key)?.[1]??fallback);
+   check([30,31,38,39,60,67,210,220].every(k=>n(k,0)===0)&&n(230,1)===1);
+   if(poly!==null){
+    if(type==='SEQEND'){out.end(poly);poly=null;continue}
+    check(type==='VERTEX'&&n(42,0)===0&&n(70,0)===0);
+    out.push(map(m,[n(10),n(20)]));continue
+   }
+   if(type==='POLYLINE'){check([0,1,128,129].includes(n(70,0)));poly=!!(n(70,0)&1);continue}
+   if(type==='LINE'){out.push(map(m,[n(10),n(20)]));out.push(map(m,[n(11),n(21)]));out.end()}
+   else if(type==='LWPOLYLINE'){
+    let x,count=0;
+    for(const [k,v] of fields){
+     if(k===10){check(x===undefined);x=number(v)}
+     if(k===20){check(x!==undefined);out.push(map(m,[x,number(v)]));x=undefined;count++}
+     if(k===42)check(number(v)===0)
+    }
+    check(count>=2&&x===undefined&&count===n(90)&&[0,1,128,129].includes(n(70,0)));out.end(!!(n(70,0)&1))
+   }else if(type==='CIRCLE'||type==='ARC'){
+    const circle=type==='CIRCLE',a=circle?0:n(50),b=circle?360:n(51),s=b-a;
+    check(Math.abs(s)<=360&&s!==0);
+    out.arc(m,n(10),n(20),n(40),n(40),a*rad,(s<0?s+360:s)*rad);out.end(circle)
+   }else invalid()
+  }
+  check(poly===null&&done&&out.paths.length&&pairs.at(-1)[0]===0&&pairs.at(-1)[1]==='EOF');
+  return {paths:out.paths,unit,declared:header>=0&&+pairs[header+1][1]!==0}
+ }
+ function box(points){
+  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
+  return {x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y}
+ }
+ function shape({points,closed}){
+  const {x,y,w,h}=box(points);check(Math.max(w,h)>=.01&&Math.max(w,h)<=2000);
+  const width=Math.max(w,.01),height=Math.max(h,.01);
+  const nodes=points.map(([u,v])=>[Math.min(1,(u-x)/width),Math.min(1,(v-y)/height)]);
+  return {type:'vector',x,y,w:width,h:height,nodes,closed,fill:'outline'}
+ }
+ return {svg,dxf,box,shape,transform,svgPath,builder}
+})();
+// END vectores (generated)
+// BEGIN vectores-ui (generated)
+// El diálogo trabaja con una copia. Solo Aplicar genera un cambio en el historial.
+let vectorDraft=null;
+const vectorInvalid='Archivo vectorial incompatible o demasiado complejo. Revisá las entidades y las unidades.';
+const vectorLarge='Los trazados superan la mesa. Ajustá la escala.';
+function vectorPaths(){
+ const d=vectorDraft;
+ if(d.object)return d.paths;
+ const scale=Number($('vectorScale').value)/100;
+ if(!(scale>=.00001&&scale<=1000))throw Error(vectorInvalid);
+ if(d.root)return VECTORES.svg(d.root,scale);
+ return VECTORES.dxf(d.source,Number($('vectorUnit').value),scale).paths
+}
+function repeatedPaths(paths){
+ const seen=new Set();
+ for(const {points,closed} of paths){
+  const seq=points.map(p=>p.map(mm).join(','));
+  const key=closed+'|'+seq.join(' ');
+  if(seen.has(key))return true;
+  seen.add(key);seen.add(closed+'|'+seq.reverse().join(' '))
+ }
+ return false
+}
+function prepareVectors(paths,object=null){
+ const shapes=paths.map(VECTORES.shape);
+ if(!shapes.length||project.objects.length+shapes.length-(object?1:0)>500)throw Error(vectorInvalid);
+ const b=VECTORES.box(paths.flatMap(p=>p.points));
+ if(b.w>project.width+1e-7||b.h>project.height+1e-7)throw Error(vectorLarge);
+ if(!object){
+  const p=project.piece;
+  const dx=clamp(p.x+(p.w-b.w)/2,0,Math.max(0,project.width-b.w))-b.x;
+  const dy=clamp(p.y+(p.h-b.h)/2,0,Math.max(0,project.height-b.h))-b.y;
+  for(const s of shapes){s.x+=dx;s.y+=dy}
+ }
+ for(const s of shapes){
+  if(s.x< -1e-7||s.y< -1e-7||s.x+s.w>project.width+1e-7||s.y+s.h>project.height+1e-7)throw Error(vectorLarge);
+  s.x=Math.max(0,s.x);s.y=Math.max(0,s.y)
+ }
+ TRAZAR_JOB.validateVectors([...project.objects.filter(o=>o!==object),...shapes]);
+ return shapes
+}
+function commitVectors(paths,object=null){
+ if(mode!=='design'||active().locked||!active().visible)return false;
+ if(object&&(current()!==object||locked(object)||object.group||paths.length!==1))return false;
+ const shapes=prepareVectors(paths,object);
+ if(object){
+  checkpoint();Object.assign(object,shapes[0],{angle:0})
+ }else{
+  const group=shapes.length>1?id():null;
+  const items=shapes.map(shape=>defaults('vector',{...shape,layer:active().id,...(group?{group}:{})}));
+  checkpoint();project.objects.push(...items);selected=items[0].id;status('Trazados importados')
+ }
+ marked.clear();sync();return true
+}
+function previewVectors(){
+ const d=vectorDraft,canvas=$('vectorCanvas'),c=canvas.getContext('2d');
+ c.clearRect(0,0,canvas.width,canvas.height);$('vectorError').textContent='';$('vectorStats').textContent='';
+ $('vectorApply').disabled=true;
+ try{
+  const paths=vectorPaths(),points=paths.flatMap(p=>p.points),b=VECTORES.box(points);
+  const scale=Math.min(900/Math.max(.01,b.w),340/Math.max(.01,b.h));
+  const xy=([x,y])=>[480+(x-b.x-b.w/2)*scale,200+(y-b.y-b.h/2)*scale];
+  $('vectorStats').textContent=mm(b.w)+' × '+mm(b.h)+' mm  ·  '+tr('Trazados')+' '+paths.length+'  ·  '+tr('Nodos')+' '+points.length;
+  c.lineWidth=3;c.strokeStyle='#155c75';c.lineJoin='round';
+  for(const path of paths){
+   c.beginPath();path.points.forEach((p,i)=>i?c.lineTo(...xy(p)):c.moveTo(...xy(p)));
+   if(path.closed)c.closePath();c.stroke()
+  }
+  if(d.object){
+   const i=d.index,p=points[i];
+   d.screen=points.map(xy);
+   for(const [x,y] of d.screen){c.fillStyle='#137984';c.fillRect(x-4,y-4,8,8)}
+   c.beginPath();c.arc(...d.screen[i],10,0,Math.PI*2);c.fillStyle='#db4d24';c.fill();
+   $('nodeIndex').max=points.length;$('nodeIndex').value=i+1;
+   $('nodeX').value=mm(p[0]);$('nodeY').value=mm(p[1]);
+   $('nodeClose').checked=paths[0].closed;$('nodeClose').disabled=points.length<3;
+   $('nodeRemove').disabled=points.length<=(paths[0].closed?3:2);
+   $('nodeAdd').disabled=points.length>=16000||(!paths[0].closed&&i===points.length-1)
+  }
+  prepareVectors(paths,d.object);
+  if(repeatedPaths(paths))$('vectorError').textContent=tr('Hay trazados repetidos. Revisá el archivo antes de importar.');
+  $('vectorApply').disabled=false
+ }catch(e){$('vectorError').textContent=tr(e.message===vectorLarge?vectorLarge:vectorInvalid)}
+}
+function showVectors(d){
+ vectorDraft={...d,index:0,revision,layer:active().id};
+ $('vectorScale').value=100;$('vectorUnit').value='1';
+ for(const key of ['vectorHint','importTools'])$(key).classList.toggle('hidden',!!d.object);
+ for(const key of ['nodeHint','nodeTools'])$(key).classList.toggle('hidden',!d.object);
+ $('unitLabel').classList.toggle('hidden',!d.unitless);
+ $('vectorTitle').textContent=tr(d.object?'Editar nodos':'Vista previa vectorial');
+ $('vectorApply').textContent=tr(d.object?'Aplicar cambios':'Incorporar al diseño');
+ previewVectors();$('vectorDialog').showModal()
+}
+$('importVector').onclick=()=>{
+ if(mode!=='design'||active().locked||!active().visible)return status('Elegí una capa visible y desbloqueada.');
+ $('vectorFile').click()
+};
+$('vectorFile').onchange=async e=>{
+ const f=e.target.files?.[0];e.target.value='';if(!f)return;
+ const before=revision,layer=active().id;
+ try{
+  if(f.size>500000||!/[.](svg|dxf)$/i.test(f.name))throw Error();
+  const source=await f.text();
+  if(before!==revision||mode!=='design'||active().id!==layer)return;
+  if(/[.]svg$/i.test(f.name))showVectors({root:safeSvg(source,true)});
+  else{const {declared}=VECTORES.dxf(source);showVectors({unitless:!declared,source})}
+ }catch{status(vectorInvalid)}
+};
+$('vectorUnit').onchange=previewVectors;$('vectorScale').oninput=previewVectors;
+$('vectorCancel').onclick=()=>$('vectorDialog').close();
+$('vectorDialog').onclose=()=>{vectorDraft=null};
+$('vectorApply').onclick=()=>{
+ const d=vectorDraft;
+ try{
+  if(d.revision!==revision||d.layer!==active().id||!commitVectors(vectorPaths(),d.object))throw Error();
+  $('vectorDialog').close()
+ }catch{$('vectorError').textContent=tr(vectorInvalid)}
+};
+function editablePath(o){
+ const closed=o.type==='vector'?o.closed:o.type!=='line';
+ const points=objectPoints({...o,operation:'mark',fill:'outline'}).map(p=>[p.x,p.y]);
+ if(closed)points.pop();
+ return {points,closed}
+}
+$('editNodes').onclick=()=>{
+ const o=current();if(!o||locked(o)||o.group||mode!=='design'||!['vector','line','rect','ellipse'].includes(o.type))return;
+ showVectors({object:o,paths:[editablePath(o)]})
+};
+function nodeAction(action,value){
+ const d=vectorDraft,path=d.paths[0],pts=path.points,i=d.index;
+ if(action==='select'&&Number.isInteger(value)&&pts[value])d.index=value;
+ if((action==='x'||action==='y')&&Number.isFinite(value))pts[i][action==='x'?0:1]=value;
+ if(action==='insert'&&(path.closed||i<pts.length-1)&&pts.length<16000){
+  const next=pts[(i+1)%pts.length];pts.splice(i+1,0,pts[i].map((v,j)=>(v+next[j])/2));d.index++
+ }
+ if(action==='remove'&&pts.length>(path.closed?3:2)){pts.splice(i,1);d.index=Math.min(i,pts.length-1)}
+ if(action==='close'&&pts.length>=3)path.closed=value;
+ if(action==='reverse'){pts.reverse();d.index=pts.length-1-i}
+ if(action==='mirrorX'||action==='mirrorY'){
+  const b=VECTORES.box(pts),k=action==='mirrorX'?0:1,axis=k?2*b.y+b.h:2*b.x+b.w;
+  for(const p of pts)p[k]=axis-p[k]
+ }
+ previewVectors()
+}
+$('nodeIndex').onchange=e=>nodeAction('select',Number(e.target.value)-1);
+$('nodeX').onchange=e=>nodeAction('x',e.target.valueAsNumber);
+$('nodeY').onchange=e=>nodeAction('y',e.target.valueAsNumber);
+$('nodeClose').onchange=e=>nodeAction('close',e.target.checked);
+for(const [key,action] of Object.entries({nodeAdd:'insert',nodeRemove:'remove',mirrorX:'mirrorX',mirrorY:'mirrorY',reversePath:'reverse'}))$(key).onclick=()=>nodeAction(action);
+$('vectorCanvas').onclick=e=>{
+ const d=vectorDraft;if(!d?.object)return;
+ const r=e.currentTarget.getBoundingClientRect(),x=960*(e.clientX-r.left)/r.width,y=400*(e.clientY-r.top)/r.height;
+ let best=Infinity,index=0;
+ d.screen.forEach(([u,v],i)=>{const dist=Math.hypot(x-u,y-v);if(dist<best){best=dist;index=i}});
+ nodeAction('select',index)
+};
+// END vectores-ui (generated)
 
 new ResizeObserver(sizeCanvas).observe($('holder'));demo();sizeCanvas();restorePreference();$('languageSelect').onchange=e=>updateLanguage(e.target.value);updateLanguage(language,false);
 </script>

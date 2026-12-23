@@ -94,7 +94,26 @@ const TRAZAR_JOB=(()=>{
   if(normalized.length>MAX_BYTES)err(messages.size);
   return {code:normalized,lines,bounds,distance:round(distance),lit,segments};
  }
+ function vectorPoints(o){
+  const points=o.nodes.map(([x,y])=>({x:o.x+x*o.w,y:o.y+y*o.h}));
+  if(o.closed)points.push(points[0]);
+  return points
+ }
+ function validateVectors(objects){
+  let count=0;
+  for(const o of objects)if(o.type==='vector'){
+   if(!Array.isArray(o.nodes)||typeof o.closed!=='boolean'||o.nodes.length<(o.closed?3:2)||
+     (count+=o.nodes.length)>16000||o.fill!=='outline'||!within(o.w,.01,2000)||!within(o.h,.01,2000)||
+     !num(o.x)||!num(o.y))err(messages.geometry);
+   for(let i=0;i<o.nodes.length;i++){
+    const p=o.nodes[i],prev=o.nodes[i-1]||(o.closed?o.nodes.at(-1):null);
+    if(!Array.isArray(p)||p.length!==2||!p.every(v=>num(v)&&v>=0&&v<=1)||
+       (prev&&prev[0]===p[0]&&prev[1]===p[1]))err(messages.geometry)
+   }
+  }
+ }
  function polygon(o){
+  if(o.type==='vector')return vectorPoints(o);
   if(o.type==='line')return [{x:o.x,y:o.y},{x:o.x+o.w,y:o.y+o.h}];
   if(o.type==='rect')return [{x:o.x,y:o.y},{x:o.x+o.w,y:o.y},{x:o.x+o.w,y:o.y+o.h},{x:o.x,y:o.y+o.h},{x:o.x,y:o.y}];
   if(o.type==='ellipse'){
@@ -136,6 +155,7 @@ const TRAZAR_JOB=(()=>{
  const baseLayer=Object.freeze({id:'base',name:'',operation:'object',visible:true,enabled:true,locked:false});
  function layerList(p){return p.layers===undefined?[baseLayer]:p.layers}
  function validateLayers(p){
+  validateVectors(p.objects);
   const layers=layerList(p),ids=new Set(),groups=new Map();
   const validId=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v);
   if(!Array.isArray(layers)||!layers.length||layers.length>64)err(messages.geometry);
@@ -185,7 +205,7 @@ const TRAZAR_JOB=(()=>{
    if(!within(feed,1,config.maxFeed)||!within(power,1,config.sMax)||!Number.isInteger(passes)||passes<1||passes>5)err(messages.params);
    const g=geometry(o);
    if(!within(o.w,.01,2000)||!within(o.h,.01,2000))err(messages.geometry);
-   if(!['rect','ellipse','line','text','image'].includes(o.type)||!['cut','engrave','mark'].includes(o.operation)||!within(o.x,p.x+p.margin,p.x+p.w-p.margin)||!within(o.y,p.y+p.margin,p.y+p.h-p.margin)||!within(g.w,.01,p.x+p.w-p.margin-o.x)||!within(g.h,.01,p.y+p.h-p.margin-o.y))err(messages.geometry);
+   if(!['rect','ellipse','line','vector','text','image'].includes(o.type)||!['cut','engrave','mark'].includes(o.operation)||!within(o.x,p.x+p.margin,p.x+p.w-p.margin)||!within(o.y,p.y+p.margin,p.y+p.h-p.margin)||!within(g.w,.01,p.x+p.w-p.margin-o.x)||!within(g.h,.01,p.y+p.h-p.margin-o.y))err(messages.geometry);
    const coord=pt=>{const q=g.point(pt);return 'X'+round(q.x)+' Y'+round(config.height-q.y)};
    const raster=['text','image'].includes(o.type)||o.operation==='engrave'&&o.fill==='fill'&&o.type!=='line';
    if(raster&&o.operation==='cut')err(messages.geometry);
@@ -231,5 +251,5 @@ const TRAZAR_JOB=(()=>{
    }finally{clearTimeout(timer);this.busy=false}
   }
  }
- return Object.freeze({inspect,compile,geometry,layerList,validateLayers,planObjects,TrialStream,limits,rasterPaths,MAX_BYTES,MAX_LINES,MAX_PIXELS,messages});
+ return Object.freeze({inspect,compile,geometry,layerList,validateLayers,planObjects,validateVectors,vectorPoints,TrialStream,limits,rasterPaths,MAX_BYTES,MAX_LINES,MAX_PIXELS,messages});
 })();

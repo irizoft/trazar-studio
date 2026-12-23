@@ -37,6 +37,22 @@ test('Se rechazan capas ambiguas, huérfanas y operaciones no compatibles',()=>{
   assert.throws(()=>api.validateLayers(design));
  }
 });
+const vector={...rect,type:'vector',nodes:[[0,0],[1,0],[1,1]],closed:false};
+test('Un vector abierto nunca recibe una línea de cierre',()=>{
+ const open=api.compile(p([vector]),config),closed=api.compile(p([{...vector,closed:true}]),config);
+ assert.equal(open.lit,2);assert.equal(closed.lit,3);
+ assert.equal(open.lines[5],'G1 X40 Y70 F500 S100');
+});
+test('Giro y pasadas de capa respetan los nodos originales',()=>{
+ const design={...p([{...vector,angle:90}]),layers:[{...base,passes:2,operation:'mark'}]};
+ const r=api.compile(design,config);
+ assert.equal(r.lit,4);assert.equal(r.lines[3],'G0 X30 Y80 S0');assert.equal(r.lines[5],'G1 X20 Y60 F500 S100');
+});
+test('Se rechazan nodos corruptos, fuera de caja y contornos degenerados',()=>{
+ for(const nodes of [[[0,0]],[[0,0],[1,NaN]],[[0,0],[-1,1]],[[0,0],[0,0]],[[0,0],[2,1]],[[0,0],['1',1]],Array(16001).fill([0,0])])
+  assert.throws(()=>api.compile(p([{...vector,nodes}]),config));
+ assert.throws(()=>api.compile(p([{...vector,fill:'fill'}]),config));
+});
 test('El giro vectorial conserva la trayectoria al invertir el eje Y',()=>{
  const r=api.compile(p([{...rect,angle:90}]),config);
  assert.deepEqual([r.bounds.xmin,r.bounds.ymin,r.bounds.xmax,r.bounds.ymax],[20,60,30,80]);

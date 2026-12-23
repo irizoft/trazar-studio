@@ -20,7 +20,7 @@ function changeGeometry(o,k,v){
  if(o.locked||String(v).trim()===''||!Number.isFinite(Number(v))){syncProps();syncDesk();return false}
  const prev=geom(o),next={...o,[k]:Number(v)};
  if(k==='angle')next.angle=next.angle%360;
- if(k==='w'||k==='h')next[k]=clamp(next[k],1,2000);
+ if(k==='w'||k==='h')next[k]=clamp(next[k],o.type==='vector'?.01:1,2000);
  const g=geom(next);
  if(k==='angle'){next.x=prev.cx-g.w/2;next.y=prev.cy-g.h/2}
  if(g.w>project.width+1e-7||g.h>project.height+1e-7){
@@ -120,6 +120,7 @@ $('objLock').onchange=e=>{const o=current();if(!o)return;checkpoint();o.locked=e
 $('objAngle').onchange=e=>updateProp('angle',e.target.value);
 anchors.forEach((_,i)=>$('anchor'+i).onclick=()=>place(i));
 function portableProject(){
+ if(project.objects.some(o=>o.type==='vector'))return {...project,layers:listOf(),version:6};
  if(project.layers||project.objects.some(o=>o.group))return {...project,layers:listOf(),version:5};
  return {...project,version:project.objects.some(o=>o.angle||o.locked)?4:3}
 }

@@ -142,7 +142,7 @@ jobFields.forEach(id=>$(id).oninput=()=>{if(!trialActive()){jobPrepared=null;job
 // no se resuelven recursos, scripts, CSS ni referencias externas.
 const SAFE_SVG_TAGS=new Set(['svg','g','path','rect','circle','ellipse','line','polyline','polygon','text','tspan','title','desc']);
 const SAFE_SVG_ATTRS=new Set(['xmlns','viewBox','width','height','x','y','x1','x2','y1','y2','cx','cy','r','rx','ry','d','points','transform','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','fill-rule','fill-opacity','stroke-opacity','opacity','font-size','font-family','font-weight','text-anchor','dominant-baseline','preserveAspectRatio']);
-function safeSvg(text){
+function safeSvg(text,vector=false){
  if(typeof text!=='string'||text.length>200000||/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(text))throw Error('SVG no admitido: contiene elementos o referencias no compatibles.');
  const d=new DOMParser().parseFromString(text,'image/svg+xml'),root=d.documentElement;
  if(root.localName!=='svg'||root.namespaceURI!=='http://www.w3.org/2000/svg'||d.querySelector('parsererror'))throw Error('SVG no admitido: contiene elementos o referencias no compatibles.');
@@ -153,6 +153,7 @@ function safeSvg(text){
    if(!SAFE_SVG_ATTRS.has(a.name)||/url\s*\(|javascript:|https?:|data:|@import/i.test(a.value)&&a.name!=='xmlns')throw Error('SVG no admitido: contiene elementos o referencias no compatibles.');
   }
  }
+ if(vector)return root;
  let box=root.getAttribute('viewBox')?.trim().split(/[ ,]+/).map(Number),w=box?.length===4?box[2]:Number(root.getAttribute('width')?.replace(/px$/,'')),h=box?.length===4?box[3]:Number(root.getAttribute('height')?.replace(/px$/,''));
  if((box&&(!box.every(Number.isFinite)||box.length!==4))||!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0||w/h>100||h/w>100)throw Error('SVG no admitido: contiene elementos o referencias no compatibles.');
  if(!box||box.length!==4)root.setAttribute('viewBox','0 0 '+w+' '+h);

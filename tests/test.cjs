@@ -27,6 +27,75 @@ function mesa(name,fn){
   assert.equal(go('serialPort'),null);
  });
 }
+const vectors=vm.runInContext('VECTORES',sandbox);
+const element=(localName,attrs={},children=[])=>({localName,getAttribute:k=>attrs[k]??null,children});
+const svg=(children,attrs={})=>vectors.svg(element('svg',{viewBox:'0 0 100 100',width:'100mm',height:'100mm',...attrs},children));
+const dxf=(entities,unit=4)=>['0','SECTION','2','HEADER','9','$INSUNITS','70',unit,'0','ENDSEC','0','SECTION','2','ENTITIES',...entities,'0','ENDSEC','0','EOF'].join('\n');
+const line=[0,'LINE',10,0,20,0,11,1,21,2];
+test('SVG en mm con transformaciones anidadas y comandos relativos',()=>{
+ const [p]=svg([element('g',{transform:'translate(2 3)'},[element('path',{transform:'scale(2)',d:'m1 2h4v5l-4 0z'})])]);
+ assert.equal(JSON.stringify(p.points),'[[4,7],[12,7],[12,17],[4,17]]');assert.ok(p.closed);
+});
+test('SVG separa subtrazados y segmenta Bézier, reflejos y arcos',()=>{
+ const paths=svg([element('path',{d:'M0 0 C0 10 10 10 10 0 S20 -10 20 0 Q25 10 30 0 T40 0 M50 0 A5 5 0 0 1 60 0'})]);
+ assert.equal(paths.length,2);assert.ok(paths[0].points.length>20);
+ assert.ok(Math.abs(paths[1].points.at(-1)[0]-60)<1e-8);assert.ok(!paths[1].closed);
+});
+test('SVG admite formas básicas y convierte pulgadas y píxeles',()=>{
+ const shapes=svg([element('rect',{width:'100',height:'30',rx:'2'}),element('circle',{r:'5'}),element('ellipse',{rx:'4',ry:'6'}),element('polygon',{points:'0,0 2,3 4,5'})],{width:'1in',height:'96px'});
+ assert.ok(shapes.every(p=>p.closed));assert.ok(Math.abs(vectors.box(shapes[0].points).w-25.4)<1e-6);
+});
+test('SVG no interpreta instrucciones activas ni geometría parcialmente válida',()=>{
+ for(const d of ['M0 0 L','L0 0','M0 0X10 10','M0 0L1e99 10','M0 0L1 1Z','M0 0A5 5 0 2 1 6 0'])
+  assert.throws(()=>svg([element('path',{d})]));
+ for(const tag of ['text','script','use','image'])assert.throws(()=>svg([element('line',{x2:'3'}),element(tag)]));
+ for(const bad of ['<!DOCTYPE svg>','<!ENTITY x>','<?xml-stylesheet href="a"?>'])assert.throws(()=>run('safeSvg('+JSON.stringify(bad)+',true)'),/SVG no admitido/);
+});
+test('DXF convierte pulgadas, invierte Y y permite elegir unidades no declaradas',()=>{
+ const p=vectors.dxf(dxf(line,1));assert.equal(p.paths[0].points[1].join(),'25.4,-50.8');
+ const q=vectors.dxf(dxf(line,0),10);assert.equal(q.declared,false);assert.equal(q.paths[0].points[1].join(),'10,-20');
+});
+test('DXF distingue arcos, círculos y polilíneas abiertas o cerradas',()=>{
+ const {paths}=vectors.dxf(dxf([0,'CIRCLE',10,2,20,3,40,1,0,'ARC',10,3,20,4,40,1,50,350,51,10,
+  0,'LWPOLYLINE',90,3,70,1,10,0,20,0,10,20,20,0,10,0,20,5,
+  0,'POLYLINE',70,0,0,'VERTEX',10,0,20,1,0,'VERTEX',10,9,20,3,0,'SEQEND']));
+ assert.equal(paths.map(p=>p.closed).join(),'true,false,true,false');
+ assert.equal(paths[2].points.length,3);
+});
+test('DXF descarta el archivo completo ante entidades no admitidas o 3D',()=>{
+ for(const bad of [dxf([...line,0,'INSERT']),dxf([...line,30,2]),dxf(line,20),dxf(line).slice(0,-4),dxf([0,'LWPOLYLINE',90,2,10,0,20,0,42,1,10,1,20,1])])
+  assert.throws(()=>vectors.dxf(bad));
+});
+mesa('importación múltiple centrada, agrupada y reversible en un paso',go=>{
+ assert.ok(go('commitVectors([{points:[[10,5],[30,5]],closed:false},{points:[[30,5],[30,15]],closed:false}])'));
+ assert.equal(go('members(current()).length'),2);
+ assert.equal(go('project.objects[2].x-current().x'),20);
+ assert.ok(go('makeSVG().includes("<polyline")'));go('undo()');assert.equal(go('project.objects.length'),1);
+ go('redo()');assert.equal(go('project.objects.length'),3);
+});
+mesa('versión 6 conserva geometría, capas y cierre',go=>{
+ go("newLayer();changeLayer({...active(),operation:'mark'});commitVectors([{points:[[0,0],[12,0],[0,6]],closed:true}]);const file=JSON.parse(JSON.stringify(portableProject()))");
+ assert.equal(go('file.version'),6);
+ assert.ok(go('JSON.stringify(objectPoints(validate(file).objects[1]))===JSON.stringify(objectPoints(current()))'));
+ assert.equal(go('planned(validate(file)).at(-1).operation'),'mark');
+ assert.ok(go('makeSVG().includes("<polygon")'));assert.throws(()=>go('validate({...file,version:5})'));
+ assert.throws(()=>go('file.objects[1].nodes[0][1]=2;validate(file)'));
+});
+mesa('editar nodos no cambia el proyecto hasta aplicar',go=>{
+ go("const old=snap();vectorDraft={object:current(),paths:[editablePath(current())],index:0};nodeAction('insert');nodeAction('y',155);nodeAction('mirrorX');nodeAction('reverse')");
+ assert.equal(go('snap()'),go('old'));
+ assert.ok(go('commitVectors(vectorDraft.paths,current())'));
+ assert.equal(go('current().nodes.length'),5);assert.equal(go('objectPoints(current()).length'),6);
+ go('undo()');assert.equal(go('snap()'),go('old'));
+});
+mesa('una capa bloqueada o geometría excesiva no modifica el proyecto',go=>{
+ go('const before=snap();const path={points:[[0,0],[500,0]],closed:false}');
+ assert.throws(()=>go('commitVectors([path])'));assert.equal(go('snap()'),go('before'));
+ go('changeLayer({...active(),locked:true})');assert.equal(go('commitVectors([path])'),false);
+});
+mesa('advertencia de trazados duplicados en sentido inverso',go=>{
+ assert.ok(go('repeatedPaths([{points:[[1,1],[2,2]],closed:false},{points:[[2,2],[1,1]],closed:false}])'));
+});
 function grouped(go){
  go("add('ellipse',{x:160,y:160,w:15,h:15});project.objects.forEach(o=>marked.add(o.id))");
  assert.ok(go('groupPicked()'));

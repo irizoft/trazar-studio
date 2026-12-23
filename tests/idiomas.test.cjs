@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),420);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),446);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
@@ -110,6 +110,17 @@ for(const x of languages){
   s.run("status('Configuración virtual aprobada · revisión 42')");assert.equal(s.el('status').textContent,x.revision);s.choose('es-AR');assert.equal(s.el('status').textContent,'Configuración virtual aprobada · revisión 42');
  });
 }
+test('El trazado conserva sus nodos al cambiar entre los cinco idiomas',()=>{
+ const s=setup(),names=new Set();
+ s.run("commitVectors([{points:[[0,0],[8,0],[8,4]],closed:true}])");
+ const before=s.run('snap()');
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  s.choose(lang);names.add(s.run("tr('Editar nodos')"));
+  assert.ok(flatten(s.el('layers')).includes(s.run("tr('Trazado')")));
+  assert.equal(s.run('snap()'),before);assert.equal(s.el('jobPhysical').disabled,true);
+ }
+ assert.equal(names.size,5);
+});
 test('Las capas conservan nombres y límites al cambiar de idioma',()=>{
  const s=setup(),titles=new Set();
  s.run("newLayer();add('rect');changeLayer({...active(),name:'Madera',locked:true,power:95,operation:'mark'})");
