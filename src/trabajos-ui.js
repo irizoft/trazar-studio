@@ -58,6 +58,7 @@ function renderJob(){
  for(const id of ['jobUseDesign','jobImport','jobLoadHistory'])$(id).disabled=active||jobBusy;
  $('jobExport').disabled=!valid||active;$('jobRunTrial').disabled=!valid||active;
  $('jobPhysical').disabled=true;
+ $('reviewJob').disabled=!valid||active||jobBusy;
  $('jobPauseTrial').disabled=!active;$('jobCancelTrial').disabled=!active;
  $('jobPauseTrial').textContent=tr(state==='paused'?'Reanudar prueba':'Pausar prueba');
  $('jobProgress').textContent=jobTrial?Math.floor(jobTrial.index/jobTrial.lines.length*100)+'%':'0%';

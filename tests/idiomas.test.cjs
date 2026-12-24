@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),446);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),482);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
@@ -110,6 +110,20 @@ for(const x of languages){
   s.run("status('Configuración virtual aprobada · revisión 42')");assert.equal(s.el('status').textContent,x.revision);s.choose('es-AR');assert.equal(s.el('status').textContent,'Configuración virtual aprobada · revisión 42');
  });
 }
+test('SmartCheck y el recorrido se traducen sin aprobar ni cambiar el proyecto',()=>{
+ const s=setup(),titles=new Set(),warnings=new Set();
+ s.run("add('line',{operation:'cut'});setMode('check')");
+ const saved=s.run('snap()'),rev=s.run('revision');
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  s.choose(lang);
+  titles.add(s.run("tr('Simulación avanzada')"));
+  const msg=s.run("tr('Contornos de corte abiertos')");warnings.add(msg);
+  assert.ok(flatten(s.el('smartList')).includes(msg));
+  assert.equal(s.run('snap()'),saved);assert.equal(s.run('revision'),rev);
+  assert.ok(s.run('!approvedOK()&&serialPort===null'));assert.equal(s.el('jobPhysical').disabled,true);
+ }
+ assert.equal(titles.size,5);assert.equal(warnings.size,5);
+});
 test('El trazado conserva sus nodos al cambiar entre los cinco idiomas',()=>{
  const s=setup(),names=new Set();
  s.run("commitVectors([{points:[[0,0],[8,0],[8,4]],closed:true}])");

@@ -34,6 +34,16 @@ La importación es local. El editor toma los contornos geométricos y los asigna
 - El proyecto admite hasta 16 000 nodos vectoriales. Siguen vigentes los límites independientes del generador. La advertencia de duplicados compara secuencias de nodos a tres decimales en ambos sentidos dentro de la importación. No detecta todas las superposiciones parciales ni todos los cambios del punto de inicio.
 - El editor muestra las medidas del conjunto antes de confirmar. Un archivo incompatible se rechaza en conjunto. Tras aplicar, hay que volver a verificar la posición y preparar el trabajo. El canal USB sigue limitado al diagnóstico de solo lectura.
 
+## Revisión de trayectorias
+
+El reproductor del diseño parte del origen virtual superior izquierdo. Para un archivo preparado se usan exclusivamente los bloques normalizados por el validador. La primera posición absoluta se toma como referencia y se omite la aproximación inicial desconocida. La vista invierte Y para representar el recorrido en la mesa. El bloque visible conserva las coordenadas del G-Code.
+
+El avance por bloques incluye la configuración y el apagado aunque no sumen tiempo. La barra temporal recorre los desplazamientos con duración positiva. La estimación suma la distancia de cada tramo en milímetros multiplicada por 60 y dividida por el avance en mm/min. Para G1 se utiliza F, incluido el avance modal. Para G0 se usa la velocidad virtual como aproximación. No se modelan aceleraciones, pausas, latencia, enfoque ni comportamiento de una controladora física.
+
+Los metadatos de objeto, operación y pasada permanecen en memoria al generar desde el diseño. El archivo descargado no cambia. Los archivos importados y del historial carecen de esa asociación. En ellos, un segmento repetido puede corresponder a una pasada intencional. El botón de repeticiones recorre las coincidencias sin eliminar bloques.
+
+SmartCheck analiza los objetos incluidos, sin multiplicarlos por pasadas. Compara segmentos vectoriales por sus dos extremos redondeados a 0,001 mm en ambos sentidos. Puede omitir coincidencias parciales y curvas discretizadas de manera diferente. Las superposiciones cuentan pares de cajas con área común. El análisis raster utiliza el paso de preparación y su presupuesto de píxeles. Si faltan datos o se excede el presupuesto, indica que el raster está sin verificar. La preparación vuelve a validar los límites, el raster y el archivo completo de manera independiente.
+
 ## Referencias técnicas
 - [GRBL 1.1 – interfaz](https://github.com/gnea/grbl/blob/master/doc/markdown/interface.md)
 - [GRBL 1.1 – modo láser](https://github.com/gnea/grbl/blob/master/doc/markdown/laser_mode.md)

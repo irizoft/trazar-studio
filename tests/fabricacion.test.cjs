@@ -11,6 +11,20 @@ function test(name,fn){fn();count++;console.log('OK · '+name)}
 function fail(s,c=config){assert.throws(()=>api.inspect(s,c))}
 const base=api.layerList({})[0],mark={...base,id:'m',operation:'mark',feed:650,power:90,passes:2};
 const mixed=(layer=mark)=>({...p([rect,{...rect,layer:'m',fill:'fill'}]),layers:[base,layer]});
+test('La inspección conserva el avance modal y distingue línea original y bloque normalizado',()=>{
+ const result=api.inspect('; comentario\n'+valid.replace('M5 S0\nG21','M5 S0\n\nG21').replace('F500 S100','F500 S100\nG1 X45 S0'),config);
+ assert.equal(result.segments.length,2);
+ const [a,b]=result.segments;
+ assert.equal(a.line,7);assert.equal(a.block,4);assert.equal(a.feed,500);
+ assert.equal(b.feed,500);assert.equal(b.power,0);assert.equal(b.emitting,false);
+ assert.equal(result.lines[b.block],'G1 X45 S0');
+});
+test('Los metadatos de origen no alteran el G-Code ni se atribuyen a archivos externos',()=>{
+ const result=api.compile({...p([{...rect,id:'pieza'}]),layers:[{...base,passes:2}]},config);
+ assert.equal(result.segments[0].source.id,'pieza');assert.equal(result.segments.at(-1).source.pass,2);
+ const imported=api.inspect(result.code,config);
+ assert.equal(imported.code,result.code);assert.ok(imported.segments.every(s=>!s.source));
+});
 test('Marcado de contorno con parámetros propios antes del corte',()=>{
  const r=api.compile(mixed(),config);
  const strokes=r.lines.filter(l=>l.startsWith('G1 '));

@@ -27,6 +27,78 @@ function mesa(name,fn){
   assert.equal(go('serialPort'),null);
  });
 }
+const dialogSetup="Object.assign($('routeDialog'),{showModal(){this.open=true},close(){this.open=false}})";
+mesa('simulación usa avance por capa, pasadas y rápidos separados',go=>{
+ go("project.speed=600;changeLayer({...active(),operation:'mark',feed:1200,passes:2});const plan=routePlan(project)");
+ assert.ok(Math.abs(go('plan.air')-Math.hypot(100,150))<1e-7);
+ assert.ok(Math.abs(go('plan.seconds-plan.air/10')-12)<1e-7);
+ assert.equal(go('plan.blocks.filter(b=>b.op==="mark").length'),8);
+ assert.equal(go('plan.blocks.at(-1).source.pass'),2);
+ assert.equal(go('plan.repeated.length'),0);
+});
+mesa('línea temporal, interpolación y límites',go=>{
+ go('const plan=routePlan(project);const first=plan.blocks[0]');
+ assert.equal(go('routePosition(plan,-1).mm'),0);
+ assert.equal(go('routePosition(plan,first.end/2).point.x'),50);
+ assert.equal(go('routePosition(plan,first.end/2).point.y'),75);
+ assert.equal(go('routePosition(plan,Infinity).index'),4);
+ assert.equal(go('routePosition(routePlan({...project,objects:[]}),0)'),null);
+});
+mesa('reproducir, cambiar velocidad, pausar y recorrer un bloque',go=>{
+ go(dialogSetup);go("setMode('sim');const before=snap(),rev=revision;openReview();$('routeRate').value='5';$('routePlay').onclick();reviewTick(0);reviewTick(100)");
+ assert.equal(go('routeReview.pos.t'),.5);
+ go("stepReview(1)");assert.ok(go('!routeReview.playing&&routeReview.pos.t===routeReview.plan.blocks[0].end'));
+ go('stepReview(1)');assert.equal(go('routeReview.pos.index'),1);
+ go('stepReview(-1);stepReview(-1)');assert.equal(go('routeReview.pos.t'),0);
+ go('closeReview()');assert.ok(go('before===snap()&&revision===rev&&!approvedOK()&&!routeReview'));
+});
+mesa('la revisión termina y se invalida al cambiar el diseño',go=>{
+ go(dialogSetup);go("openReview();$('routeSeek').oninput({target:{value:9999}});$('routePlay').onclick();reviewTick(0);reviewTick(200)");
+ assert.ok(go('routeReview.pos.t===routeReview.plan.seconds&&!routeReview.playing'));
+ go("updateProp('x',110)");assert.ok(go("!routeReview&&!$('routeDialog').open"));
+});
+mesa('G-Code externo excluye el origen desconocido e invierte Y sin asociar objetos',go=>{
+ go(dialogSetup);
+ go("const code=['M5 S0','G21 G90 G17 G94','M4 S0','G0 X100 Y250 S0','G1 X120 Y250 F600 S80','G0 X120 Y240 S0','M5 S0'].join(String.fromCharCode(10));jobInput={code,name:'prueba.nc'};const result=TRAZAR_JOB.inspect(code,{...project,sMax:1000,maxFeed:2000})");
+ assert.equal(go('openReview(true)'),false);
+ go("jobPrepared={key:jobKey(),result,name:'prueba.nc'};openReview(true);const plan=routeReview.plan");
+ assert.equal(go('plan.total'),30);assert.equal(go('plan.air'),10);
+ assert.equal(go('plan.blocks[4].a.y'),150);assert.equal(go('plan.blocks[4].op'),'work');
+ assert.ok(go("plan.blocks.every(b=>!b.source)&&$('routeDesign').disabled"));
+ assert.equal(go('plan.blocks.length'),7);assert.equal(go('plan.blocks[4].end'),2);
+ go('stepReview(1)');assert.equal(go('routeReview.pos.index'),1);assert.equal(go('routeReview.pos.t'),0);
+ go("revision++;$('routePlay').onclick();reviewTick(0)");assert.ok(go('!routeReview'));
+});
+mesa('SmartCheck encuentra segmentos recorridos en sentido contrario sin contar pasadas',go=>{
+ go("project.passes=3;commitVectors([{points:[[0,0],[40,0]],closed:false},{points:[[40,0],[0,0]],closed:false}]);const issue=designReport().get('Segmentos repetidos')");
+ assert.equal(go('issue.count'),1);assert.equal(go('issue.ids.size'),2);
+ assert.equal(go('routePlan(project).repeated.length'),1);
+});
+mesa('SmartCheck omite referencias, capas ocultas y excluidas',go=>{
+ for(const flags of ["operation:'reference'",'enabled:false','visible:false']){
+  go("changeLayer({...active(),"+flags+"})");
+  assert.ok(go('[...designReport().values()].every(row=>!row.count)&&routePlan(project).blocks.length===0'));
+  go('undo()')
+ }
+});
+mesa('SmartCheck identifica contornos abiertos y superposición de cajas',go=>{
+ go("add('line',{x:110,y:150,w:60,h:10,operation:'cut'});const report=designReport()");
+ assert.equal(go("report.get('Contornos de corte abiertos').count"),1);
+ assert.equal(go("report.get('Posible superposición de cajas').count"),1);
+ go("updateProp('operation','engrave')");assert.equal(go("designReport().get('Contornos de corte abiertos').count"),0);
+});
+mesa('SmartCheck distingue raster vacío, no disponible y con contenido',go=>{
+ go("add('image',{w:10,h:10});const scan=fn=>designReport(planned(),fn,.5)");
+ assert.equal(go("scan(()=>new Uint8Array(400)).get('Sin píxeles grabables').count"),1);
+ assert.equal(go("scan(()=>{throw Error()}).get('Raster sin verificar').count"),1);
+ assert.equal(go("scan(()=>new Uint8Array(400).fill(1)).get('Sin píxeles grabables').count"),0);
+});
+mesa('localizar una advertencia selecciona el objeto sin alterar la revisión',go=>{
+ go("newLayer();add('rect',{x:0,y:0});const idFuera=selected;setMode('check');const rev=revision");
+ assert.ok(go("designReport().get('Fuera del área útil').ids.has(idFuera)&&!baseOK()"));
+ assert.ok(go("locateIssue(idFuera)&&mode==='design'&&selected===idFuera&&active().id===current().layer"));
+ assert.ok(go("revision===rev&&!approvedOK()&&$('jobPhysical').disabled"));
+});
 const vectors=vm.runInContext('VECTORES',sandbox);
 const element=(localName,attrs={},children=[])=>({localName,getAttribute:k=>attrs[k]??null,children});
 const svg=(children,attrs={})=>vectors.svg(element('svg',{viewBox:'0 0 100 100',width:'100mm',height:'100mm',...attrs},children));

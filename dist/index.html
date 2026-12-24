@@ -104,6 +104,33 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
 #vectorDialog .pair{align-items:center;margin-top:8px}
 #vectorDialog button{padding:9px 6px}
 #editNodes{margin-bottom:8px}
+#routeDialog{width:min(1000px,96vw);padding:16px;overflow:auto}
+.routeHead,.routeButtons{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.routeHead h2{margin:0 0 4px;font-size:19px}
+.routeHead,#routeSource,#routeAir,.routeSide p{font-size:13px;color:#afc3d3;line-height:1.45;overflow-wrap:anywhere}
+.routeHead h2{color:#eff8ff}#routeDialog .routeLayout{margin:10px 0}.routeLayout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;margin:14px 0}
+.routeMap{display:grid;place-items:center;background:#0d141d;border-radius:10px;min-width:0}
+#routeCanvas{width:100%;height:auto;display:block;background:#0d141d;box-shadow:none;cursor:default}
+#routeCode:empty{display:none}
+#routeDialog .routeKey span{display:flex;align-items:center;line-height:1.3}
+#routeDialog .routeKey span:before{flex-shrink:0}
+#routeDialog .routeSide p{margin:8px 0}
+.routeSide strong{font-size:13px}
+.routeSide #routeDetail{min-height:76px}
+.routeSide{font-size:13px;line-height:1.45}.routeSide label{display:block;margin:8px 0}
+.routeMetrics,.routeKey{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.routeMetrics>div,#routeDetail{background:#213142;padding:10px;border-radius:7px;overflow-wrap:anywhere}
+.routeMetrics strong{display:block;color:#83d5ff;font-size:16px;font-variant-numeric:tabular-nums}
+.routeKey{margin:12px 0}.routeKey span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--routeColor);margin-right:5px}
+.routeKey .engrave{--routeColor:#49d7bd}.routeKey .routeMark{--routeColor:#c59bff}.routeKey .cut{--routeColor:#ff8069}.routeKey .routeWork{--routeColor:#f7cf69}
+#routeCode{display:block;overflow-wrap:anywhere;color:#ffe1a3;min-height:2em;margin-top:6px}
+#routeSeek{width:100%;margin:10px 0;accent-color:#76c6ff}
+.routeButtons{justify-content:center}.routeButtons button{min-height:38px}.routeButtons select{width:auto;min-width:84px}.routeButtons .primary{min-width:120px}
+#smartList details,#smartList>div{padding:7px 0;border-bottom:1px solid var(--edge);font-size:13px;overflow-wrap:anywhere}
+#smartList details{color:#ffcf83}#smartList summary{cursor:pointer}#smartList button{display:block;width:100%;text-align:left;margin-top:5px;overflow-wrap:anywhere;white-space:normal}
+#smartPhysical{border-left:3px solid #7790a4;padding:8px 10px;margin:10px 0;background:#202b37}
+#reviewDesign,#reviewJob{margin:8px 0;border-color:#4494bb;color:#a6defb}
+@media(max-width:730px){.routeLayout{grid-template-columns:1fr}.routeSide p{margin:5px 0}#routeDialog{padding:12px}.routeButtons{gap:4px}.routeButtons .primary{min-width:90px}}
 </style>
 </head>
 <body>
@@ -161,7 +188,7 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
  <div class="footbar"><div class="legend"><span><b></b>Área útil</span><span><b class="red"></b>Fuera de límites</span><span><b class="blue"></b>Encuadre</span></div><span id="coords">X: — Y: —</span></div>
 </section>
 <aside class="right">
- <div id="editPanel">
+ <div id="editPanel"><button class="wide hidden" id="reviewDesign">Revisar trayectoria</button>
  <section class="group"><h3>Pieza virtual</h3>
  <div class="formrow"><div class="field"><label for="pieceX">Posición X (mm)</label><input id="pieceX" type="number" min="0" max="399" step="1"></div><div class="field"><label for="pieceY">Posición Y (mm)</label><input id="pieceY" type="number" min="0" max="399" step="1"></div></div>
  <div class="formrow"><div class="field"><label for="pieceW">Ancho (mm)</label><input id="pieceW" type="number" min="1" max="400" step="1"></div><div class="field"><label for="pieceH">Alto (mm)</label><input id="pieceH" type="number" min="1" max="400" step="1"></div></div>
@@ -192,7 +219,11 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
  </section>
  <div class="notice"><strong>Simulación conceptual</strong><br>Parámetros no calibrados. La simulación es opcional; prepará el G-Code desde Enviar a TRAZAR.</div></div>
  <div id="checkPanel" class="hidden">
- <section class="group"><h2>SmartCheck virtual</h2><div class="muted">Configurá las condiciones ficticias del escenario. El diagnóstico USB real es independiente.</div>
+ <section class="group"><h2>SmartCheck <span id="smartVersion"></span></h2>
+<div id="smartPhysical" class="muted">Posición de la pieza, foco y protecciones sin comprobar.</div>
+<h3>Revisión del diseño</h3><div id="smartList"></div>
+<p class="muted">Las advertencias son orientativas. La preparación valida el archivo por separado.</p></section>
+<section class="group"><h3>Verificaciones virtuales</h3><div class="muted">Configurá las condiciones ficticias del escenario. El diagnóstico USB real es independiente.</div>
  <div class="testbox" style="margin-top:12px">
  <label><input id="virtualConnected" type="checkbox" checked> Controladora virtual conectada</label>
  <label><input id="virtualHomed" type="checkbox" checked> Origen virtual referenciado</label>
@@ -268,7 +299,7 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
    <div class="job-stat-grid"><div><span>Bloques</span><strong id="jobBlocks">—</strong></div><div><span>Recorrido aproximado</span><strong id="jobDistance">—</strong></div></div>
    <div class="job-note" id="jobBounds">—</div>
    <details class="local-actions"><summary>Vista del G-Code</summary><pre id="jobPreview" class="job-code"></pre></details>
-   <button class="wide" id="jobExport" disabled>Descargar G-Code</button>
+   <button class="wide" id="reviewJob" disabled>Revisar trayectoria</button><button class="wide" id="jobExport" disabled>Descargar G-Code</button>
    <p id="jobExportMessage" class="job-note" role="status"></p>
   </section>
   <section class="job-column">
@@ -291,6 +322,26 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
 <input id="svgFile" type="file" accept=".svg,image/svg+xml" hidden>
 <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
 <input type="file" id="vectorFile" accept=".svg,.dxf" hidden>
+<dialog id="routeDialog" aria-labelledby="routeTitle">
+ <div class="routeHead"><div><h2 id="routeTitle">Simulación avanzada</h2><div id="routeSource"></div></div><button id="routeBack">Volver</button></div>
+ <div class="routeLayout">
+  <div class="routeMap"><canvas id="routeCanvas" width="1000" height="700" aria-label="Simulación avanzada"></canvas></div>
+  <div class="routeSide">
+   <div class="routeMetrics"><div>Recorrido total<strong id="routeLength"></strong></div><div>Tiempo estimado<strong id="routeDuration"></strong></div></div>
+   <div class="routeKey"><span class="engrave">Grabado</span><span class="routeMark">Marcado vectorial</span><span class="cut">Corte</span><span class="routeWork">Trabajo</span></div>
+   <label><input id="routeTravel" type="checkbox" checked> Movimientos sin grabado</label>
+   <div id="routeAir"></div><button class="wide hidden" id="routeRepeat"></button>
+   <label><input id="routeDesign" type="checkbox" checked> Mostrar diseño</label>
+   <div id="routeDetail"></div><code id="routeCode"></code>
+   <p id="routeHint">El diseño aproxima los rellenos. Para ver los bloques reales, prepará el G-Code.</p>
+   <p>Sin aceleración ni pausas. Los rápidos usan la velocidad virtual. El G-Code parte de la primera posición conocida.</p>
+   <strong>Sin verificación física</strong>
+  </div>
+ </div>
+ <div class="routeHead"><span id="routeBlock"></span><span id="routeTime"></span></div>
+ <input type="range" id="routeSeek" min="0" max="10000" step="1" value="0" aria-label="Posición temporal">
+ <div class="routeButtons"><button id="routePrev" aria-label="Bloque anterior" title="Bloque anterior"></button><button id="routePlay" class="primary">Reproducir</button><button id="routeNext" aria-label="Bloque siguiente" title="Bloque siguiente"></button><select id="routeRate" aria-label="Velocidad de reproducción"></select></div>
+</dialog>
 <dialog id="vectorDialog" aria-labelledby="vectorTitle">
  <h2 id="vectorTitle">Vista previa vectorial</h2>
  <p id="vectorHint">Contornos sin relleno. Verificá la escala y las curvas segmentadas.</p>
@@ -332,6 +383,42 @@ const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getConte
 // Cada frase canónica agrupa inglés, portugués de Brasil, francés e hindi.
 const LOCALE_ORDER=Object.freeze(['en','pt-BR','fr','hi']);
 const MESSAGES=Object.freeze({
+ "Revisar trayectoria": ["Review toolpath","Revisar trajetória","Examiner le parcours","पथ की समीक्षा करें"],
+ "Simulación avanzada": ["Advanced simulation","Simulação avançada","Simulation avancée","उन्नत सिमुलेशन"],
+ "Diseño aproximado": ["Approximate design","Desenho aproximado","Dessin approximatif","अनुमानित डिज़ाइन"],
+ "G-Code validado": ["Validated G-code","G-Code validado","G-code validé","सत्यापित G-Code"],
+ "Mostrar diseño": ["Show design","Mostrar desenho","Afficher le dessin","डिज़ाइन दिखाएँ"],
+ "Movimientos sin grabado": ["Travel moves","Movimentos sem gravação","Déplacements à vide","बिना उत्कीर्णन की चालें"],
+ "Trabajo": ["Work","Trabalho","Travail","कार्य"],
+ "Corte": ["Cut","Corte","Découpe","कटाई"],
+ "Recorrido total": ["Total distance","Percurso total","Distance totale","कुल दूरी"],
+ "Tiempo estimado": ["Estimated time","Tempo estimado","Temps estimé","अनुमानित समय"],
+ "Bloque": ["Block","Bloco","Bloc","ब्लॉक"],
+ "Posición temporal": ["Timeline position","Posição temporal","Position temporelle","समय स्थिति"],
+ "Bloque anterior": ["Previous block","Bloco anterior","Bloc précédent","पिछला ब्लॉक"],
+ "Bloque siguiente": ["Next block","Próximo bloco","Bloc suivant","अगला ब्लॉक"],
+ "Reproducir": ["Play","Reproduzir","Lire","चलाएँ"],
+ "Pausar": ["Pause","Pausar","Mettre en pause","रोकें"],
+ "Velocidad de reproducción": ["Playback speed","Velocidade de reprodução","Vitesse de lecture","प्लेबैक गति"],
+ "El diseño aproxima los rellenos. Para ver los bloques reales, prepará el G-Code.": ["Fills are approximate. Prepare G-code to see the actual blocks.","Os preenchimentos são aproximados. Prepare o G-Code para ver os blocos reais.","Les remplissages sont approximatifs. Préparez le G-code pour voir les blocs réels.","भराव अनुमानित हैं। वास्तविक ब्लॉक देखने के लिए G-Code तैयार करें।"],
+ "Sin aceleración ni pausas. Los rápidos usan la velocidad virtual. El G-Code parte de la primera posición conocida.": ["No acceleration or pauses. Rapids use virtual speed. G-code starts at the first known position.","Sem aceleração nem pausas. Os rápidos usam a velocidade virtual. O G-Code começa na primeira posição conhecida.","Sans accélération ni pause. Les rapides utilisent la vitesse virtuelle. Le G-code part de la première position connue.","त्वरण और विराम शामिल नहीं हैं। तेज़ चालों के लिए आभासी गति ली जाती है। G-Code पहले ज्ञात स्थान से शुरू होता है।"],
+ "Sin verificación física": ["No physical verification","Sem verificação física","Sans vérification physique","भौतिक जाँच नहीं हुई"],
+ "Posición de la pieza, foco y protecciones sin comprobar.": ["Workpiece position, focus and safeguards are unverified.","Posição da peça, foco e proteções não verificados.","Position de la pièce, mise au point et protections non vérifiées.","सामग्री की स्थिति, फ़ोकस और सुरक्षा उपायों की जाँच नहीं हुई है।"],
+ "Revisión del diseño": ["Design review","Revisão do desenho","Examen du dessin","डिज़ाइन की समीक्षा"],
+ "Fuera del área útil": ["Outside usable area","Fora da área útil","Hors de la zone utile","उपयोगी क्षेत्र से बाहर"],
+ "Segmentos repetidos": ["Repeated segments","Segmentos repetidos","Segments répétés","दोहराए गए खंड"],
+ "Contornos de corte abiertos": ["Open cut paths","Contornos de corte abertos","Contours de coupe ouverts","खुले कटाई पथ"],
+ "Posible superposición de cajas": ["Possible bounding box overlap","Possível sobreposição de caixas","Chevauchement possible des cadres","सीमांकन बॉक्स का संभावित ओवरलैप"],
+ "Sin píxeles grabables": ["No engravable pixels","Sem pixels graváveis","Aucun pixel à graver","उत्कीर्ण करने योग्य पिक्सेल नहीं"],
+ "Raster sin verificar": ["Raster not checked","Raster não verificado","Trame non vérifiée","रास्टर की जाँच नहीं हुई"],
+ "Localizar en el editor": ["Locate in editor","Localizar no editor","Localiser dans l’éditeur","संपादक में दिखाएँ"],
+ "Las advertencias son orientativas. La preparación valida el archivo por separado.": ["Warnings are advisory. Preparation validates the file separately.","Os avisos são orientativos. A preparação valida o arquivo separadamente.","Les avertissements sont indicatifs. La préparation valide le fichier séparément.","चेतावनियाँ मार्गदर्शन के लिए हैं। तैयारी के दौरान फ़ाइल की अलग जाँच होती है।"],
+ "Perfil y área nominal declarados": ["Declared profile and nominal area","Perfil e área nominal declarados","Profil et zone nominale déclarés","घोषित प्रोफ़ाइल और नाममात्र क्षेत्र"],
+ "Pasada": ["Pass","Passada","Passe","पास"],
+ "Verificaciones virtuales": ["Virtual checks","Verificações virtuais","Vérifications virtuelles","आभासी जाँच"],
+ "Volver": ["Back","Voltar","Retour","वापस"],
+ "Objeto": ["Object","Objeto","Objet","वस्तु"],
+ "Preparación sin movimiento": ["Setup without motion","Preparação sem movimento","Préparation sans mouvement","बिना गति की तैयारी"],
  "SVG como imagen": ["SVG as image","SVG como imagem","SVG comme image","चित्र के रूप में SVG"],
  "Importar SVG o DXF": ["Import SVG or DXF","Importar SVG ou DXF","Importer SVG ou DXF","SVG या DXF आयात करें"],
  "Trazado": ["Path","Traçado","Tracé","पथ"],
@@ -2748,7 +2835,7 @@ function redo(){if(redoStack.length){undoStack.push(snap());restore(redoStack.po
 function defaults(type,extra={}){let w=Math.min(project.width,type==='text'?125:type==='line'?100:95),h=Math.min(project.height,type==='text'?22:type==='line'?45:75);return {id:id(),type,x:Math.round((project.width-w)/2),y:Math.round((project.height-h)/2),w,h,text:tr('Tu texto'),operation:'engrave',fill:'outline',...extra}}
 function demo(){project.objects=[defaults('rect',{x:60,y:110,w:280,h:180,operation:'cut'}),defaults('ellipse',{x:78,y:183,w:22,h:22,operation:'cut'}),defaults('text',{x:112,y:155,w:200,h:30,text:'TRAZAR STUDIO'}),defaults('text',{x:108,y:194,w:205,h:38,text:'ARGENTINA'}),defaults('line',{x:151,y:245,w:120,h:1})];selected=null;sync()}
 function textFont(o,c=ctx){let size=o.h*.82;c.font='700 '+size+'px system-ui, sans-serif';let text=o.text||' ';const tw=c.measureText(text).width;if(tw>o.w){size=size*o.w/tw;c.font='700 '+size+'px system-ui, sans-serif'}return size}
-function getImage(src){if(!cache.has(src)){const im=new Image();im.onload=()=>render();im.src=src;cache.set(src,im)}return cache.get(src)}
+function getImage(src){if(!cache.has(src)){const im=new Image();im.onload=im.onerror=()=>{render();if(mode==='check')renderSmart(true)};im.src=src;cache.set(src,im)}return cache.get(src)}
 function texture(c){const m=materials[project.material],w=project.width,h=project.height;c.fillStyle=m.bg;c.fillRect(0,0,w,h);if(lowResource)return;if(project.material==='wood'||project.material==='metal'){c.lineWidth=.65;for(let i=0;i<h/5;i++){const y=i*5;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(w*.35,y+Math.sin(i*.83)*4,w*.65,y-Math.cos(i*.5)*5,w,y+Math.sin(i)*3);c.strokeStyle=project.material==='wood'?(i%4===0?'rgba(83,44,20,.21)':'rgba(105,64,33,.10)'):'rgba(255,255,255,.035)';c.stroke()}}else{for(let i=0;i<1200;i++){let x=(i*71.71)%w,y=(i*39.37)%h;c.fillStyle=i%2?'#ffffff0b':'#0000000b';c.fillRect(x,y,1,1)}}}
 function objectDraw(c,o,sim){c.save();if(o.angle){const g=geom(o);c.translate(g.cx,g.cy);c.rotate(g.rad);c.translate(-g.ox,-g.oy)}const cut=o.operation==='cut',ink=sim?materials[project.material].ink:(cut?'#d34f55':'#283f53');const a=clamp(.06+project.power/100*Math.pow(1500/project.speed,.75)*Math.pow(o.settings?.passes??project.passes,.65),.07,.96);c.globalAlpha=sim?(cut?Math.min(.9,a+.2):a):1;if(o.excluded)c.globalAlpha*=.38;c.strokeStyle=o.operation==='mark'&&!sim?'#873db0':ink;c.fillStyle=ink;c.lineWidth=cut?1.8:1.35;c.lineJoin='round';c.lineCap='round';c.beginPath();
  if(o.type==='vector'){const path=TRAZAR_JOB.vectorPoints(o);path.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));if(o.closed)c.closePath()}
@@ -2808,7 +2895,7 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.a
 for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH'],['text','objectText'],['operation','operation'],['fill','shapeFill']])$(f).addEventListener('change',e=>updateProp(k,e.target.value));
 document.querySelectorAll('[data-material]').forEach(b=>b.onclick=()=>{checkpoint();project.material=b.dataset.material;sync();setMode('sim')});
 for(let k of ['power','speed','passes']){let before=null;$(k).addEventListener('pointerdown',()=>before=snap());$(k).addEventListener('keydown',()=>{if(!before)before=snap()});$(k).addEventListener('input',e=>{invalidateProject();project[k]=Number(e.target.value);syncSettings();syncWorkflow();render()});$(k).addEventListener('change',()=>{if(before&&before!==snap()){undoStack.push(before);if(undoStack.length>60)undoStack.shift();redoStack=[]}before=null;buttons()})}
-document.addEventListener('keydown',e=>{if($('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
+document.addEventListener('keydown',e=>{if($('routeDialog').open||$('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
 function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function save(){download(new Blob([JSON.stringify(portableProject(),null,2)],{type:'application/json'}),'proyecto.lasear');status('Proyecto exportado')}
 $('saveProject').onclick=save;$('newProject').onclick=()=>{if((project.objects.length||project.layers)&&!confirm(tr('¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.')))return;checkpoint();marked.clear();delete project.layers;activeLayer="base";project.objects=[];project.piece=defaultPiece(project.width,project.height);virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;setMode('design');sync();status('Proyecto nuevo')};
@@ -2863,6 +2950,7 @@ function baseOK(){return baseChecks().every(c=>c.ok)}
 function frameOK(){return framed===revision&&baseOK()}
 function approvedOK(){return approved?.revision===revision&&frameOK()}
 function invalidate(){
+ if(routeReview)closeReview();
  revision++;framed=null;approved=null;
  if(animationId!==null){cancelAnimationFrame(animationId);animationId=null}
  framing=null;
@@ -2886,6 +2974,9 @@ function centerDesign(){
  checkpoint();editableObjects().forEach(o=>{o.x+=dx;o.y+=dy});sync();status('Diseño centrado sin cambiar las dimensiones');return true
 }
 function syncWorkflow(){
+ $('reviewDesign').classList.toggle('hidden',mode!=='sim');
+ $('reviewDesign').disabled=!planned().length;
+ if(mode==='check')renderSmart();
  for(let k of Object.keys(controlIds))$(controlIds[k]).checked=virtual[k];
  let checks=baseChecks(),ok=checks.every(c=>c.ok),verified=frameOK(),valid=approvedOK(),all=[...checks,{label:'Encuadre virtual completado',ok:verified,why:'Recorrido rectangular, sin láser real.'}];
  $('checkSummary').textContent=all.filter(c=>c.ok).length+' / '+all.length;
@@ -3250,7 +3341,7 @@ const TRAZAR_JOB=(()=>{
       const a={xmin:Math.min(x,nx),xmax:Math.max(x,nx),ymin:Math.min(y,ny),ymax:Math.max(y,ny)};
       bounds=bounds?{xmin:Math.min(bounds.xmin,a.xmin),xmax:Math.max(bounds.xmax,a.xmax),ymin:Math.min(bounds.ymin,a.ymin),ymax:Math.max(bounds.ymax,a.ymax)}:a;
      }
-     if(d>1e-7)segments.push({x,y,nx,ny,emitting});
+     if(d>1e-7)segments.push({x,y,nx,ny,emitting,block:lines.length,line:i,feed:modal===1?feed:null,power});
     }
     x=nx;y=ny;
    }
@@ -3368,7 +3459,7 @@ const TRAZAR_JOB=(()=>{
   if(!within(config.resolution,.25,2))err(messages.params);
   const p=config.piece;let lines=['M5 S0','G21 G90 G17 G94','M4 S0'],pixels=0;
   const push=line=>{lines.push(line);if(lines.length>MAX_LINES-1)err(messages.size)};
-  const objects=planObjects(project);
+  const objects=planObjects(project),sources=[];
   if(!objects.length)err(messages.empty);
   for(const o of objects){
    const feed=o.settings.feed??config.feed,power=o.settings.power??config.power,passes=o.settings.passes??config.passes;
@@ -3387,15 +3478,20 @@ const TRAZAR_JOB=(()=>{
    }else paths=[polygon(o)];
    for(let pass=0;pass<passes;pass++)for(const path of paths){
     if(path.length<2)continue;
+    const source={id:o.id,operation:o.operation,pass:pass+1,passes};
+    sources[lines.length]=source;
     push('G0 '+coord(path[0])+' S0');
     for(let j=1;j<path.length;j++){
      if(coord(path[j])===coord(path[j-1]))continue;
+     sources[lines.length]=source;
      push('G1 '+coord(path[j])+' F'+round(feed)+' S'+round(power));
     }
    }
   }
   lines.push('M5 S0');
-  return inspect(lines.join('\n'),config);
+  const result=inspect(lines.join('\n'),config);
+  for(const segment of result.segments)segment.source=sources[segment.block];
+  return result
  }
  class TrialStream{
   constructor(result){
@@ -3485,6 +3581,7 @@ function renderJob(){
  for(const id of ['jobUseDesign','jobImport','jobLoadHistory'])$(id).disabled=active||jobBusy;
  $('jobExport').disabled=!valid||active;$('jobRunTrial').disabled=!valid||active;
  $('jobPhysical').disabled=true;
+ $('reviewJob').disabled=!valid||active||jobBusy;
  $('jobPauseTrial').disabled=!active;$('jobCancelTrial').disabled=!active;
  $('jobPauseTrial').textContent=tr(state==='paused'?'Reanudar prueba':'Pausar prueba');
  $('jobProgress').textContent=jobTrial?Math.floor(jobTrial.index/jobTrial.lines.length*100)+'%':'0%';
@@ -4326,6 +4423,271 @@ $('vectorCanvas').onclick=e=>{
  nodeAction('select',index)
 };
 // END vectores-ui (generated)
+// BEGIN simulacion (generated)
+// Reproductor local. La lectura no modifica la aprobación ni comparte su animación.
+let routeReview=null;
+const routeColors={engrave:'#49d7bd',mark:'#c59bff',cut:'#ff8069',work:'#f7cf69',travel:'#8bb4df'};
+const routeLabels={engrave:'Grabado',mark:'Marcado vectorial',cut:'Corte',work:'Trabajo',travel:'Movimientos sin grabado'};
+function routeName(id){
+ const i=project.objects.findIndex(o=>o.id===id);
+ if(i<0)return '';
+ const o=project.objects[i];
+ return '#'+(i+1)+' '+(o.type==='text'?o.text:tr(label[o.type]))+' · '+layerName(layerFor(o))
+}
+function routePlan(p,result=null){
+ const blocks=[];let seconds=0,total=0,air=0,last={x:0,y:0};
+ function append(a,b,travel,feed,source,code='',power=null){
+  const len=a&&b?Math.hypot(b.x-a.x,b.y-a.y):0;
+  if(!code&&len<1e-8)return;
+  const speed=feed??p.speed,start=seconds,offset=total;
+  if(!Number.isFinite(speed)||speed<=0)throw Error('Ingresá límites y parámetros de trabajo válidos.');
+  seconds+=len*60/speed;total+=len;if(travel)air+=len;
+  blocks.push({a,b,len,start,end:seconds,offset,op:travel?'travel':source?.operation||'work',source,code,feed:speed,power})
+ }
+ if(result){
+  // El primer G0 fija la posición inicial. No se inventa el recorrido anterior.
+  const byBlock=new Map(result.segments.map(s=>[s.block,s]));
+  const first=result.segments[0];last=first?{x:first.x,y:p.height-first.y}:null;
+  let positioned=false;
+  result.lines.forEach((code,i)=>{
+   const s=byBlock.get(i);
+   if(!s){
+    if(/[XY]/.test(code))positioned=true;
+    const known=positioned?last:null;
+    append(known,known,true,null,null,code);return
+   }
+   last={x:s.nx,y:p.height-s.ny};
+   append({x:s.x,y:p.height-s.y},last,!s.emitting,s.feed,s.source,code,s.power)
+  })
+ }else{
+  for(const o of planned(p)){
+   const points=objectPoints(o),passes=o.settings.passes??p.passes;
+   for(let pass=1;pass<=passes;pass++){
+    const src={id:o.id,operation:o.operation,pass,passes};
+    for(const [i,point] of points.entries()){
+     append(last,point,i===0,i===0?null:o.settings.feed,src);last=point
+    }
+   }
+  }
+ }
+ const seen=new Set(),repeated=[];
+ for(const [i,b] of blocks.entries()){
+  if(!b.len||b.op==='travel'||b.source?.pass>1)continue;
+  const key=segmentKey(b.a,b.b);
+  if(!key)continue;
+  if(seen.has(key))repeated.push(i);else seen.add(key)
+ }
+ return {blocks,seconds,total,air,repeated}
+}
+function routePosition(plan,time,index){
+ const t=clamp(time,0,plan.seconds),bs=plan.blocks;
+ if(!bs.length)return null;
+ if(index===undefined){
+  let lo=0,hi=bs.length-1;
+  while(lo<hi){const mid=(lo+hi)>>1;if(bs[mid].end<=t)lo=mid+1;else hi=mid}
+  index=t===0?0:lo
+ }
+ const s=bs[index],fraction=s.end>s.start?clamp((t-s.start)/(s.end-s.start),0,1):1;
+ return {index,s,t,mm:s.offset+s.len*fraction,point:s.a?{x:s.a.x+(s.b.x-s.a.x)*fraction,y:s.a.y+(s.b.y-s.a.y)*fraction}:null}
+}
+function routeClock(seconds){
+ const n=Math.round(seconds*10);
+ return [Math.floor(n/36000),Math.floor(n/600)%60,Math.floor(n/10)%60].map(v=>String(v).padStart(2,'0')).join(':')+'.'+n%10
+}
+function routeStroke(c,s,end,scale,done){
+ if(!s.len||s.op==='travel'&&!$('routeTravel').checked)return;
+ c.strokeStyle=routeColors[s.op];c.lineWidth=(done?2.6:1.8)/scale;
+ c.setLineDash(s.op==='travel'?[7/scale,5/scale]:[]);
+ c.beginPath();c.moveTo(s.a.x,s.a.y);c.lineTo(end.x,end.y);c.stroke()
+}
+function routeBackground(r){
+ const canvas=$('routeCanvas'),bg=document.createElement('canvas');
+ bg.width=canvas.width;bg.height=canvas.height;
+ const c=bg.getContext('2d'),{width:w,height:h,piece:p}=project;
+ const scale=Math.min((bg.width-44)/w,(bg.height-44)/h);
+ const matrix=[scale,0,0,scale,(bg.width-w*scale)/2,(bg.height-h*scale)/2];
+ c.setTransform(...matrix);c.fillStyle='#192738';c.fillRect(0,0,w,h);
+ c.fillStyle='#24384a';c.fillRect(p.x,p.y,p.w,p.h);
+ c.lineWidth=1.6/scale;c.strokeStyle='#73cbac';c.setLineDash([6/scale,4/scale]);
+ if(pieceValid())c.strokeRect(p.x+p.margin,p.y+p.margin,p.w-2*p.margin,p.h-2*p.margin);
+ c.setLineDash([]);
+ if(!r.imported&&$('routeDesign').checked){
+  c.save();c.fillStyle='#c3d3e0';c.fillRect(p.x,p.y,p.w,p.h);
+  for(const o of planned())objectDraw(c,o,false);
+  c.fillStyle='#122537a6';c.fillRect(0,0,w,h);c.restore();
+  c.strokeStyle='#73cbac';if(pieceValid())c.strokeRect(p.x+p.margin,p.y+p.margin,p.w-2*p.margin,p.h-2*p.margin)
+ }
+ c.globalAlpha=.43;
+ for(const s of r.plan.blocks)routeStroke(c,s,s.b,scale,false);
+ const ink=document.createElement('canvas');ink.width=bg.width;ink.height=bg.height;
+ Object.assign(r,{bg,ink,matrix,scale,drawn:0})
+}
+function drawRoute(r,pos){
+ const {scale,matrix,ink,bg}=r,c=$('routeCanvas').getContext('2d'),paint=ink.getContext('2d');
+ if(pos.index<r.drawn){paint.setTransform(1,0,0,1,0,0);paint.clearRect(0,0,ink.width,ink.height);r.drawn=0}
+ paint.setTransform(...matrix);
+ while(r.drawn<pos.index){const s=r.plan.blocks[r.drawn++];routeStroke(paint,s,s.b,scale,true)}
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,bg.width,bg.height);c.drawImage(bg,0,0);c.drawImage(ink,0,0);
+ c.setTransform(...matrix);
+ if(pos.point){
+  routeStroke(c,pos.s,pos.point,scale,true);c.setLineDash([]);
+  c.fillStyle='#fff';c.strokeStyle='#0d2232';c.lineWidth=3/scale;
+  c.beginPath();c.arc(pos.point.x,pos.point.y,8/scale,0,Math.PI*2);c.fill();c.stroke()
+ }
+}
+function showRoute(time,index){
+ const r=routeReview;if(!r)return;
+ const pos=routePosition(r.plan,time,index);if(!pos)return;
+ const {s,t,point}=pos;r.pos=pos;
+ $('routeBlock').textContent=tr('Bloque')+' '+(pos.index+1)+' / '+r.plan.blocks.length;
+ $('routeTime').textContent=mm(pos.mm)+' mm · '+routeClock(t);
+ $('routeSeek').value=Math.round(t/r.plan.seconds*10000);
+ $('routePrev').disabled=pos.index===0&&t===0;
+ $('routeNext').disabled=pos.index===r.plan.blocks.length-1&&t===r.plan.seconds;
+ $('routePlay').textContent=tr(r.playing?'Pausar':'Reproducir');
+ const details=[tr(s.len||s.a&&/[XY]/.test(s.code)?routeLabels[s.op]:'Preparación sin movimiento')];
+ if(s.source)details.push(routeName(s.source.id),tr('Pasada')+' '+s.source.pass+'/'+s.source.passes);
+ if(point&&(s.len||/[XY]/.test(s.code)))details.push('X '+mm(point.x)+' · Y '+mm(point.y)+' mm');
+ if(s.len)details.push('F '+mm(s.feed)+(s.power!=null?' · S '+s.power:''));
+ $('routeDetail').textContent=details.join(' · ');$('routeCode').textContent=s.code;
+ drawRoute(r,pos)
+}
+function pauseReview(){
+ const r=routeReview;if(!r)return;
+ r.playing=false;r.last=null;if(r.frame!=null)cancelAnimationFrame(r.frame);r.frame=null;
+ $('routePlay').textContent=tr('Reproducir')
+}
+function closeReview(){
+ pauseReview();routeReview=null;if($('routeDialog').open)$('routeDialog').close()
+}
+function reviewTick(now){
+ const r=routeReview;if(!r?.playing)return;
+ if(r.revision!==revision||r.job&&(!jobCurrent()||r.job!==jobPrepared)){closeReview();return}
+ const next=r.pos.t+clamp(now-(r.last??now),0,200)/1000*Number($('routeRate').value);
+ r.last=now;
+ if(next>=r.plan.seconds)pauseReview();
+ showRoute(next);
+ if(r.playing)r.frame=requestAnimationFrame(reviewTick)
+}
+function stepReview(by){
+ const r=routeReview;if(!r)return;
+ pauseReview();
+ const i=by>0&&r.pos.t<r.pos.s.end?r.pos.index:clamp(r.pos.index+by,0,r.plan.blocks.length-1);
+ if(by<0&&r.pos.index===0)showRoute(0,0);
+ else showRoute(r.plan.blocks[i].end,i)
+}
+function openReview(fromJob=false){
+ if(routeReview||trialActive()||framing||mode==='run'&&running?.state==='running')return false;
+ if(fromJob&&(!jobCurrent()||jobBusy))return false;
+ const job=fromJob?jobPrepared:null,plan=routePlan(project,job?.result);
+ if(!plan.seconds)return false;
+ const imported=!!(job&&jobInput);
+ const r=routeReview={plan,revision,job,imported,playing:false};
+ $('routeSource').textContent=job?tr('G-Code validado')+' · '+job.name:tr('Diseño aproximado');
+ $('routeHint').classList.toggle('hidden',!!job);
+ $('routeDesign').disabled=imported;$('routeDesign').checked=!imported;
+ $('routeTravel').checked=true;
+ $('routeLength').textContent=mm(plan.total)+' mm';$('routeDuration').textContent=routeClock(plan.seconds);
+ $('routeAir').textContent=mm(plan.air)+' mm · G0 ≈ '+mm(project.speed)+' mm/min';
+ $('routeRepeat').textContent=tr('Segmentos repetidos')+' · '+plan.repeated.length+' →';
+ $('routeRepeat').classList.toggle('hidden',!plan.repeated.length);
+ routeBackground(r);showRoute(0);$('routeDialog').showModal();return true
+}
+$('reviewDesign').onclick=()=>openReview();
+$('routeRepeat').onclick=()=>{
+ const r=routeReview;if(!r?.plan.repeated.length)return;
+ pauseReview();
+ const i=r.plan.repeated.find(j=>j>r.pos.index)??r.plan.repeated[0];
+ showRoute(r.plan.blocks[i].end,i)
+};
+$('reviewJob').onclick=()=>openReview(true);
+$('routePrev').textContent='◀';$('routeNext').textContent='▶';
+$('routePrev').onclick=()=>stepReview(-1);$('routeNext').onclick=()=>stepReview(1);
+$('routeBack').onclick=closeReview;$('routeDialog').onclose=()=>{if(!$('routeDialog').open)closeReview()};
+for(const rate of [.25,.5,1,2,5,10,25,100]){const opt=node('option',rate+'×');opt.value=rate;$('routeRate').append(opt)}
+$('routeRate').value='1';
+$('routeSeek').oninput=e=>{pauseReview();if(routeReview)showRoute(routeReview.plan.seconds*Number(e.target.value)/10000)};
+for(const key of ['routeTravel','routeDesign'])$(key).onchange=()=>{if(routeReview){routeBackground(routeReview);showRoute(routeReview.pos.t,routeReview.pos.index)}};
+$('routePlay').onclick=()=>{
+ const r=routeReview;if(!r)return;
+ if(r.playing){pauseReview();return}
+ if(r.pos.t>=r.plan.seconds)showRoute(0);
+ r.playing=true;r.last=null;r.frame=requestAnimationFrame(reviewTick);$('routePlay').textContent=tr('Pausar')
+};
+// END simulacion (generated)
+// BEGIN smartcheck (generated)
+// Revisiones del diseño incluido. Los avisos geométricos no certifican el equipo.
+function segmentKey(a,b){
+ const p=mm(a.x)+','+mm(a.y),q=mm(b.x)+','+mm(b.y);
+ return p===q?null:p<q?p+'|'+q:q+'|'+p
+}
+function designReport(objects=planned(),raster=jobRaster,res=inputNumber('jobResolution')){
+ const issues=new Map(),seen=new Map(),boxes=[];
+ function record(title,...ids){
+  const item=issues.get(title);item.count++;for(const id of ids)item.ids.add(id)
+ }
+ for(const title of ['Fuera del área útil','Segmentos repetidos','Contornos de corte abiertos','Posible superposición de cajas','Sin píxeles grabables','Raster sin verificar'])issues.set(title,{count:0,ids:new Set()});
+ let pixels=0;
+ for(const o of objects){
+  if(!objectFits(o))record('Fuera del área útil',o.id);
+  const {w,h}=geom(o);
+  for(const b of boxes){
+   if(Math.min(o.x+w,b.x+b.w)-Math.max(o.x,b.x)>1e-6&&Math.min(o.y+h,b.y+b.h)-Math.max(o.y,b.y)>1e-6)
+    record('Posible superposición de cajas',b.id,o.id)
+  }
+  boxes.push({x:o.x,y:o.y,w,h,id:o.id});
+  if(o.operation==='cut'&&(o.type==='line'||o.type==='vector'&&!o.closed))record('Contornos de corte abiertos',o.id);
+  if(['text','image'].includes(o.type)||o.operation==='engrave'&&o.fill==='fill'&&o.type!=='line'){
+   const nx=Math.ceil(o.w/res),ny=Math.ceil(o.h/res);
+   if(!(res>=.25&&res<=2)||(pixels+=nx*ny)>TRAZAR_JOB.MAX_PIXELS){record('Raster sin verificar',o.id);continue}
+   try{
+    const mask=raster(o,nx,ny);
+    if(!mask||mask.length!==nx*ny)record('Raster sin verificar',o.id);
+    else if(!mask.some(Boolean))record('Sin píxeles grabables',o.id)
+   }catch{record('Raster sin verificar',o.id)}
+   continue
+  }
+  const points=objectPoints(o);
+  for(let i=1;i<points.length;i++){
+   const key=segmentKey(points[i-1],points[i]);if(!key)continue;
+   if(seen.has(key))record('Segmentos repetidos',seen.get(key),o.id);
+   else seen.set(key,o.id)
+  }
+ }
+ return issues
+}
+function locateIssue(id){
+ const o=project.objects.find(o=>o.id===id);
+ if(!o||!included(layerFor(o)))return false;
+ marked.clear();selected=o.id;activeLayer=layerFor(o).id;setMode('design');sync();
+ $('canvas').scrollIntoView?.({block:'nearest'});return true
+}
+let smartCache=null;
+function renderSmart(refresh=false){
+ const key=[revision,language,inputNumber('jobResolution')].join('|');
+ if(!refresh&&smartCache===key)return;
+ smartCache=key;
+ const list=$('smartList');list.replaceChildren();
+ const profile=profileById(project.machineId);
+ list.append(node('div',tr('Perfil y área nominal declarados')+' · '+(profile?profileDisplayName(profile):'—')+' · '+project.width+' × '+project.height+' mm','muted'));
+ const report=designReport();
+ for(const [title,{count,ids}] of report){
+  const row=node(count?'details':'div');
+  if(!count)row.textContent=tr(title)+' · 0';
+  else{
+   const summary=node('summary',(title==='Fuera del área útil'?'⛔ ':'⚠ ')+tr(title)+' · '+count);
+   row.append(summary);
+   for(const id of ids){
+    const btn=node('button',tr('Localizar en el editor')+' · '+routeName(id));
+    btn.onclick=()=>locateIssue(id);row.append(btn)
+   }
+  }
+  list.append(row)
+ }
+}
+$('smartVersion').textContent='2.0';
+$('jobResolution').addEventListener('change',()=>{if(mode==='check')renderSmart(true)});
+// END smartcheck (generated)
 
 new ResizeObserver(sizeCanvas).observe($('holder'));demo();sizeCanvas();restorePreference();$('languageSelect').onchange=e=>updateLanguage(e.target.value);updateLanguage(language,false);
 </script>

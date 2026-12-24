@@ -80,7 +80,7 @@ const TRAZAR_JOB=(()=>{
       const a={xmin:Math.min(x,nx),xmax:Math.max(x,nx),ymin:Math.min(y,ny),ymax:Math.max(y,ny)};
       bounds=bounds?{xmin:Math.min(bounds.xmin,a.xmin),xmax:Math.max(bounds.xmax,a.xmax),ymin:Math.min(bounds.ymin,a.ymin),ymax:Math.max(bounds.ymax,a.ymax)}:a;
      }
-     if(d>1e-7)segments.push({x,y,nx,ny,emitting});
+     if(d>1e-7)segments.push({x,y,nx,ny,emitting,block:lines.length,line:i,feed:modal===1?feed:null,power});
     }
     x=nx;y=ny;
    }
@@ -198,7 +198,7 @@ const TRAZAR_JOB=(()=>{
   if(!within(config.resolution,.25,2))err(messages.params);
   const p=config.piece;let lines=['M5 S0','G21 G90 G17 G94','M4 S0'],pixels=0;
   const push=line=>{lines.push(line);if(lines.length>MAX_LINES-1)err(messages.size)};
-  const objects=planObjects(project);
+  const objects=planObjects(project),sources=[];
   if(!objects.length)err(messages.empty);
   for(const o of objects){
    const feed=o.settings.feed??config.feed,power=o.settings.power??config.power,passes=o.settings.passes??config.passes;
@@ -217,15 +217,20 @@ const TRAZAR_JOB=(()=>{
    }else paths=[polygon(o)];
    for(let pass=0;pass<passes;pass++)for(const path of paths){
     if(path.length<2)continue;
+    const source={id:o.id,operation:o.operation,pass:pass+1,passes};
+    sources[lines.length]=source;
     push('G0 '+coord(path[0])+' S0');
     for(let j=1;j<path.length;j++){
      if(coord(path[j])===coord(path[j-1]))continue;
+     sources[lines.length]=source;
      push('G1 '+coord(path[j])+' F'+round(feed)+' S'+round(power));
     }
    }
   }
   lines.push('M5 S0');
-  return inspect(lines.join('\n'),config);
+  const result=inspect(lines.join('\n'),config);
+  for(const segment of result.segments)segment.source=sources[segment.block];
+  return result
  }
  class TrialStream{
   constructor(result){

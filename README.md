@@ -28,11 +28,25 @@ En **Diseño**, elegí **Nueva capa** para definir un nombre y una operación. L
 
 Probá [curvas.svg](tests/ejemplos/curvas.svg) y [placa.dxf](tests/ejemplos/placa.dxf). Ambos dibujos miden 50 × 30 mm al 100 %. Consultá los [formatos admitidos y límites](docs/fabricacion-v04.md#trazados-editables).
 
+## Simulación avanzada
+
+En **Simulación**, pulsá **Revisar trayectoria** para explorar el diseño sin preparar un archivo. El reproductor muestra el avance sobre la mesa, el objeto activo, la capa, la pasada y las distancias. Podés pausar, moverte por la línea de tiempo, avanzar o retroceder por bloques y cambiar la velocidad de reproducción de 0,25× a 100×.
+
+- **Diseño aproximado** usa los objetos incluidos y aproxima los rellenos, el texto y las imágenes. El avance de cada capa tiene prioridad sobre la velocidad virtual.
+- Para revisar el recorrido generado, abrí **Enviar a TRAZAR**, prepará y validá el G-Code y pulsá **Revisar trayectoria**. Usá **Mostrar diseño** para comparar los trazados con los objetos. Los movimientos sin grabado se dibujan con líneas discontinuas.
+- Al revisar G-Code importado o del historial, los segmentos activos se indican como **Trabajo**. El archivo no identifica objetos, capas ni operaciones de diseño. El tiempo estimado depende de los avances declarados y omite aceleraciones y pausas. Consultá los [criterios de simulación](docs/fabricacion-v04.md#revisión-de-trayectorias).
+
+## SmartCheck 2.0
+
+En **SmartCheck**, abrí una advertencia y pulsá **Localizar en el editor** para seleccionar el objeto. Se revisan el área útil, los segmentos repetidos, los contornos de corte abiertos, las posibles superposiciones de cajas y los objetos sin píxeles grabables. Las cajas pueden solaparse aunque los contornos no se toquen, por ejemplo cuando un texto está dentro de un marco.
+
+La revisión distingue los avisos del diseño de las condiciones que bloquean la demostración virtual. La posición física, el foco y las protecciones siguen sin comprobar. Ni el reproductor ni las confirmaciones virtuales habilitan el envío a la máquina.
+
 ## Idiomas
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 446 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 482 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
@@ -58,7 +72,7 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-48 casos de lógica, mesa y vectores, 17 de integración Web Serial simulada, 23 de localización con DOM simulado, 10 de política de escritorio, 36 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (142 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
+58 casos de lógica, mesa, vectores, simulación y SmartCheck, 17 de integración Web Serial simulada, 24 de localización con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (155 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
 
 Como comprobación adicional, ejecutá `node tests/vectores-navegador.cjs` y abrí la dirección local que imprime. La página usa los dos ejemplos en memoria y verifica escala, agrupamiento, edición, reapertura y bloqueo físico. No prueba el selector de archivos del sistema ni el hardware. Cerrá el servidor con Ctrl+C.
 ## Publicación web
