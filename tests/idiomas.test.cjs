@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),663);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),667);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
@@ -224,6 +224,16 @@ test('Los cinco idiomas muestran controles y errores de lotes sin alterar las gu
 });
 test('Mis máquinas recuerda el perfil de cada tarea tras reiniciar en los cinco idiomas',()=>{
  const s=setup(),labels=new Set();
+ s.run("$('jobModal').showModal=()=>{};openJob()");
+ assert.equal(s.el('jobCutter').value,'');
+ assert.ok(s.el('jobCutter').children.every(o=>o.value!=='virtual'));
+ s.run("$('jobPower').value=15;$('jobCutter').value='twotrees-tts10';$('jobCutter').onchange()");
+ assert.equal(s.run("jobCutter().w"),300);assert.equal(s.el('jobPower').value,'');
+ assert.equal(s.run("fleetDefault('laser').id"),'virtual');
+ assert.equal(s.run("jobPrepared={name:'placa.nc'};jobFilename()"),'twotrees-tts10-placa.gcode');
+ s.run("$('jobCutter').value='sculpfun-s10-10';$('jobCutter').onchange()");
+ assert.equal(s.run("project.width"),390);assert.equal(s.run('jobPrepared'),null);
+ s.run("openJob()");assert.equal(s.run('jobCutter()'),null);
  s.run("fleetSelect('draw');$('fleetBrand').value='Taller';$('fleetName').value='A4';$('fleetW').value=210;$('fleetH').value=297;$('fleetSave').onclick()");
  for(const lang of ['es-AR','en','pt-BR','fr','hi']){
   const t=setup(s.storage);t.choose(lang);

@@ -479,6 +479,9 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
   <section class="job-column">
    <h3>Archivo de trabajo</h3><div class="job-source" id="jobSourceLabel">Diseño actual</div>
    <div class="job-buttons"><button id="jobUseDesign">Usar diseño actual</button><button id="jobImport">Cargar G-Code</button></div>
+   <label class="field" for="jobCutter">Cortadora de destino</label>
+   <select id="jobCutter" class="wide"></select>
+   <p class="job-note">Al cambiar de máquina se ajusta la mesa del proyecto. Revisá la pieza y los parámetros antes de validar.</p>
    <div class="job-spec"><span>Máquina</span><strong id="jobProfile"></strong><span>Área nominal</span><strong id="jobArea"></strong></div>
    <h3>Parámetros de fabricación</h3>
    <p class="job-note">Ingresá valores del fabricante o de una calibración comprobada; no se copian los parámetros virtuales. El origen del archivo es abajo a la izquierda del área de trabajo.</p>
@@ -703,6 +706,10 @@ const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getConte
 // Cada frase canónica agrupa inglés, portugués de Brasil, francés e hindi.
 const LOCALE_ORDER=Object.freeze(['en','pt-BR','fr','hi']);
 const MESSAGES=Object.freeze({
+ "Cortadora de destino": ["Target laser cutter","Cortadora de destino","Découpeuse laser cible","लक्षित लेज़र कटर"],
+ "Elegir cortadora": ["Choose laser cutter","Escolher cortadora","Choisir la découpeuse","लेज़र कटर चुनें"],
+ "Descargar para la cortadora elegida": ["Download for selected laser cutter","Baixar para a cortadora escolhida","Télécharger pour la découpeuse choisie","चुने गए कटर के लिए डाउनलोड करें"],
+ "Al cambiar de máquina se ajusta la mesa del proyecto. Revisá la pieza y los parámetros antes de validar.":["Changing machines adjusts the project bed. Check the workpiece and settings before validation.","Trocar de máquina ajusta a mesa do projeto. Confira a peça e os parâmetros antes de validar.","Changer de machine adapte le plateau du projet. Vérifiez la pièce et les paramètres avant de valider.","मशीन बदलने से प्रोजेक्ट की मेज़ बदलती है। सत्यापन से पहले सामग्री और सेटिंग जाँचें।"],
  "Animar cabezal": ["Animate head","Animar cabeçote","Animer la tête","हेड की गति दिखाएँ"],
  "Mostrar ruta pendiente": ["Show remaining path","Mostrar trajeto restante","Afficher le trajet restant","बाकी मार्ग दिखाएँ"],
  "Recorrido del cabezal": ["Head path","Percurso do cabeçote","Trajet de la tête","हेड का मार्ग"],
@@ -4072,10 +4079,42 @@ function saveHistory(){
  while(next.reduce((a,x)=>a+x.code.length,0)>1500000)next.pop();
  if(writeStore(JOB_HISTORY,next)){jobHistory=next;return true}return false;
 }
+// Destino explícito por apertura. Un proyecto o historial nunca elige el equipo.
+let cutterId='';
+function jobCutter(){
+ const m=cutterId&&profileById(cutterId);
+ return m&&m.id!=='virtual'&&m.id===project.machineId&&m.w===project.width&&m.h===project.height?m:null
+}
+function renderCutter(locked){
+ const select=$('jobCutter'),empty=node('option',tr('Elegir cortadora'));
+ empty.value='';select.replaceChildren(empty);
+ for(const m of profiles()){
+  if(m.id==='virtual')continue;
+  const opt=node('option',profileDisplayName(m)+' · '+fleetArea(m));opt.value=m.id;select.append(opt)
+ }
+ if(!jobCutter())cutterId='';
+ select.value=cutterId;select.disabled=locked;
+ $('jobExport').textContent=tr(cutterId?'Descargar para la cortadora elegida':'Descargar G-Code')
+}
+$('jobCutter').onchange=()=>{
+ const id=$('jobCutter').value,m=profileById(id);
+ if(jobBusy||trialActive()){renderJob();return}
+ cutterId=m&&id!=='virtual'?id:'';
+ if(cutterId&&project.machineId!==id){
+  selectProfile(id,false);
+  for(const field of ['jobSMax','jobMaxFeed','jobFeed','jobPower'])$(field).value=''
+ }
+ uiMessage('jobExportMessage','');stopPrepared()
+};
+function jobFilename(){
+ const m=jobCutter(),name=filenameFor(jobPrepared.name);
+ return m?filenameFor(m.id+'-'+name):name
+}
 function renderJob(){
  $('jobLayerBox').classList.toggle('hidden',!!jobInput);
  $('jobLayers').textContent=jobInput?'':layerSummary(project,jobConfig());
  const state=jobTrial?.state||'ready',active=trialActive(),valid=jobCurrent(),p=jobPrepared?.result;
+ renderCutter(active||jobBusy);
  $('jobSourceLabel').textContent=jobInput?jobInput.name:tr('Diseño actual');
  $('jobProfile').textContent=profileDisplayName(profileById(project.machineId)||documentedProfiles[0]);
  $('jobArea').textContent=project.width+' × '+project.height+' mm';
@@ -4130,7 +4169,7 @@ function beginTrial(){
  if(!jobCurrent()||trialActive())return false;
  jobTrial=new TRAZAR_JOB.TrialStream(jobPrepared.result);jobGeneration++;jobTrial.start();renderJob();jobTimer=setTimeout(trialTick,55);return true;
 }
-function openJob(){renderJob();$('jobModal').showModal()}
+function openJob(){cutterId='';renderJob();$('jobModal').showModal()}
 function closeJob(){if(trialActive()){jobTrial.cancel();clearTimeout(jobTimer);jobGeneration++}renderJob();$('jobModal').close()}
 $('sendToTrazar').onclick=openJob;$('sendFromSimulation').onclick=openJob;
 $('closeJob').onclick=closeJob;
@@ -4148,7 +4187,7 @@ $('jobFile').onchange=async e=>{
  finally{if(token===jobGeneration){jobBusy=false;renderJob()}}
 };
 $('jobPrepare').onclick=prepareJob;
-$('jobExport').onclick=()=>{if(!jobCurrent()||trialActive())return;download(new Blob([jobPrepared.result.code],{type:'text/plain;charset=utf-8'}),filenameFor(jobPrepared.name));saveHistory();renderJob();uiMessage('jobExportMessage','G-Code descargado. Revisá los parámetros y el origen antes de usarlo.')};
+$('jobExport').onclick=()=>{if(!jobCurrent()||trialActive()||jobBusy||cutterId&&!jobCutter())return;download(new Blob([jobPrepared.result.code],{type:'text/plain;charset=utf-8'}),jobFilename());saveHistory();renderJob();uiMessage('jobExportMessage','G-Code descargado. Revisá los parámetros y el origen antes de usarlo.')};
 $('jobRunTrial').onclick=beginTrial;
 $('jobPauseTrial').onclick=()=>{
  if(jobTrial?.state==='running'){jobTrial.pause();clearTimeout(jobTimer)}
@@ -4158,7 +4197,7 @@ $('jobPauseTrial').onclick=()=>{
 $('jobCancelTrial').onclick=()=>{if(jobTrial){jobTrial.cancel();clearTimeout(jobTimer);jobGeneration++;renderJob()}};
 $('jobLoadHistory').onclick=()=>{
  const v=$('jobHistory').value;if(v===''||trialActive())return;const h=jobHistory[Number(v)];if(!h)return;
- jobInput={name:h.name,code:h.code};for(const [id,key] of [['jobSMax','sMax'],['jobMaxFeed','maxFeed'],['jobFeed','feed'],['jobPower','power'],['jobPasses','passes'],['jobResolution','resolution']])$(id).value=Number.isFinite(h.config[key])?h.config[key]:'';
+ cutterId='';jobInput={name:h.name,code:h.code};for(const [id,key] of [['jobSMax','sMax'],['jobMaxFeed','maxFeed'],['jobFeed','feed'],['jobPower','power'],['jobPasses','passes'],['jobResolution','resolution']])$(id).value=Number.isFinite(h.config[key])?h.config[key]:'';
  stopPrepared();uiMessage('jobExportMessage','Trabajo recuperado. Verificá límites y parámetros nuevamente.');
 };
 $('jobClearHistory').onclick=()=>{if(writeStore(JOB_HISTORY,[])){jobHistory=[];renderJob()}};

@@ -99,6 +99,12 @@ La web y Windows tienen almacenamientos separados. Para trasladar fichas, usá *
 
 Se admiten hasta 200 fichas y 2 400 000 caracteres de JSON, sujetos al espacio disponible. Las fotos PNG, JPEG o WebP de hasta 6 MB y 30 megapíxeles se convierten en miniaturas JPEG de hasta 480 píxeles por lado. Los proyectos `.lasear` conservan su formato anterior y no incluyen las fotos, notas, resultados ni parámetros de la biblioteca.
 
+## Elegir la cortadora del trabajo
+
+En **Enviar a TRAZAR → Cortadora de destino**, elegí el modelo del catálogo o un láser personalizado de **Mis máquinas**. La selección actualiza la mesa del proyecto sin cambiar la máquina predeterminada del inicio. Al cambiar de perfil se vacían límites, avance y potencia globales. Revisá también las capas y la pieza antes de volver a validar. El archivo descargado lleva el identificador de la cortadora. Sin selección explícita sigue disponible la descarga genérica para revisión.
+
+La elección no identifica el dispositivo USB. El archivo requiere un controlador externo compatible. TRAZAR no transmite movimientos ni activa la emisión.
+
 ## Simulación avanzada
 
 En **Simulación**, **Animar cabezal** inicia el recorrido. La flecha señala el sentido de avance y el trazo de color queda visible hasta la posición actual. La línea discontinua indica traslados sin grabado. Activá **Mostrar ruta pendiente** para ver también el camino futuro atenuado. Al retroceder se borra el tramo posterior. El porcentaje mide distancia recorrida.
@@ -123,7 +129,7 @@ La revisión distingue los avisos del diseño de las condiciones que bloquean la
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 663 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 667 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.

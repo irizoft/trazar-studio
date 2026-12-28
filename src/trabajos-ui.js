@@ -46,10 +46,42 @@ function saveHistory(){
  while(next.reduce((a,x)=>a+x.code.length,0)>1500000)next.pop();
  if(writeStore(JOB_HISTORY,next)){jobHistory=next;return true}return false;
 }
+// Destino explícito por apertura. Un proyecto o historial nunca elige el equipo.
+let cutterId='';
+function jobCutter(){
+ const m=cutterId&&profileById(cutterId);
+ return m&&m.id!=='virtual'&&m.id===project.machineId&&m.w===project.width&&m.h===project.height?m:null
+}
+function renderCutter(locked){
+ const select=$('jobCutter'),empty=node('option',tr('Elegir cortadora'));
+ empty.value='';select.replaceChildren(empty);
+ for(const m of profiles()){
+  if(m.id==='virtual')continue;
+  const opt=node('option',profileDisplayName(m)+' · '+fleetArea(m));opt.value=m.id;select.append(opt)
+ }
+ if(!jobCutter())cutterId='';
+ select.value=cutterId;select.disabled=locked;
+ $('jobExport').textContent=tr(cutterId?'Descargar para la cortadora elegida':'Descargar G-Code')
+}
+$('jobCutter').onchange=()=>{
+ const id=$('jobCutter').value,m=profileById(id);
+ if(jobBusy||trialActive()){renderJob();return}
+ cutterId=m&&id!=='virtual'?id:'';
+ if(cutterId&&project.machineId!==id){
+  selectProfile(id,false);
+  for(const field of ['jobSMax','jobMaxFeed','jobFeed','jobPower'])$(field).value=''
+ }
+ uiMessage('jobExportMessage','');stopPrepared()
+};
+function jobFilename(){
+ const m=jobCutter(),name=filenameFor(jobPrepared.name);
+ return m?filenameFor(m.id+'-'+name):name
+}
 function renderJob(){
  $('jobLayerBox').classList.toggle('hidden',!!jobInput);
  $('jobLayers').textContent=jobInput?'':layerSummary(project,jobConfig());
  const state=jobTrial?.state||'ready',active=trialActive(),valid=jobCurrent(),p=jobPrepared?.result;
+ renderCutter(active||jobBusy);
  $('jobSourceLabel').textContent=jobInput?jobInput.name:tr('Diseño actual');
  $('jobProfile').textContent=profileDisplayName(profileById(project.machineId)||documentedProfiles[0]);
  $('jobArea').textContent=project.width+' × '+project.height+' mm';
@@ -104,7 +136,7 @@ function beginTrial(){
  if(!jobCurrent()||trialActive())return false;
  jobTrial=new TRAZAR_JOB.TrialStream(jobPrepared.result);jobGeneration++;jobTrial.start();renderJob();jobTimer=setTimeout(trialTick,55);return true;
 }
-function openJob(){renderJob();$('jobModal').showModal()}
+function openJob(){cutterId='';renderJob();$('jobModal').showModal()}
 function closeJob(){if(trialActive()){jobTrial.cancel();clearTimeout(jobTimer);jobGeneration++}renderJob();$('jobModal').close()}
 $('sendToTrazar').onclick=openJob;$('sendFromSimulation').onclick=openJob;
 $('closeJob').onclick=closeJob;
@@ -122,7 +154,7 @@ $('jobFile').onchange=async e=>{
  finally{if(token===jobGeneration){jobBusy=false;renderJob()}}
 };
 $('jobPrepare').onclick=prepareJob;
-$('jobExport').onclick=()=>{if(!jobCurrent()||trialActive())return;download(new Blob([jobPrepared.result.code],{type:'text/plain;charset=utf-8'}),filenameFor(jobPrepared.name));saveHistory();renderJob();uiMessage('jobExportMessage','G-Code descargado. Revisá los parámetros y el origen antes de usarlo.')};
+$('jobExport').onclick=()=>{if(!jobCurrent()||trialActive()||jobBusy||cutterId&&!jobCutter())return;download(new Blob([jobPrepared.result.code],{type:'text/plain;charset=utf-8'}),jobFilename());saveHistory();renderJob();uiMessage('jobExportMessage','G-Code descargado. Revisá los parámetros y el origen antes de usarlo.')};
 $('jobRunTrial').onclick=beginTrial;
 $('jobPauseTrial').onclick=()=>{
  if(jobTrial?.state==='running'){jobTrial.pause();clearTimeout(jobTimer)}
@@ -132,7 +164,7 @@ $('jobPauseTrial').onclick=()=>{
 $('jobCancelTrial').onclick=()=>{if(jobTrial){jobTrial.cancel();clearTimeout(jobTimer);jobGeneration++;renderJob()}};
 $('jobLoadHistory').onclick=()=>{
  const v=$('jobHistory').value;if(v===''||trialActive())return;const h=jobHistory[Number(v)];if(!h)return;
- jobInput={name:h.name,code:h.code};for(const [id,key] of [['jobSMax','sMax'],['jobMaxFeed','maxFeed'],['jobFeed','feed'],['jobPower','power'],['jobPasses','passes'],['jobResolution','resolution']])$(id).value=Number.isFinite(h.config[key])?h.config[key]:'';
+ cutterId='';jobInput={name:h.name,code:h.code};for(const [id,key] of [['jobSMax','sMax'],['jobMaxFeed','maxFeed'],['jobFeed','feed'],['jobPower','power'],['jobPasses','passes'],['jobResolution','resolution']])$(id).value=Number.isFinite(h.config[key])?h.config[key]:'';
  stopPrepared();uiMessage('jobExportMessage','Trabajo recuperado. Verificá límites y parámetros nuevamente.');
 };
 $('jobClearHistory').onclick=()=>{if(writeStore(JOB_HISTORY,[])){jobHistory=[];renderJob()}};
