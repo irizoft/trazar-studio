@@ -1,5 +1,17 @@
 # TRAZAR STUDIO v0.4.1
-Software argentino de diseño, simulación y preparación de trabajos láser. Aplicación web estática original en desarrollo.
+Software argentino de diseño y preparación de trabajos láser, fresado CNC y dibujo. La web y la aplicación de Windows comparten el mismo editor.
+
+## Inicio y últimos trabajos
+
+Elegí una herramienta para empezar en blanco o abrí un trabajo de la lista común. **Ejemplo láser** carga el diseño de demostración. Podés editar el nombre de cada trabajo.
+
+- **CNC láser** conserva el editor, los materiales, las capas, SmartCheck y la simulación. Los proyectos usan el formato `.lasear`.
+- **Router CNC** calcula el recorrido del centro de la fresa sobre cada trazo. Indicá diámetro, profundidad total y máximo por pasada. La vista de trayectorias muestra las profundidades y los traslados en línea discontinua. Las distancias corresponden al plano XY y excluyen los movimientos verticales.
+- **Dibujo** permite usar líneas, rectángulos, elipses y mano alzada con un color y un grosor por trabajo. La vista de trayectorias separa el recorrido con la punta apoyada de los traslados.
+
+Router y dibujo usan una mesa virtual de 300 × 200 mm con cuadrícula de 10 mm. Arrastrá para trazar. **Guardar** descarga un archivo editable `.trazar` que podés recuperar con **Abrir archivo**. **Exportar SVG** descarga la geometría a escala si el ancho completo del trazo entra en la mesa. El SVG no contiene las profundidades ni los traslados. Estos dos modos no generan G-Code ni controlan motores.
+
+El inicio conserva hasta 12 proyectos editables en el almacenamiento de esta instalación o navegador. Se actualizan al guardar o volver a **Inicio**. Al cerrar la página también se intenta guardar, sin garantía si se interrumpe el proceso o se agota el espacio. Descargá los trabajos importantes. El historial incorpora además el proyecto local anterior y los trabajos de G-Code del láser, que deben volver a verificarse. Quitar una copia del inicio no elimina archivos descargados.
 
 **Estado:** prototipo v0.4. El piloto USB es exclusivamente de diagnóstico GRBL de solo lectura; no ejecuta trabajos físicos ni verifica la posición real de una pieza. No sustituye las protecciones de la máquina ni las indicaciones del fabricante.
 
@@ -28,6 +40,25 @@ En **Diseño**, elegí **Nueva capa** para definir un nombre y una operación. L
 
 Probá [curvas.svg](tests/ejemplos/curvas.svg) y [placa.dxf](tests/ejemplos/placa.dxf). Ambos dibujos miden 50 × 30 mm al 100 %. Consultá los [formatos admitidos y límites](docs/fabricacion-v04.md#trazados-editables).
 
+## Biblioteca de materiales
+
+En **Diseño** o **Simulación**, abrí **Biblioteca de materiales** debajo de las muestras de color. Elegí **Nueva ficha** o empezá con una plantilla visual de madera, MDF, pizarra o anodizado. Las plantillas no traen valores de potencia, avance ni pasadas.
+
+Registrá el nombre del material, el espesor en milímetros, el fabricante, la máquina, el módulo y la operación. Podés agregar notas y una foto. Buscá por nombre, fabricante o módulo y filtrá por máquina, operación y estado.
+
+| Estado | Qué significa |
+| --- | --- |
+| Sin comprobar | Ficha inicial, sin evidencia requerida. |
+| Referencia documental | Requiere identificar la fuente. |
+| Configuración declarada | Requiere al menos un valor de avance F, potencia S o pasadas. |
+| Resultado registrado por el usuario | Requiere describir el resultado, incluso si la prueba salió mal. |
+
+**Guardar ficha** solo modifica la biblioteca local. **Duplicar** permite registrar otra prueba sin copiar el resultado, la foto ni el estado anterior. **Usar apariencia en simulación** conserva en el proyecto una descripción y el aspecto elegido. Cambiar la apariencia invalida la revisión virtual anterior y se puede deshacer. La máquina, el área, los parámetros de las capas y el G-Code se mantienen. Ningún estado acredita que una combinación de material y máquina sea segura.
+
+La web y Windows tienen almacenamientos separados. Para trasladar fichas, usá **Exportar biblioteca** y luego **Importar biblioteca** en el destino. La copia JSON incluye notas y fotos. La importación agrega las fichas distintas y omite las idénticas. Una ficha modificada se conserva como una variante. La biblioteca no se sincroniza automáticamente y se puede perder al borrar los datos locales.
+
+Se admiten hasta 200 fichas y 2 400 000 caracteres de JSON, sujetos al espacio disponible. Las fotos PNG, JPEG o WebP de hasta 6 MB y 30 megapíxeles se convierten en miniaturas JPEG de hasta 480 píxeles por lado. Los proyectos `.lasear` conservan su formato anterior y no incluyen las fotos, notas, resultados ni parámetros de la biblioteca.
+
 ## Simulación avanzada
 
 En **Simulación**, pulsá **Revisar trayectoria** para explorar el diseño sin preparar un archivo. El reproductor muestra el avance sobre la mesa, el objeto activo, la capa, la pasada y las distancias. Podés pausar, moverte por la línea de tiempo, avanzar o retroceder por bloques y cambiar la velocidad de reproducción de 0,25× a 100×.
@@ -46,7 +77,7 @@ La revisión distingue los avisos del diseño de las condiciones que bloquean la
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 482 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 563 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
@@ -72,7 +103,9 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-58 casos de lógica, mesa, vectores, simulación y SmartCheck, 17 de integración Web Serial simulada, 24 de localización con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (155 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
+82 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router y dibujo, 17 de integración Web Serial simulada, 25 de localización con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (180 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
+
+Para comprobar las fotos y los respaldos en un navegador, ejecutá `node tests/materiales-navegador.cjs` y abrí la dirección local que imprime. Usa una imagen sintética y requiere una biblioteca vacía en ese origen. Verifica la miniatura, el guardado, la importación repetida y el rechazo de una imagen dañada. Cerrá el servidor con Ctrl+C.
 
 Como comprobación adicional, ejecutá `node tests/vectores-navegador.cjs` y abrí la dirección local que imprime. La página usa los dos ejemplos en memoria y verifica escala, agrupamiento, edición, reapertura y bloqueo físico. No prueba el selector de archivos del sistema ni el hardware. Cerrá el servidor con Ctrl+C.
 ## Publicación web

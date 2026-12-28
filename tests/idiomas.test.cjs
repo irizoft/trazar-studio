@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),482);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),563);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
@@ -110,6 +110,19 @@ for(const x of languages){
   s.run("status('Configuración virtual aprobada · revisión 42')");assert.equal(s.el('status').textContent,x.revision);s.choose('es-AR');assert.equal(s.el('status').textContent,'Configuración virtual aprobada · revisión 42');
  });
 }
+test('Los cinco idiomas conservan las fichas, sus valores y la máquina seleccionada',()=>{
+ const s=setup(),states=new Set();
+ s.run("Object.assign($('materialDialog'),{showModal(){this.open=true}});materialOpen();materialField('name').value='Madera';materialField('notes').value='Texto original';materialField('state').value='recorded';materialField('result').value='Muestra A';materialSave()");
+ const raw=s.run('materialRaw'),before=s.run('snap()');
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  s.choose(lang);states.add(s.el('matEvidence').textContent);
+  assert.equal(s.run('materialRaw'),raw);assert.equal(s.run('snap()'),before);
+  assert.equal(s.el('mat-notes').value,'Texto original');assert.equal(s.el('mat-name').value,'Madera');
+  assert.equal(s.el('mat-machine').value,'virtual');assert.ok(flatten(s.el('matList')).includes('Madera'));
+  assert.ok(s.run("serialPort===null&&$('jobPhysical').disabled"));
+ }
+ assert.equal(states.size,5);
+});
 test('SmartCheck y el recorrido se traducen sin aprobar ni cambiar el proyecto',()=>{
  const s=setup(),titles=new Set(),warnings=new Set();
  s.run("add('line',{operation:'cut'});setMode('check')");

@@ -131,10 +131,114 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
 #smartPhysical{border-left:3px solid #7790a4;padding:8px 10px;margin:10px 0;background:#202b37}
 #reviewDesign,#reviewJob{margin:8px 0;border-color:#4494bb;color:#a6defb}
 @media(max-width:730px){.routeLayout{grid-template-columns:1fr}.routeSide p{margin:5px 0}#routeDialog{padding:12px}.routeButtons{gap:4px}.routeButtons .primary{min-width:90px}}
+#matOpen{margin-top:10px;border-color:#4494bb;color:#a6defb}
+#materialInfo,.matNote{font-size:13px;line-height:1.45;overflow-wrap:anywhere;color:#ffd09b}
+#materialInfo:not(:empty),.matNote:not(:empty){margin:8px 0}
+#materialDialog{width:min(1030px,96vw);overflow:hidden}
+#materialDialog[open]{display:flex;flex-direction:column}
+#materialDialog h2{font-size:19px;margin:0}
+#materialDialog h3{margin:14px 0 8px;font-size:12px}
+#materialDialog p{margin:7px 0;line-height:1.4;font-size:12px}
+#materialDialog button{white-space:normal;overflow-wrap:anywhere}
+.matHead,.matFoot,.matImage{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#materialDialog>.matHead,.matFoot{padding:13px 18px;background:#1d2a37}
+.matBody{display:grid;grid-template-columns:minmax(265px,32%) minmax(0,1fr);min-height:0}
+.matBrowse,#matEditor{overflow:auto;min-width:0;padding:16px 18px}
+.matBrowse{background:#111922;border-right:1px solid var(--edge);display:flex;flex-direction:column}
+.matBrowse>*{flex-shrink:0}
+#materialDialog .matBrowse select{font-size:13px}
+#materialDialog .matBrowse .pair{margin-top:auto}
+#matEditor{scroll-margin:8px}
+#materialDialog .matBrowse button.selected{border-color:#77c8ff;background:#173650}
+#materialDialog .matBrowse .matRow b{line-height:1.4}
+#matTemplates,.matGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+#matTemplates button{text-align:left;font-size:13px}
+.matChip{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:7px;vertical-align:-1px;border:1px solid #ffffff33}
+#matCount{float:right;color:#a9c9d9}
+#materialDialog select,#materialDialog input:not([type=file]),#materialDialog textarea{display:block;min-width:0;width:100%;margin-top:4px;border:1px solid #354556;background:#0f171f;border-radius:6px;color:var(--ink);padding:8px;font:14px system-ui}
+#materialDialog textarea{resize:vertical}
+#materialDialog [hidden]{display:none!important}
+#materialDialog label{display:block;font-size:13px;min-width:0;color:#c6d4e0}
+#matEditor>.matHead,#matEditor>.matGrid{margin-bottom:12px}
+.matState{display:block;font-size:12px;font-weight:600;color:#b6c5d0}
+.matState:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:currentColor}
+.matState.document{color:#79c6ff}.matState.declared{color:#ffd28b}.matState.recorded{color:#80dfb8}
+#matList{margin:12px 0;overflow:auto;min-height:95px;flex:1 1 175px}
+.matRow{display:block;width:100%;margin:0 0 6px;text-align:left;padding:10px;line-height:1.4;font-size:14px}
+.matRow small{display:block;margin-top:4px}
+.matParams{background:#1c2c39;margin:12px 0;padding:10px 12px;border-radius:8px}
+.matParams .matGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#materialDialog .matParams h3,#materialDialog .matImage h3{margin-top:0}
+.matImage{justify-content:flex-start}.matImage img{width:100px;height:80px;object-fit:contain;border-radius:7px;background:#101720}
+#matMessage{flex:1;min-width:130px;color:#ffd29a;font-size:13px}
+@media(max-width:760px){.matBody{display:block;overflow:auto}.matBrowse,#matEditor{overflow:visible}.matBrowse{border-bottom:1px solid var(--edge)}#matList{max-height:175px}.matFoot{padding:8px}.matFoot button{flex:1;font-size:12px}#matMessage:empty{display:none}}
+@media(max-width:450px){.matGrid,.matParams .matGrid{grid-template-columns:1fr}}
+
+body:has(#hub:not(.hidden)),body:has(#sketch:not(.hidden)){overflow:auto}
+body:has(#hub:not(.hidden))> :is(header,main,footer),body:has(#sketch:not(.hidden))> :is(header,main,footer){display:none}
+.hubTop,.recentTop,.recentRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hubTop{padding:14px 4%;border-bottom:1px solid var(--edge);background:#141b25}
+.hubTop select,.recentTop h2,#skTitle{margin-right:auto}
+#hubLang{margin:0 0 0 auto}
+.hubInner{max-width:1080px;margin:auto;padding:clamp(24px,6vh,70px) 24px}
+.hubInner h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 24px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.laser{--accent:#71cbff}.router{--accent:#ffc07c}.draw{--accent:#8fdfbc}
+.choices button{white-space:normal;display:flex;align-items:flex-start;flex-direction:column;position:relative;text-align:left;padding:24px;border-radius:16px;background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent 72%),#171e28}
+.choices button:hover,.choices button:focus-visible{border-color:var(--accent);background-color:#222d39}
+.choices button:after{content:'↗';position:absolute;right:20px;top:16px;color:var(--accent);font-size:24px}
+.choices svg{width:100px;height:74px;stroke:var(--accent);stroke-width:2.7;fill:none;stroke-linecap:round;stroke-linejoin:round;margin:0 0 18px -12px}
+.choices strong{font-size:22px;margin-bottom:5px}
+.choices span,.skPaper,#recentList{color:var(--soft);font-size:14px}
+.recentTop{margin:38px 0 14px}.recentTop h2{font-size:21px;margin:0 auto 0 0}
+.recentTop button,.recentRow button{font-size:14px}
+#recentList{border:1px solid var(--edge);border-radius:12px;background:var(--panel);overflow:hidden}
+#recentList p{text-align:center;padding:20px}
+.recentRow{padding:6px 14px;border-bottom:1px solid var(--edge)}
+.recentRow:last-child{border:0}
+.recentRow button:first-child{flex:1;display:grid;grid-template-columns:125px 1fr auto;align-items:center;gap:10px;min-width:0;text-align:left;border:0;background:transparent;padding:12px 0}
+.recentRow strong{overflow:hidden;text-overflow:ellipsis}.recentRow button:hover strong{color:var(--blue)}
+.recentRow span{color:var(--accent)}.recentRow time{color:var(--soft);font-size:13px}
+.skLayout{display:grid;grid-template-columns:275px 1fr}.skControls{padding:20px;background:var(--panel);font-size:14px}
+.skControls label{display:block;margin:18px 0}.skControls input:not([type=checkbox]){display:block;margin-top:5px;width:100%;min-height:38px}
+.skButtons{display:grid;grid-template-columns:1fr 1fr;gap:6px}.skButtons button{white-space:normal}
+#skStats{white-space:pre-line;line-height:1.9;margin:20px 0;color:var(--blue)}
+.skPaper{text-align:center;padding:18px;min-width:0}#skCanvas{display:block;width:min(100%,110vh);height:auto;margin:12px auto;background:white;cursor:crosshair;touch-action:none}
+header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;padding-block:8px}
+@media(max-width:730px){.choices,.skLayout{grid-template-columns:1fr}.choices button{padding:15px 40px 15px 86px}.choices svg{position:absolute;left:20px;top:12px;width:70px;height:60px}.choices strong{font-size:18px}.choices{gap:10px}.recentRow button:first-child{grid-template-columns:1fr;gap:2px}.skPaper{grid-row:1}.skButtons{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
+<section id="hub">
+ <div class="hubTop"><div class="brand"><img class="mark" id="hubLogo" alt=""><h1>TRAZAR <span>STUDIO</span></h1></div><select id="hubLang" aria-label="Idioma"></select></div>
+ <div class="hubInner">
+  <h2>¿Qué querés hacer hoy?</h2>
+  <div class="choices">
+   <button id="startlaser" class="laser"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M42 8h36v19H42z M46 27l8 12h12l8-12 M60 39v22 M22 68l12-7h52l12 7-12 7H34z M47 49l6 6m20-6-6 6M40 56l9 3m31-3-9 3"/></svg><strong>CNC láser</strong><span>Corte y grabado sobre materiales</span></button>
+   <button id="startrouter" class="router"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M43 7h34v21H43z M48 28v9h24v-9 M55 37v26h10V37 M55 48l10-7m-10 16 10-7 M18 55h28v11h28V55h28v20H18z M38 48l5 2m39-6-5 5"/></svg><strong>Router CNC</strong><span>Fresado por trayectorias y pasadas</span></button>
+   <button id="startdraw" class="draw"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M46 51l7-17L83 4l13 13-30 30-20 4 7-17 13 13 M77 10l13 13 M40 53C-5 67 41 83 60 68S107 52 95 73"/></svg><strong>Dibujo</strong><span>Trazos libres y figuras para plotter</span></button>
+  </div>
+  <div class="recentTop"><h2>Últimos trabajos</h2><button id="hubExample">Ejemplo láser</button><button id="hubOpen">Abrir archivo</button></div>
+  <div id="recentList"></div>
+ </div>
+</section>
+<section id="sketch" class="hidden">
+ <div class="hubTop"><button id="skHome">Inicio</button><strong id="skTool"></strong><input id="skTitle" maxlength="60" aria-label="Nombre del trabajo"><button id="skSave">Guardar</button><button id="skSvg" class="primary">Exportar SVG</button></div>
+ <div class="skLayout">
+  <div class="skControls">
+   <div class="skButtons"><button id="skFree">Mano alzada</button><button id="skLine">Línea</button><button id="skRect">Rectángulo</button><button id="skOval">Elipse</button><button id="skUndo" title="Deshacer Ctrl+Z">↶</button><button id="skRedo" title="Rehacer Ctrl+Y">↷</button></div>
+   <div id="skMill"><label>Diámetro de fresa (mm)<input id="skBit" type="number" min="0.1" max="50" step="any"></label><label>Profundidad total (mm)<input id="skDepth" type="number" min="0.1" max="100" step="any"></label><label>Máximo por pasada (mm)<input id="skStep" type="number" min="0.1" max="100" step="any"></label></div>
+   <div id="skPen"><label>Grosor de trazo (mm)<input id="skWidth" type="number" min="0.1" max="20" step="any"></label><label>Tinta<input id="skInk" type="color"></label></div>
+   <label><input id="skPreview" type="checkbox"> Vista de trayectorias</label>
+   <div id="skStats" aria-live="polite"></div>
+   <div class="muted">Vista previa sin movimiento físico</div>
+  </div>
+  <div class="skPaper"><div>Arrastrá sobre la mesa para dibujar.</div><canvas id="skCanvas" width="1500" height="1000" aria-label="Vista de trayectorias"></canvas><div id="skPosition"></div></div>
+ </div>
+</section>
+<input type="file" hidden id="hubFile" accept=".lasear,.laserAR,.trazar,.json,application/json">
 <header>
+ <button id="laserHome">Inicio</button>
  <div class="brand"><img class="mark" alt="" aria-hidden="true" src="data:image/png;base64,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"><div><h1>TRAZAR <span>STUDIO</span></h1><div class="subtitle" id="editionLabel">Versión 0.4.1 · Web</div></div></div>
  <div class="badge">● Modo virtual</div>
  <label class="language-control" for="languageSelect"><span>Idioma</span><select id="languageSelect" aria-label="Idioma"><option value="es-AR" lang="es-AR">Castellano (Argentina)</option><option value="en" lang="en">English</option><option value="pt-BR" lang="pt-BR">Português (Brasil)</option><option value="fr" lang="fr">Français</option><option value="hi" lang="hi">हिन्दी</option></select></label>
@@ -178,7 +282,7 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
    <button id="checkMode" class="step"><span class="stepnum">3</span> SmartCheck</button>
    <button id="runMode" class="step" disabled><span class="stepnum">4</span> Ejecución</button>
  </nav>
- <div class="stagecard"><div><strong id="stageTitle">Editor de diseños</strong><p id="stageDetail">Área virtual de 400 × 400 mm</p></div><span class="statepill" id="workState">Sin verificar</span><button id="resetView" title="Ajustar lienzo">Ajustar</button></div>
+ <div class="stagecard"><div><input id="laserTitle" maxlength="60" aria-label="Nombre del trabajo" style="width:135px"><strong id="stageTitle">Editor de diseños</strong><p id="stageDetail">Área virtual de 400 × 400 mm</p></div><span class="statepill" id="workState">Sin verificar</span><button id="resetView" title="Ajustar lienzo">Ajustar</button></div>
  <div id="deskTools" role="group" aria-label="Mesa virtual">
  <label for="deskGrid">Cuadrícula (mm)</label><select id="deskGrid"><option value="0">Sin cuadrícula</option><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option></select>
  <label><input type="checkbox" id="deskRulers" checked> Reglas</label>
@@ -208,7 +312,7 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
  <button class="swatch" data-material="mdf"><i class="sample" style="background:#b78c61"></i> MDF</button>
  <button class="swatch" data-material="slate"><i class="sample" style="background:#454d53"></i> Pizarra</button>
  <button class="swatch" data-material="metal"><i class="sample" style="background:#262b30"></i> Anodizado</button>
- </div></section>
+ </div><button class="wide" id="matOpen">Biblioteca de materiales</button><div id="materialInfo"></div></section>
  <section class="group"><h3>Parámetros virtuales</h3>
  <div class="range"><div class="sliderhead"><label for="power">Potencia</label><output id="powerOut">45%</output></div><input id="power" type="range" min="5" max="100" value="45" step="5"></div>
  <div class="range"><div class="sliderhead"><label for="speed">Velocidad</label><output id="speedOut">2000 mm/min</output></div><input id="speed" type="range" min="500" max="6000" value="2000" step="100"></div>
@@ -322,6 +426,51 @@ details.local-actions{border:1px solid #354655;padding:10px;border-radius:7px;ma
 <input id="svgFile" type="file" accept=".svg,image/svg+xml" hidden>
 <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
 <input type="file" id="vectorFile" accept=".svg,.dxf" hidden>
+<dialog id="materialDialog" aria-labelledby="matTitle">
+ <div class="matHead"><h2 id="matTitle">Biblioteca de materiales</h2><button id="matClose">Cerrar</button></div>
+ <div class="matBody">
+  <section class="matBrowse">
+   <button class="wide primary" id="matNew">Nueva ficha</button>
+   <h3>Plantillas</h3><div id="matTemplates"></div>
+   <h3>Mis fichas <span id="matCount"></span></h3>
+   <input type="search" id="matSearch" placeholder="Buscar material, fabricante o módulo" aria-label="Buscar material, fabricante o módulo">
+   <select id="matMachineFilter" aria-label="Todas las máquinas"></select>
+   <div><select id="matOpFilter" aria-label="Todas las operaciones"></select><select id="matStateFilter" aria-label="Todos los estados"></select></div>
+   <div id="matList"></div>
+   <div class="pair"><button id="matExport">Exportar biblioteca</button><button id="matImport">Importar biblioteca</button></div>
+   <p class="muted">Guardado local. La copia JSON incluye las notas y las fotos.</p>
+   <input type="file" id="matFile" accept=".json,application/json" hidden>
+  </section>
+  <section id="matEditor">
+   <div class="matHead"><span id="matEvidence"></span><div><button id="matCopy">Duplicar</button> <button id="matDelete" class="danger">Eliminar ficha</button></div></div>
+   <div class="matGrid">
+    <label>Nombre del material<input id="mat-name" maxlength="80" required></label>
+    <label>Espesor (mm)<input id="mat-thickness" type="number" min="0.001" max="2000" step="any"></label>
+    <label>Fabricante<input id="mat-maker" maxlength="80"></label>
+    <label><i class="matChip" id="matLook"></i>Aspecto en la simulación<select id="mat-look"></select></label>
+    <label>Máquina<select id="mat-machine"></select></label>
+    <label>Módulo láser<input id="mat-module" maxlength="100"></label>
+    <label>Operación<select id="mat-op"></select></label>
+    <label>Estado de la ficha<select id="mat-state"></select></label>
+   </div>
+   <div class="matNote" id="matMismatch"></div>
+   <label>Fuente o documento<input id="mat-source" maxlength="300"></label>
+   <div class="matParams"><h3>Parámetros declarados</h3>
+    <div class="matGrid"><label>Avance F (mm/min)<input type="number" min="1" max="100000" step="any" id="mat-feed"></label>
+    <label>Potencia S<input type="number" min="0" max="100000" step="any" id="mat-power"></label>
+    <label>Pasadas<input type="number" min="1" max="5" step="1" id="mat-passes"></label></div>
+    <p class="muted">Solo para consulta. Estos valores no se aplican al trabajo ni verifican la seguridad.</p>
+   </div>
+   <div class="matGrid"><label>Resultado de la prueba<textarea id="mat-result" maxlength="500" rows="3"></textarea></label>
+   <label>Notas personales<textarea id="mat-notes" maxlength="1200" rows="3"></textarea></label></div>
+   <div class="matImage"><img id="matPhoto" class="hidden" alt="" aria-label="Foto del resultado"><div><h3>Foto del resultado</h3>
+    <button id="matChoose">Adjuntar foto</button> <button id="matRemove">Quitar foto</button>
+    <p class="muted">Solo se guarda una miniatura local.</p></div></div>
+   <input type="file" hidden id="matImageFile" accept="image/png,image/jpeg,image/webp">
+  </section>
+ </div>
+ <div class="matFoot"><div id="matMessage" role="status" aria-live="polite"></div><button id="matApply">Usar apariencia en simulación</button><button id="matSave" class="primary">Guardar ficha</button></div>
+</dialog>
 <dialog id="routeDialog" aria-labelledby="routeTitle">
  <div class="routeHead"><div><h2 id="routeTitle">Simulación avanzada</h2><div id="routeSource"></div></div><button id="routeBack">Volver</button></div>
  <div class="routeLayout">
@@ -383,6 +532,87 @@ const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getConte
 // Cada frase canónica agrupa inglés, portugués de Brasil, francés e hindi.
 const LOCALE_ORDER=Object.freeze(['en','pt-BR','fr','hi']);
 const MESSAGES=Object.freeze({
+ "Inicio": ["Home","Início","Accueil","होम"],
+ "¿Qué querés hacer hoy?": ["What would you like to do today?","O que você quer fazer hoje?","Que souhaitez-vous faire aujourd’hui ?","आज आप क्या करना चाहते हैं?"],
+ "CNC láser": ["Laser CNC","CNC a laser","Laser CNC","लेज़र CNC"],
+ "Corte y grabado sobre materiales": ["Cut and engrave materials","Corte e gravação em materiais","Découpe et gravure de matériaux","सामग्री काटें और उत्कीर्ण करें"],
+ "Router CNC": ["CNC router","Fresadora CNC","Fraiseuse CNC","CNC राउटर"],
+ "Fresado por trayectorias y pasadas": ["Plan milling paths and passes","Fresagem por trajetórias e passes","Fraisage par trajectoires et passes","मिलिंग पथ और पास की योजना"],
+ "Dibujo": ["Drawing","Desenho","Dessin","चित्रकारी"],
+ "Trazos libres y figuras para plotter": ["Freehand and shapes for pen plotters","Traços livres e formas para plotter","Tracés libres et formes pour traceur","प्लॉटर के लिए मुक्त रेखाएँ और आकृतियाँ"],
+ "Últimos trabajos": ["Recent work","Trabalhos recentes","Travaux récents","हाल के काम"],
+ "Abrir archivo": ["Open file","Abrir arquivo","Ouvrir un fichier","फ़ाइल खोलें"],
+ "Tus trabajos aparecerán acá cuando guardes o vuelvas al inicio.": ["Your work will appear here when you save or return home.","Seus trabalhos aparecerão aqui ao salvar ou voltar ao início.","Vos travaux apparaîtront ici après enregistrement ou retour à l’accueil.","सहेजने या होम पर लौटने पर आपके काम यहाँ दिखेंगे।"],
+ "Nombre del trabajo": ["Job name","Nome do trabalho","Nom du travail","काम का नाम"],
+ "Sin título": ["Untitled","Sem título","Sans titre","बिना शीर्षक"],
+ "Vista previa sin movimiento físico": ["Preview without physical motion","Prévia sem movimento físico","Aperçu sans déplacement physique","बिना मशीन चलाए पूर्वावलोकन"],
+ "Mano alzada": ["Freehand","À mão livre","À main levée","मुक्त रेखा"],
+ "Diámetro de fresa (mm)": ["Bit diameter (mm)","Diâmetro da fresa (mm)","Diamètre de fraise (mm)","बिट का व्यास (mm)"],
+ "Profundidad total (mm)": ["Total depth (mm)","Profundidade total (mm)","Profondeur totale (mm)","कुल गहराई (mm)"],
+ "Máximo por pasada (mm)": ["Max depth per pass (mm)","Máximo por passe (mm)","Profondeur max. par passe (mm)","प्रति पास अधिकतम (mm)"],
+ "Grosor de trazo (mm)": ["Stroke width (mm)","Espessura do traço (mm)","Épaisseur du trait (mm)","रेखा की चौड़ाई (mm)"],
+ "Tinta": ["Ink","Tinta","Encre","स्याही"],
+ "Recorrido en contacto": ["Contact distance","Percurso em contato","Distance en contact","संपर्क दूरी"],
+ "Traslados": ["Travel","Deslocamentos","Déplacements","स्थानांतरण"],
+ "La herramienta excede la mesa.": ["Tool extends beyond the bed.","A ferramenta ultrapassa a mesa.","L’outil dépasse du plateau.","औज़ार मेज़ से बाहर है।"],
+ "Arrastrá sobre la mesa para dibujar.": ["Drag on the bed to draw.","Arraste sobre a mesa para desenhar.","Faites glisser sur le plateau pour dessiner.","चित्र बनाने के लिए मेज़ पर खींचें।"],
+ "No se pudo guardar el historial. ¿Volver sin guardar?": ["Could not save history. Return without saving?","Falha ao salvar o histórico. Voltar sem salvar?","Échec de l’enregistrement. Revenir sans enregistrer ?","इतिहास सहेजा नहीं गया। बिना सहेजे वापस जाएँ?"],
+ "Archivo de trabajo inválido": ["Invalid job file","Arquivo de trabalho inválido","Fichier de travail invalide","अमान्य कार्य फ़ाइल"],
+ "Borrar del inicio": ["Remove from home","Remover do início","Retirer de l’accueil","होम से हटाएँ"],
+ "¿Eliminar esta copia local?": ["Delete this local copy?","Excluir esta cópia local?","Supprimer cette copie locale ?","यह स्थानीय प्रति मिटाएँ?"],
+ "Vista de trayectorias": ["Path preview","Prévia das trajetórias","Aperçu des trajectoires","पथ पूर्वावलोकन"],
+ "Límite de trazos alcanzado": ["Stroke limit reached","Limite de traços atingido","Limite de tracés atteinte","रेखाओं की सीमा पूरी हुई"],
+ "Último proyecto local": ["Last local project","Último projeto local","Dernier projet local","पिछला स्थानीय प्रोजेक्ट"],
+ "Ejemplo láser": ["Laser example","Exemplo a laser","Exemple laser","लेज़र उदाहरण"],
+ "Biblioteca de materiales": ["Material library","Biblioteca de materiais","Bibliothèque de matériaux","सामग्री लाइब्रेरी"],
+ "Nueva ficha": ["New record","Nova ficha","Nouvelle fiche","नया रिकॉर्ड"],
+ "Buscar material, fabricante o módulo": ["Search material, manufacturer or module","Buscar material, fabricante ou módulo","Chercher un matériau, fabricant ou module","सामग्री, निर्माता या मॉड्यूल खोजें"],
+ "Todas las máquinas": ["All machines","Todas as máquinas","Toutes les machines","सभी मशीनें"],
+ "Todas las operaciones": ["All operations","Todas as operações","Toutes les opérations","सभी प्रक्रियाएँ"],
+ "Todos los estados": ["All statuses","Todos os estados","Tous les états","सभी स्थितियाँ"],
+ "Sin comprobar": ["Unverified","Não verificado","Non vérifié","असत्यापित"],
+ "Referencia documental": ["Documented reference","Referência documental","Référence documentaire","दस्तावेज़ी संदर्भ"],
+ "Configuración declarada": ["Declared settings","Configuração declarada","Réglages déclarés","दर्ज सेटिंग"],
+ "Resultado registrado por el usuario": ["User-recorded result","Resultado registrado pelo usuário","Résultat enregistré par l’utilisateur","उपयोगकर्ता द्वारा दर्ज परिणाम"],
+ "Nombre del material": ["Material name","Nome do material","Nom du matériau","सामग्री का नाम"],
+ "Espesor (mm)": ["Thickness (mm)","Espessura (mm)","Épaisseur (mm)","मोटाई (मिमी)"],
+ "Módulo láser": ["Laser module","Módulo laser","Module laser","लेज़र मॉड्यूल"],
+ "Aspecto en la simulación": ["Simulation appearance","Aparência na simulação","Aspect de la simulation","सिमुलेशन में रूप"],
+ "Estado de la ficha": ["Record status","Estado da ficha","État de la fiche","रिकॉर्ड की स्थिति"],
+ "Fuente o documento": ["Source or document","Fonte ou documento","Source ou document","स्रोत या दस्तावेज़"],
+ "Resultado de la prueba": ["Test result","Resultado do teste","Résultat de l’essai","परीक्षण परिणाम"],
+ "Notas personales": ["Personal notes","Notas pessoais","Notes personnelles","निजी टिप्पणियाँ"],
+ "Parámetros declarados": ["Declared parameters","Parâmetros declarados","Paramètres déclarés","दर्ज पैरामीटर"],
+ "Solo para consulta. Estos valores no se aplican al trabajo ni verifican la seguridad.": ["For reference only. These values are not applied to the job and do not verify safety.","Somente para consulta. Os valores não são aplicados ao trabalho nem verificam a segurança.","À titre indicatif. Ces valeurs ne sont pas appliquées au travail et ne garantissent pas la sécurité.","केवल संदर्भ के लिए। ये मान कार्य पर लागू नहीं होते और सुरक्षा की पुष्टि नहीं करते।"],
+ "Foto del resultado": ["Result photo","Foto do resultado","Photo du résultat","परिणाम की तस्वीर"],
+ "Adjuntar foto": ["Attach photo","Anexar foto","Joindre une photo","तस्वीर जोड़ें"],
+ "Quitar foto": ["Remove photo","Remover foto","Retirer la photo","तस्वीर हटाएँ"],
+ "Guardar ficha": ["Save record","Salvar ficha","Enregistrer la fiche","रिकॉर्ड सहेजें"],
+ "Eliminar ficha": ["Delete record","Excluir ficha","Supprimer la fiche","रिकॉर्ड हटाएँ"],
+ "Usar apariencia en simulación": ["Use appearance in simulation","Usar aparência na simulação","Utiliser cet aspect en simulation","सिमुलेशन में रूप इस्तेमाल करें"],
+ "Exportar biblioteca": ["Export library","Exportar biblioteca","Exporter la bibliothèque","लाइब्रेरी निर्यात करें"],
+ "Importar biblioteca": ["Import library","Importar biblioteca","Importer la bibliothèque","लाइब्रेरी आयात करें"],
+ "Guardado local. La copia JSON incluye las notas y las fotos.": ["Local storage. The JSON backup includes notes and photos.","Armazenamento local. A cópia JSON inclui notas e fotos.","Stockage local. La copie JSON contient les notes et les photos.","स्थानीय संग्रह। JSON कॉपी में टिप्पणियाँ और तस्वीरें शामिल हैं।"],
+ "Sin fichas para estos filtros.": ["No matching records.","Nenhuma ficha para esses filtros.","Aucune fiche pour ces filtres.","इन फ़िल्टर से कोई रिकॉर्ड नहीं मिला।"],
+ "Completá el nombre, la máquina y los valores válidos.": ["Enter a name, machine and valid values.","Informe nome, máquina e valores válidos.","Indiquez un nom, une machine et des valeurs valides.","नाम, मशीन और मान्य मान दर्ज करें।"],
+ "Indicá la fuente de la referencia.": ["Enter the reference source.","Informe a fonte da referência.","Indiquez la source de la référence.","संदर्भ का स्रोत लिखें।"],
+ "Ingresá al menos un parámetro declarado.": ["Enter at least one declared parameter.","Informe pelo menos um parâmetro declarado.","Indiquez au moins un paramètre déclaré.","कम से कम एक पैरामीटर दर्ज करें।"],
+ "Describí el resultado de la prueba.": ["Describe the test result.","Descreva o resultado do teste.","Décrivez le résultat de l’essai.","परीक्षण का परिणाम लिखें।"],
+ "¿Descartar los cambios sin guardar?": ["Discard unsaved changes?","Descartar alterações não salvas?","Abandonner les modifications non enregistrées ?","बिना सहेजे बदलाव हटाएँ?"],
+ "¿Eliminar esta ficha de la biblioteca local?": ["Delete this record from the local library?","Excluir esta ficha da biblioteca local?","Supprimer cette fiche de la bibliothèque locale ?","स्थानीय लाइब्रेरी से यह रिकॉर्ड हटाएँ?"],
+ "Ficha guardada.": ["Record saved.","Ficha salva.","Fiche enregistrée.","रिकॉर्ड सहेजा गया।"],
+ "Ficha eliminada.": ["Record deleted.","Ficha excluída.","Fiche supprimée.","रिकॉर्ड हटाया गया।"],
+ "No se pudo guardar. Revisá el espacio local o quitá fotos.": ["Could not save. Check local storage or remove photos.","Não foi possível salvar. Verifique o espaço local ou remova fotos.","Échec de l’enregistrement. Vérifiez l’espace local ou retirez des photos.","सहेजा नहीं जा सका। स्थानीय जगह जाँचें या तस्वीरें हटाएँ।"],
+ "La biblioteca cambió en otra ventana. Volvé a abrirla.": ["The library changed in another window. Reopen it.","A biblioteca mudou em outra janela. Abra novamente.","La bibliothèque a changé dans une autre fenêtre. Rouvrez-la.","लाइब्रेरी दूसरी विंडो में बदली है। इसे फिर खोलें।"],
+ "Usá una foto PNG, JPG o WEBP de hasta 6 MB.": ["Use a PNG, JPG or WEBP photo up to 6 MB.","Use uma foto PNG, JPG ou WEBP de até 6 MB.","Utilisez une photo PNG, JPG ou WEBP de 6 Mo maximum.","6 MB तक की PNG, JPG या WEBP तस्वीर चुनें।"],
+ "Biblioteca incompatible o dañada. No se reemplazaron los datos.": ["Incompatible or damaged library. Existing data was preserved.","Biblioteca incompatível ou danificada. Dados preservados.","Bibliothèque incompatible ou endommagée. Données conservées.","लाइब्रेरी असंगत या खराब है। पुराना डेटा सुरक्षित है।"],
+ "Biblioteca importada sin sobrescribir fichas.": ["Library imported without replacing records.","Biblioteca importada sem substituir fichas.","Bibliothèque importée sans écraser les fiches.","मौजूदा रिकॉर्ड बदले बिना लाइब्रेरी आयात हुई।"],
+ "La ficha corresponde a otra máquina. Solo se usa el aspecto visual.": ["This record belongs to another machine. Only its appearance is used.","A ficha pertence a outra máquina. Só a aparência é usada.","Cette fiche concerne une autre machine. Seul son aspect est utilisé.","यह रिकॉर्ड दूसरी मशीन का है। केवल रूप इस्तेमाल होता है।"],
+ "Plantilla visual": ["Visual template","Modelo visual","Modèle visuel","दृश्य नमूना"],
+ "Guardá la ficha para usarla en la simulación.": ["Save the record to use it in simulation.","Salve a ficha para usá-la na simulação.","Enregistrez la fiche pour l’utiliser en simulation.","सिमुलेशन में इस्तेमाल से पहले रिकॉर्ड सहेजें।"],
+ "Plantillas": ["Templates","Modelos","Modèles","नमूने"],
+ "Mis fichas": ["My records","Minhas fichas","Mes fiches","मेरे रिकॉर्ड"],
+ "Solo se guarda una miniatura local.": ["Only a local thumbnail is saved.","Apenas uma miniatura local é salva.","Seule une miniature locale est enregistrée.","केवल स्थानीय थंबनेल सहेजा जाता है।"],
  "Revisar trayectoria": ["Review toolpath","Revisar trajetória","Examiner le parcours","पथ की समीक्षा करें"],
  "Simulación avanzada": ["Advanced simulation","Simulação avançada","Simulation avancée","उन्नत सिमुलेशन"],
  "Diseño aproximado": ["Approximate design","Desenho aproximado","Dessin approximatif","अनुमानित डिज़ाइन"],
@@ -2807,7 +3037,8 @@ function updateLanguage(value,persist=true){
  if(document.documentElement)document.documentElement.lang=language;
  $('languageSelect').value=language;
  if(persist){try{localStorage.setItem(LANGUAGE_KEY,JSON.stringify(language))}catch{}}
- paintStatic();
+ paintStatic();materialSummary();refreshHub();
+ if($('materialDialog').open){materialRenderOptions();materialControls();materialList()}
  // Redibujar solo la presentación: no cambiar proyecto, perfil, revisión, aprobación ni puerto.
  syncLayers();syncProps();syncPiece();syncProfileHeader();renderStageTitle();syncWorkflow();
  renderFilters();renderCatalog();renderProfile();updateSerialUI();paintMessages();paintSerialLog();renderJob();render();
@@ -2863,7 +3094,7 @@ function render(){renderTo(ctx,canvas.width,canvas.height,mode,true)}
 function sizeCanvas(){let holder=$('holder'),pad=mode==='design'&&desk.rulers?26:0,w=Math.max(1,holder.clientWidth-pad),h=Math.max(1,holder.clientHeight-pad),scale=Math.min(w/project.width,h/project.height),cw=Math.floor(project.width*scale),ch=Math.floor(project.height*scale),d=Math.min(window.devicePixelRatio||1,lowResource?1:2);$('bedFrame').style.margin=pad+'px 0 0 '+pad+'px';drawRulers(cw,ch,d);canvas.style.width=cw+'px';canvas.style.height=ch+'px';canvas.width=Math.max(1,Math.round(cw*d));canvas.height=Math.max(1,Math.round(ch*d));render()}
 /* La lista de objetos se genera en src/capas.js. */
 function syncProps(){let o=current();$('properties').classList.toggle('hidden',!o);$('noSelection').classList.toggle('hidden',!!o);if(!o)return;$('textField').classList.toggle('hidden',o.type!=='text');$('shapeFillField').classList.toggle('hidden',!['rect','ellipse'].includes(o.type));$('objectText').value=o.text||'';for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH']])$(f).value=mm(o[k]);$('shapeFill').value=o.fill;$('operation').value=o.operation;$('operation').querySelector('option[value=cut]').disabled=['text','image'].includes(o.type);syncLayerProps(o);$('editNodes').classList.toggle('hidden',!['vector','line','rect','ellipse'].includes(o.type));$('editNodes').disabled=!!o.group||locked(o)||mode!=='design';for(const k of ['objW','objH']){$(k).min=o.type==='vector'?.01:1;$(k).step=o.type==='vector'?'any':1}}
-function syncSettings(){for(let k of ['power','speed','passes'])$(k).value=project[k];$('powerOut').textContent=project.power+'%';$('speedOut').textContent=project.speed+' mm/min';$('passesOut').textContent=project.passes;document.querySelectorAll('[data-material]').forEach(b=>b.classList.toggle('selected',b.dataset.material===project.material))}
+function syncSettings(){materialSummary();for(let k of ['power','speed','passes'])$(k).value=project[k];$('powerOut').textContent=project.power+'%';$('speedOut').textContent=project.speed+' mm/min';$('passesOut').textContent=project.passes;document.querySelectorAll('[data-material]').forEach(b=>b.classList.toggle('selected',b.dataset.material===project.material))}
 function sync(){syncLayers();syncProps();syncSettings();syncPiece();syncWorkflow();syncProfileHeader();buttons();sizeCanvas()}
 function setMode(v){if(v==='run'&&!running)return;if(framing&&v!=='check'){invalidate()}if(mode==='run'&&v!=='run'&&running&&['running','paused'].includes(running.state))cancelRun('Se abandonó la ejecución virtual');mode=v;if(v!=='design'){selected=null;marked.clear()}
  for(const [k,n] of [['design','designMode'],['sim','simMode'],['check','checkMode'],['run','runMode']])$(n).classList.toggle('selected',v===k);
@@ -2893,20 +3124,20 @@ function endDrag(){if(drag?.changed){undoStack.push(drag.before);if(undoStack.le
 canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);canvas.addEventListener('lostpointercapture',endDrag);
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));$('selectTool').onclick=()=>setMode('design');$('designMode').onclick=()=>setMode('design');$('simMode').onclick=$('showPreview').onclick=()=>setMode('sim');$('goCheck').onclick=$('checkMode').onclick=()=>setMode('check');$('runMode').onclick=()=>setMode('run');$('backSim').onclick=()=>setMode('sim');$('resetView').onclick=sizeCanvas;$('deleteObject').onclick=remove;$('undo').onclick=undo;$('redo').onclick=redo;$('duplicate').onclick=duplicateSet;
 for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH'],['text','objectText'],['operation','operation'],['fill','shapeFill']])$(f).addEventListener('change',e=>updateProp(k,e.target.value));
-document.querySelectorAll('[data-material]').forEach(b=>b.onclick=()=>{checkpoint();project.material=b.dataset.material;sync();setMode('sim')});
+document.querySelectorAll('[data-material]').forEach(b=>b.onclick=()=>{checkpoint();delete project.materialInfo;project.material=b.dataset.material;sync();setMode('sim')});
 for(let k of ['power','speed','passes']){let before=null;$(k).addEventListener('pointerdown',()=>before=snap());$(k).addEventListener('keydown',()=>{if(!before)before=snap()});$(k).addEventListener('input',e=>{invalidateProject();project[k]=Number(e.target.value);syncSettings();syncWorkflow();render()});$(k).addEventListener('change',()=>{if(before&&before!==snap()){undoStack.push(before);if(undoStack.length>60)undoStack.shift();redoStack=[]}before=null;buttons()})}
-document.addEventListener('keydown',e=>{if($('routeDialog').open||$('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
+document.addEventListener('keydown',e=>{if(workspace!=='laser'){skShortcut(e);return}if($('materialDialog').open||$('routeDialog').open||$('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
 function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function save(){download(new Blob([JSON.stringify(portableProject(),null,2)],{type:'application/json'}),'proyecto.lasear');status('Proyecto exportado')}
-$('saveProject').onclick=save;$('newProject').onclick=()=>{if((project.objects.length||project.layers)&&!confirm(tr('¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.')))return;checkpoint();marked.clear();delete project.layers;activeLayer="base";project.objects=[];project.piece=defaultPiece(project.width,project.height);virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;setMode('design');sync();status('Proyecto nuevo')};
+function save(){rememberLaser();download(new Blob([JSON.stringify(portableProject(),null,2)],{type:'application/json'}),jobTitle+'.lasear');status('Proyecto exportado')}
+$('saveProject').onclick=save;$('newProject').onclick=()=>{if((project.objects.length||project.layers)&&!confirm(tr('¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.')))return;newIdentity();checkpoint();marked.clear();delete project.materialInfo;delete project.layers;activeLayer="base";project.objects=[];project.piece=defaultPiece(project.width,project.height);virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;setMode('design');sync();status('Proyecto nuevo')};
 $('openProject').onclick=()=>$('projectFile').click();
 const imageRE=/^data:image\/(png|jpeg|webp|bmp);base64,[A-Za-z0-9+/=]+$/i;
 function validate(p){if(!p||![1,2,3,4,5,6].includes(p.version)||!Array.isArray(p.objects)||p.objects.length>500)throw Error('Formato de proyecto inválido');let profile=profileById(p.version>=3?p.machineId:'virtual');if(!profile)throw Error('Perfil de máquina no disponible. Crealo o seleccioná un proyecto compatible.');let q={version:3,machineId:profile.id,width:profile.w,height:profile.h,material:Object.hasOwn(materials,p.material)?p.material:'wood',power:clamp(finite(p.power,45),5,100),speed:clamp(finite(p.speed,2000),500,6000),passes:Math.round(clamp(finite(p.passes,1),1,5)),objects:[]};q.piece=normalizePiece(p.version>=2?p.piece:defaultPiece(q.width,q.height),q);
  for(let a of p.objects){if(!a||(!['text','rect','ellipse','line','image'].includes(a.type)&&!(p.version===6&&a.type==='vector')))throw Error('Objeto no compatible');let o=defaults(a.type,{x:clamp(finite(a.x,0),0,2000),y:clamp(finite(a.y,0),0,2000)});o.w=clamp(finite(a.w,50),1,2000);o.h=clamp(finite(a.h,30),1,2000);o.text=String(a.text||'').slice(0,100);o.operation=a.operation==='cut'&&!['image','text'].includes(a.type)?'cut':'engrave';o.fill=a.fill==='fill'?'fill':'outline';if(a.type==='image'){if(typeof a.src!=='string'||a.src.length>10e6||!imageRE.test(a.src))throw Error('Imagen inválida');o.src=a.src}if(p.version>=4){if(a.angle!==undefined&&(!Number.isFinite(a.angle)||Math.abs(a.angle)>360))throw Error('Objeto no compatible');o.angle=a.angle||0;o.locked=a.locked===true}if(a.type==='vector'){
   if(!(a.x>=0&&a.y>=0&&a.x<=2000&&a.y<=2000))throw Error('Objeto no compatible');
   TRAZAR_JOB.validateVectors([a]);Object.assign(o,{nodes:a.nodes.map(([x,y])=>[x,y]),closed:a.closed,w:a.w,h:a.h})
- }q.objects.push(o)}readLayers(p,q);return q}
-$('projectFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>30e6)throw Error('El proyecto supera 30 MB');let p=validate(JSON.parse(await f.text()));checkpoint();marked.clear();activeLayer='base';project=p;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;sync();setMode('design');status('Proyecto abierto: '+f.name)}catch(err){alert(tr('No se pudo abrir: '+err.message))}e.target.value=''};
+ }q.objects.push(o)}readLayers(p,q);readMaterialSnapshot(p,q);return q}
+$('projectFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>30e6)throw Error('El proyecto supera 30 MB');let p=validate(JSON.parse(await f.text()));newIdentity(f.name);checkpoint();marked.clear();activeLayer='base';project=p;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;sync();setMode('design');status('Proyecto abierto: '+f.name)}catch(err){alert(tr('No se pudo abrir: '+err.message))}e.target.value=''};
 $('importImage').onclick=()=>$('imageFile').click();
 $('imageFile').onchange=e=>{let f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6||!/^image\/(png|jpeg|webp|bmp)$/.test(f.type)){alert(tr('Importá una imagen PNG, JPG, WEBP o BMP de hasta 6 MB.'));return}let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let ratio=im.width/im.height,side=Math.min(140,project.width,project.height),w=ratio>=1?side:side*ratio,h=ratio>=1?side/ratio:side;add('image',{src:r.result,w,h,x:(project.width-w)/2,y:(project.height-h)/2})};im.onerror=()=>alert(tr('No se pudo leer la imagen'));im.src=r.result};r.onerror=()=>alert(tr('No se pudo leer el archivo'));r.readAsDataURL(f)};
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[m]));
@@ -3152,8 +3383,8 @@ $('addCustom').onclick=()=>{
  const next=[...customProfiles,m];if(!writeStore(STORE.profiles,next)){uiMessage('customMessage','El navegador no permitió guardar el perfil. Usá otro navegador o revisá almacenamiento.');return}
  customProfiles=next;uiMessage('customMessage','Perfil declarado guardado localmente.');$('profileSearch').value='';renderFilters();$('brandFilter').value='';selectProfile(m.id);renderCatalog()
 };
-$('saveLocal').onclick=()=>{let ok=writeStore(STORE.project,portableProject());uiMessage('localMessage',ok?'Proyecto y configuración guardados en este navegador.':'No se pudo guardar localmente. Usá Guardar para descargar el archivo.')};
-$('loadLocal').onclick=()=>{try{let saved=readStore(STORE.project,null);if(!saved)throw Error('No hay proyecto guardado');let q=validate(saved);checkpoint();marked.clear();activeLayer='base';project=q;selected=null;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};sync();setMode('design');renderCatalog();renderProfile();uiMessage('localMessage','Proyecto recuperado. Verificaciones nuevas requeridas.')}catch(e){uiMessage('localMessage',e.message)}};
+$('saveLocal').onclick=()=>{let ok=writeStore(STORE.project,portableProject());if(ok)rememberLaser();uiMessage('localMessage',ok?'Proyecto y configuración guardados en este navegador.':'No se pudo guardar localmente. Usá Guardar para descargar el archivo.')};
+$('loadLocal').onclick=()=>{try{let saved=readStore(STORE.project,null);if(!saved)throw Error('No hay proyecto guardado');let q=validate(saved);newIdentity(tr('Último proyecto local'));checkpoint();marked.clear();activeLayer='base';project=q;selected=null;virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};sync();setMode('design');renderCatalog();renderProfile();uiMessage('localMessage','Proyecto recuperado. Verificaciones nuevas requeridas.')}catch(e){uiMessage('localMessage',e.message)}};
 
 // USB de diagnóstico de solo consulta. No acepta comandos escritos por el usuario.
 const queryCommands=Object.freeze({'?':'?','$I':'$I\n','$$':'$$\n','$G':'$G\n'});
@@ -4688,6 +4919,519 @@ function renderSmart(refresh=false){
 $('smartVersion').textContent='2.0';
 $('jobResolution').addEventListener('change',()=>{if(mode==='check')renderSmart(true)});
 // END smartcheck (generated)
+// BEGIN materiales (generated)
+// Biblioteca personal. Los valores de las fichas no alimentan el generador ni la controladora.
+const materialStore='trazar.materiales.v1';
+const materialLooks={wood:'Madera',mdf:'MDF',slate:'Pizarra',metal:'Anodizado'};
+const materialStates={unknown:'Sin comprobar',document:'Referencia documental',declared:'Configuración declarada',recorded:'Resultado registrado por el usuario'};
+const materialOps={engrave:'Grabado',mark:'Marcado vectorial',cut:'Corte'};
+const materialErrors={
+ invalid:'Completá el nombre, la máquina y los valores válidos.',
+ file:'Biblioteca incompatible o dañada. No se reemplazaron los datos.',
+ storage:'No se pudo guardar. Revisá el espacio local o quitá fotos.',
+ stale:'La biblioteca cambió en otra ventana. Volvé a abrirla.',
+ photo:'Usá una foto PNG, JPG o WEBP de hasta 6 MB.'
+};
+const materialLimits={name:80,maker:80,module:100,source:300,result:500,notes:1200,machineName:160,machine:100};
+const materialNumbers={thickness:[.001,2000],feed:[1,100000],power:[0,100000],passes:[1,5]};
+const materialFields=['name','maker','module','source','result','notes','machine','op','state','look',...Object.keys(materialNumbers)];
+const materialField=k=>$('mat-'+k);
+let materialRows=[],materialRaw=null,materialEditing=null,materialDirty=false,materialPhoto='',materialBusy=false,materialEpoch=0,materialDamaged=false;
+function materialCheck(ok,message=materialErrors.invalid){if(!ok)throw Error(message)}
+function materialRecord(row){
+ materialCheck(row&&typeof row==='object'&&!Array.isArray(row));
+ const out={};
+ for(const [key,max] of Object.entries(materialLimits)){
+  const v=row[key];materialCheck(typeof v==='string'&&v.length<=max);out[key]=v.trim()
+ }
+ materialCheck(out.name&&out.machine&&out.machineName&&/^[a-zA-Z0-9_-]+$/.test(out.machine));
+ for(const [key,values] of Object.entries({state:materialStates,op:materialOps,look:materialLooks})){
+  materialCheck(typeof row[key]==='string'&&Object.hasOwn(values,row[key]));out[key]=row[key]
+ }
+ for(const [key,[lo,hi]] of Object.entries(materialNumbers)){
+  const v=row[key];materialCheck(v===null||Number.isFinite(v)&&v>=lo&&v<=hi&&(key!=='passes'||Number.isInteger(v)));out[key]=v
+ }
+ if(out.state==='document')materialCheck(out.source,'Indicá la fuente de la referencia.');
+ if(out.state==='declared')materialCheck([out.feed,out.power,out.passes].some(v=>v!==null),'Ingresá al menos un parámetro declarado.');
+ if(out.state==='recorded')materialCheck(out.result,'Describí el resultado de la prueba.');
+ materialCheck(typeof row.photo==='string'&&row.photo.length<=180000&&(!row.photo||/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(row.photo)),materialErrors.photo);
+ out.photo=row.photo;return out
+}
+function materialPackage(rows){
+ materialCheck(Array.isArray(rows)&&rows.length<=200,materialErrors.storage);
+ const raw=JSON.stringify({format:'trazar-materials',version:1,records:rows.map(materialRecord)});
+ materialCheck(raw.length<=2400000,materialErrors.storage);return raw
+}
+function materialDecode(raw){
+ try{
+  materialCheck(typeof raw==='string'&&raw.length<=2400000);
+  const data=JSON.parse(raw);
+  materialCheck(data.format==='trazar-materials'&&data.version===1&&Array.isArray(data.records)&&data.records.length<=200);
+  return data.records.map(materialRecord)
+ }catch{throw Error(materialErrors.file)}
+}
+function materialLoad(){
+ try{
+  materialRaw=localStorage.getItem(materialStore);
+  materialRows=materialRaw===null?[]:materialDecode(materialRaw);materialDamaged=false
+ }catch{materialRows=[];materialDamaged=true}
+}
+function materialPersist(rows){
+ materialCheck(!materialDamaged,materialErrors.file);
+ const raw=materialPackage(rows);
+ try{
+  materialCheck(localStorage.getItem(materialStore)===materialRaw,materialErrors.stale);
+  localStorage.setItem(materialStore,raw)
+ }catch(e){throw Error(e.message===materialErrors.stale?materialErrors.stale:materialErrors.storage)}
+ materialRows=JSON.parse(raw).records;materialRaw=raw
+}
+function materialMerge(raw){
+ const next=materialRows.slice(),seen=new Set(next.map(x=>JSON.stringify(x)));
+ for(const row of materialDecode(raw)){
+  const key=JSON.stringify(row);if(!seen.has(key)){seen.add(key);next.push(row)}
+ }
+ materialPersist(next)
+}
+function materialDescription(row){
+ return row.name+(row.thickness===null?'':' · '+row.thickness+' mm')+(row.maker?' · '+row.maker:'')
+}
+// El proyecto conserva solo una descripción independiente. No copia las fotos ni los ajustes.
+function materialSnapshot(row){
+ return {name:row.name,thickness:row.thickness,maker:row.maker,machine:row.machine,look:row.look}
+}
+function readMaterialSnapshot(p,q){
+ const v=p.materialInfo;if(v===undefined)return;
+ materialCheck(v&&v.look===q.material&&typeof v.name==='string'&&v.name.trim()&&v.name.length<=80&&
+  typeof v.maker==='string'&&v.maker.length<=80&&typeof v.machine==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v.machine)&&
+  (v.thickness===null||Number.isFinite(v.thickness)&&v.thickness>=.001&&v.thickness<=2000),'Formato de proyecto inválido');
+ q.materialInfo=materialSnapshot(v)
+}
+function materialSummary(){
+ const v=project.materialInfo;
+ $('materialInfo').textContent=v?materialDescription(v)+(v.machine!==project.machineId?' · '+tr('La ficha corresponde a otra máquina. Solo se usa el aspecto visual.'):''):''
+}
+function materialApply(row){
+ if(!['design','sim'].includes(mode))return false;
+ const v=materialRecord(row);
+ checkpoint();project.material=v.look;project.materialInfo=materialSnapshot(v);
+ sync();setMode('sim');return true
+}
+function materialOptions(select,dict,all){
+ const current=select.value;select.replaceChildren();
+ function add(value,title){const option=node('option',title);option.value=value;select.append(option)}
+ if(all)add('',tr(all));
+ for(const [v,title] of Object.entries(dict))add(v,tr(title));
+ select.value=Object.hasOwn(dict,current)?current:all?'':Object.keys(dict)[0]
+}
+function materialMachines(){
+ const choices=new Map(profiles().map(m=>[m.id,profileDisplayName(m)]));
+ for(const r of materialRows)if(!choices.has(r.machine))choices.set(r.machine,r.machineName);
+ for(const sel of [$('matMachineFilter'),materialField('machine')]){
+  const old=sel.value;sel.replaceChildren();
+  if(sel===$('matMachineFilter')){const opt=node('option',tr('Todas las máquinas'));opt.value='';sel.append(opt)}
+  for(const [id,title] of choices){const opt=node('option',title);opt.value=id;sel.append(opt)}
+  sel.value=choices.has(old)?old:sel===$('matMachineFilter')?'':project.machineId
+ }
+}
+function materialMessage(msg=''){$('matMessage').textContent=tr(msg)}
+function materialMachineLabel(row){
+ const profile=profileById(row.machine);
+ return profile?profileDisplayName(profile):row.machineName
+}
+function materialMatch(r,search,machine,op,state){
+ const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ return (!machine||machine===r.machine)&&(!op||op===r.op)&&(!state||state===r.state)&&
+  normalize([r.name,r.maker,r.module,r.machineName,materialMachineLabel(r),r.thickness,r.notes,r.result].join(' ')).includes(normalize(search.trim()))
+}
+function materialList(){
+ const list=$('matList');list.replaceChildren();
+ let count=0;
+ materialRows.forEach((r,i)=>{
+  if(!materialMatch(r,$('matSearch').value||'',$('matMachineFilter').value,$('matOpFilter').value,$('matStateFilter').value))return;
+  const b=node('button',undefined,'matRow'+(materialEditing===i?' selected':''));
+  const chip=node('span',undefined,'matChip');chip.style.backgroundColor=materials[r.look].bg;
+  b.append(chip,node('b',materialDescription(r)),node('small',materialMachineLabel(r)+' · '+tr(materialOps[r.op])),node('small',tr(materialStates[r.state]),'matState '+r.state));
+  b.onclick=()=>materialSelect(i);list.append(b);count++
+ });
+ $('matCount').textContent=count+' / '+materialRows.length;
+ if(!count)list.append(node('p',tr('Sin fichas para estos filtros.'),'muted'))
+}
+function materialResetFilters(){
+ for(const k of ['matSearch','matMachineFilter','matOpFilter','matStateFilter'])$(k).value=''
+}
+function materialControls(){
+ const unsaved=materialEditing===null||materialDirty;
+ $('matApply').disabled=unsaved||materialBusy;
+ $('matApply').title=unsaved?tr('Guardá la ficha para usarla en la simulación.'):'';
+ $('matDelete').disabled=materialEditing===null||materialBusy||materialDamaged;
+ $('matCopy').disabled=materialEditing===null||materialBusy||materialDirty;
+ $('matSave').disabled=materialBusy||materialDamaged;
+ $('matImport').disabled=materialBusy||materialDamaged;
+ $('matExport').disabled=!materialRows.length||materialBusy;
+ $('matChoose').disabled=materialBusy;
+ $('matRemove').disabled=materialBusy||!materialPhoto;
+ $('matMismatch').textContent=materialField('machine').value!==project.machineId?tr('La ficha corresponde a otra máquina. Solo se usa el aspecto visual.'):'';
+ $('matEvidence').textContent=tr(materialStates[materialField('state').value]);
+ $('matEvidence').className='matState '+materialField('state').value;
+ $('matLook').style.backgroundColor=materials[materialField('look').value].bg;
+ $('matPhoto').classList.toggle('hidden',!materialPhoto);
+ if(!materialPhoto)$('matPhoto').removeAttribute?.('src');
+ else if($('matPhoto').src!==materialPhoto)$('matPhoto').src=materialPhoto
+}
+function materialLeave(){return !materialBusy&&(!materialDirty||confirm(tr('¿Descartar los cambios sin guardar?')))}
+function materialSelect(index,look=project.material,force=false,duplicate=false){
+ if(!force&&!materialLeave())return;
+ const row=materialRows[index];
+ materialEditing=duplicate?null:index;materialDirty=duplicate;
+ for(const key of materialFields)materialField(key).value=row?.[key]??({machine:project.machineId,op:'engrave',state:'unknown',look}[key]??'');
+ if(duplicate){materialField('state').value='unknown';materialField('result').value=''}
+ else if(!row&&look!==null)materialField('name').value=tr(materialLooks[look]);
+ materialPhoto=duplicate?'':row?.photo||'';
+ materialMessage(materialDamaged?materialErrors.file:'');materialControls();materialList();
+ $('matEditor').scrollTop=0
+ if(!force&&window.matchMedia?.('(max-width:760px)').matches)$('matEditor').scrollIntoView({block:'start'})
+}
+function materialRenderOptions(){
+ materialMachines();
+ materialOptions(materialField('look'),materialLooks);
+ materialOptions(materialField('op'),materialOps);
+ materialOptions(materialField('state'),materialStates);
+ materialOptions($('matOpFilter'),materialOps,'Todas las operaciones');
+ materialOptions($('matStateFilter'),materialStates,'Todos los estados');
+ $('matTemplates').replaceChildren();
+ for(const [key,title] of Object.entries(materialLooks)){
+  const b=node('button',tr(title)),chip=node('i',undefined,'matChip');chip.style.backgroundColor=materials[key].bg;
+  b.prepend?.(chip);b.onclick=()=>materialSelect(null,key);$('matTemplates').append(b)
+ }
+}
+function materialOpen(){
+ if(!['design','sim'].includes(mode))return;
+ materialLoad();materialRenderOptions();materialResetFilters();
+ const i=materialRows.findIndex(r=>JSON.stringify(materialSnapshot(r))===JSON.stringify(project.materialInfo));
+ materialSelect(i>=0?i:materialRows.length?0:null,project.material,true);
+ $('materialDialog').showModal()
+}
+function materialRead(){
+ const row={photo:materialPhoto};
+ for(const key of materialFields){
+  const field=materialField(key);materialCheck(!field.validity?.badInput);
+  row[key]=Object.hasOwn(materialNumbers,key)?(field.value===''?null:Number(field.value)):field.value
+ }
+ const m=profileById(row.machine);
+ row.machineName=m?profileDisplayName(m):materialRows.find(r=>r.machine===row.machine)?.machineName;
+ return materialRecord(row)
+}
+function materialSave(){
+ if(materialBusy)return;
+ try{
+  const row=materialRead(),next=materialRows.slice();
+  const i=materialEditing??next.length;next[i]=row;
+  materialPersist(next);materialResetFilters();materialMachines();materialSelect(i,row.look,true);materialMessage('Ficha guardada.')
+ }catch(e){materialMessage(e.message)}
+}
+function materialDelete(){
+ if(materialEditing===null||materialBusy||!confirm(tr('¿Eliminar esta ficha de la biblioteca local?')))return;
+ try{
+  materialPersist(materialRows.filter((_,i)=>i!==materialEditing));materialMachines();materialResetFilters();
+  materialSelect(materialRows.length?0:null,project.material,true);materialMessage('Ficha eliminada.')
+ }catch(e){materialMessage(e.message)}
+}
+async function materialThumbnail(file){
+ materialCheck(file.size>0&&file.size<=6000000&&['image/jpeg','image/png','image/webp'].includes(file.type),materialErrors.photo);
+ const url=URL.createObjectURL(file);
+ try{
+  const im=new Image();im.src=url;await im.decode();
+  materialCheck(im.naturalWidth>0&&im.naturalHeight>0&&im.naturalWidth*im.naturalHeight<=30000000,materialErrors.photo);
+  const canvas=document.createElement('canvas'),scale=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight));
+  canvas.width=Math.max(1,Math.round(im.naturalWidth*scale));canvas.height=Math.max(1,Math.round(im.naturalHeight*scale));
+  const c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(im,0,0,canvas.width,canvas.height);
+  const photo=canvas.toDataURL('image/jpeg',.75);materialCheck(photo.length<=180000,materialErrors.photo);return photo
+ }finally{URL.revokeObjectURL(url)}
+}
+async function materialFile(input,photo){
+ const file=input.files?.[0];input.value='';if(!file||materialBusy)return;
+ const epoch=++materialEpoch;materialBusy=true;materialControls();
+ try{
+  if(photo){
+   const thumb=await materialThumbnail(file);if(epoch!==materialEpoch)return;
+   materialPhoto=thumb;materialDirty=true;materialMessage()
+  }else{
+   materialCheck(file.size<=9600000,materialErrors.file);
+   const raw=await file.text();if(epoch!==materialEpoch)return;
+   for(const row of materialDecode(raw)){
+    if(!row.photo)continue;
+    const im=new Image();im.src=row.photo;
+    await im.decode();if(epoch!==materialEpoch)return;
+    materialCheck(im.naturalWidth>0&&im.naturalHeight>0&&Math.max(im.naturalWidth,im.naturalHeight)<=480,materialErrors.file)
+   }
+   materialMerge(raw);materialResetFilters();materialMachines();materialList();materialMessage('Biblioteca importada sin sobrescribir fichas.')
+  }
+ }catch(e){materialMessage(photo?materialErrors.photo:Object.values(materialErrors).includes(e.message)?e.message:materialErrors.file)}
+ finally{if(epoch===materialEpoch){materialBusy=false;materialControls()}}
+}
+$('matOpen').onclick=materialOpen;
+$('matClose').onclick=()=>{if(materialLeave())$('materialDialog').close()};
+$('materialDialog').oncancel=e=>{if(!materialLeave())e.preventDefault()};
+$('materialDialog').onclose=()=>{materialEpoch++;materialBusy=false;materialDirty=false};
+$('matSave').onclick=materialSave;$('matDelete').onclick=materialDelete;
+$('matNew').onclick=()=>{if(materialLeave()){materialSelect(null,project.material,true);materialField('name').value='';materialField('name').focus?.()}};
+$('matCopy').onclick=()=>materialSelect(materialEditing,project.material,false,true);
+$('matApply').onclick=()=>{
+ if(!materialDirty&&materialEditing!==null&&!materialBusy&&materialApply(materialRows[materialEditing]))$('materialDialog').close()
+};
+$('matChoose').onclick=()=>$('matImageFile').click();
+$('matRemove').onclick=()=>{materialPhoto='';materialDirty=true;materialControls()};
+$('matImport').onclick=()=>$('matFile').click();
+$('matExport').onclick=()=>download(new Blob([materialPackage(materialRows)],{type:'application/json'}),'trazar-materiales.json');
+$('matFile').onchange=e=>materialFile(e.target,false);
+$('matImageFile').onchange=e=>materialFile(e.target,true);
+for(const key of materialFields)materialField(key).oninput=()=>{materialDirty=true;materialMessage();materialControls()};
+for(const key of ['matSearch','matMachineFilter','matStateFilter','matOpFilter'])$(key).oninput=materialList;
+// END materiales (generated)
+// BEGIN inicio (generated)
+// Inicio común. Los trazos de router y dibujo nunca entran al flujo láser.
+const RECENT_KEY='trazar.inicio.v1',toolLabels={laser:'CNC láser',router:'Router CNC',draw:'Dibujo'};
+let workspace='home',jobId='',jobTitle='',sk=null,skMode='Free',skFuture=[],stroke=null;
+function newIdentity(name='',id=''){
+ jobId=id||Date.now()+'-'+Math.random().toString(36).slice(2);
+ jobTitle=name.replace(/\.(lasear|laserar|json|trazar)$/i,'').trim().slice(0,60)||tr('Sin título');
+ $('laserTitle').value=$('skTitle').value=jobTitle;
+}
+function recentProjects(){
+ const a=readStore(RECENT_KEY,[]);
+ return Array.isArray(a)?a.filter(v=>v&&typeof v.id==='string'&&typeof v.title==='string'&&
+  Object.hasOwn(toolLabels,v.tool)&&Number.isFinite(v.at)&&v.data).slice(0,12):[];
+}
+function remember(tool,data){
+ if(!jobId)newIdentity();
+ const title=String($(tool==='laser'?'laserTitle':'skTitle').value||'').trim().slice(0,60);
+ jobTitle=title||tr('Sin título');
+ const item={tool,data,title:jobTitle,id:jobId,at:Date.now()};
+ return writeStore(RECENT_KEY,[item,...recentProjects().filter(v=>v.id!==jobId)].slice(0,12));
+}
+function rememberLaser(){return remember('laser',portableProject())}
+function allRecent(){
+ const a=recentProjects(),legacy=readStore(STORE.project,null);
+ if(legacy&&!a.some(v=>v.tool==='laser'&&JSON.stringify(v.data)===JSON.stringify(legacy)))
+  a.push({title:tr('Último proyecto local'),tool:'laser',data:legacy,at:0});
+ jobHistory.forEach((v,index)=>a.push({title:v.name,tool:'laser',index,at:Date.parse(v.at)||0}));
+ return a.sort((x,y)=>y.at-x.at);
+}
+function refreshHub(){
+ $('hubLang').value=language;
+ if(workspace!=='home')return;
+ const list=$('recentList'),recent=allRecent();list.replaceChildren();
+ if(!recent.length)list.append(node('p',tr('Tus trabajos aparecerán acá cuando guardes o vuelvas al inicio.')));
+ for(const v of recent){
+  const row=node('div',undefined,'recentRow '+v.tool),open=node('button');
+  open.append(node('span',tr(toolLabels[v.tool])),node('strong',(v.index===undefined?'':'G-Code · ')+v.title),
+   node('time',v.at?new Date(v.at).toLocaleString(language,{dateStyle:'short',timeStyle:'short'}):''));
+  open.onclick=()=>{try{resumeJob(v)}catch{alert(tr('Archivo de trabajo inválido'))}};
+  row.append(open);
+  if(v.id){
+   const del=node('button','×');del.title=tr('Borrar del inicio');
+   del.onclick=()=>{if(confirm(tr('¿Eliminar esta copia local?'))){
+    if(!writeStore(RECENT_KEY,recentProjects().filter(x=>x.id!==v.id)))alert(tr('No se pudo guardar localmente. Usá Guardar para descargar el archivo.'));
+    refreshHub()
+   }};
+   row.append(del)
+  }
+  list.append(row)
+ }
+}
+function showWorkspace(tool){
+ workspace=tool;
+ $('hub').classList.toggle('hidden',tool!=='home');
+ $('sketch').classList.toggle('hidden',tool==='home'||tool==='laser');
+ if(tool==='home')refreshHub();
+ window.scrollTo?.(0,0)
+}
+function storeCurrent(){
+ if(workspace==='home')return true;
+ const hasContent=sk?sk.paths.length:project.objects.length;
+ if(!hasContent&&!recentProjects().some(v=>v.id===jobId))return true;
+ return sk?remember(sk.tool,sk):rememberLaser()
+}
+window.addEventListener('pagehide',storeCurrent);
+function goHome(){
+ if(!storeCurrent()){
+  if(!confirm(tr('No se pudo guardar el historial. ¿Volver sin guardar?')))return
+ }
+ if(workspace==='laser'){invalidateProject();setMode('design')}
+ sk=null;stroke=null;skFuture=[];showWorkspace('home')
+}
+function resumeJob(v){
+ if(v.tool==='laser'){
+  if(v.data?.format!==undefined)throw Error();
+  const next=validate(v.data||{version:3,machineId:project.machineId,objects:[]});
+  invalidateProject();jobInput=null;stopPrepared();marked.clear();activeLayer='base';
+  project=next;selected=null;undoStack=[];redoStack=[];drag=null;
+  virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};
+  newIdentity(v.title,v.id);showWorkspace('laser');setMode('design');
+  if(v.example)demo();else sync();
+  status(v.data||v.example?'Proyecto abierto: '+jobTitle:'Proyecto nuevo');
+  if(v.index!==undefined){openJob();$('jobHistory').value=String(v.index);$('jobLoadHistory').onclick()}
+  return
+ }
+ const data=validateSketch(v.data||{format:'trazar-paths-1',tool:v.tool,bit:3,depth:3,step:1,width:0.6,ink:'#263957',paths:[]});
+ if(data.tool!==v.tool)throw Error();
+ newIdentity(v.title,v.id);sk=data;skFuture=[];stroke=null;
+ showWorkspace(v.tool);$('skTool').textContent=tr(toolLabels[v.tool]);
+ $('skMill').classList.toggle('hidden',v.tool!=='router');$('skPen').classList.toggle('hidden',v.tool!=='draw');
+ for(const [id,key] of Object.entries(skFields))$(id).value=sk[key];
+ $('skPreview').checked=false;chooseStroke(v.tool==='router'?'Rect':'Free');paintSketch()
+}
+for(const tool of Object.keys(toolLabels))$('start'+tool).onclick=()=>resumeJob({tool});
+$('laserHome').onclick=$('skHome').onclick=goHome;
+$('hubExample').onclick=()=>resumeJob({tool:'laser',example:true,title:tr('Ejemplo láser')});
+$('hubOpen').onclick=()=>$('hubFile').click();
+$('hubFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+  if(f.size>30e6)throw Error();
+  const data=JSON.parse(await f.text());
+  resumeJob({tool:data.format===undefined?'laser':data.tool,title:f.name,data})
+ }catch{alert(tr('Archivo de trabajo inválido'))}
+};
+$('hubLogo').src=document.querySelector?.('header img.mark')?.src||'';
+for(const opt of $('languageSelect').options||[])$('hubLang').append(opt.cloneNode(true));
+$('hubLang').onchange=e=>updateLanguage(e.target.value);
+
+// Mesa de 300 × 200 mm. Coordenadas absolutas, origen superior izquierdo.
+const skFields={skBit:'bit',skStep:'step',skDepth:'depth',skWidth:'width',skInk:'ink'};
+function validateSketch(d){
+ const range=(v,max)=>Number.isFinite(v)&&v>=0.1&&v<=max;
+ if(d?.format!=='trazar-paths-1'||!['draw','router'].includes(d.tool)||!range(d.bit,50)||
+  !range(d.depth,100)||!range(d.step,100)||!range(d.width,20)||typeof d.ink!=='string'||
+  !/^#[0-9a-f]{6}$/i.test(d.ink)||!Array.isArray(d.paths)||d.paths.length>500)throw Error();
+ let n=0;
+ for(const path of d.paths){
+  if(!Array.isArray(path)||path.length<2||(n+=path.length)>30000||
+   !path.every(p=>Array.isArray(p)&&p.length===2&&p.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=(i?200:300))))throw Error();
+ }
+ const {format,tool,bit,depth,step,width,ink,paths}=d;
+ return {format,tool,bit,depth,step,width,ink,paths}
+}
+function skPlan(d){
+ const router=d.tool==='router',width=router?d.bit:d.width;
+ const count=router?Math.ceil(d.depth/d.step-1e-10):1;
+ const depths=router?Array.from({length:count},(_,i)=>+Math.min(d.depth,(i+1)*d.step).toFixed(6)):[];
+ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ let travel=0,contact=0,last=null,outside=false;
+ const moves=[];
+ for(const path of d.paths){
+  const start=path[0],end=path.at(-1);
+  if(last){travel+=distance(last,start);moves.push([last,start])}
+  for(let i=0;i<path.length;i++){
+   const [x,y]=path[i];
+   if(Math.min(x,y,300-x,200-y)<width/2)outside=true;
+   if(i)contact+=distance(path[i-1],path[i])*count
+  }
+  if(count>1&&distance(end,start)){travel+=distance(end,start)*(count-1);moves.push([end,start])}
+  last=end
+ }
+ return {width,depths,moves,travel,contact,outside}
+}
+function skShape(mode,a,b){
+ const [x,y]=a,[u,v]=b;
+ if(mode==='Rect')return [a,[u,y],b,[x,v],a];
+ if(mode==='Oval'){
+  const points=Array.from({length:96},(_,i)=>[(x+u+(x-u)*Math.cos(i*Math.PI/48))/2,(y+v+(y-v)*Math.sin(i*Math.PI/48))/2]);
+  return [...points,points[0]]
+ }
+ return [a,b]
+}
+function chooseStroke(mode){
+ skMode=mode;
+ for(const m of ['Free','Line','Oval','Rect'])$('sk'+m).classList.toggle('selected',m===mode)
+}
+for(const m of ['Free','Line','Oval','Rect'])$('sk'+m).onclick=()=>chooseStroke(m);
+function paintSketch(){
+ const c=$('skCanvas').getContext('2d'),plan=skPlan(sk),view=$('skPreview').checked;
+ c.save();c.scale(5,5);c.clearRect(0,0,300,200);
+ function line(path,color,width){
+  c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(...path[0]);
+  for(let i=1;i<path.length;i++)c.lineTo(...path[i]);c.stroke()
+ }
+ for(let i=0;i<=300;i+=10)line([[i,0],[i,200]],i%50?'#e9edf2':'#ccd7e3',.24);
+ for(let i=0;i<=200;i+=10)line([[0,i],[300,i]],i%50?'#e9edf2':'#ccd7e3',.24);
+ c.lineCap=c.lineJoin='round';
+ for(const path of sk.paths){
+  line(path,sk.tool==='router'?'#e7b479':sk.ink,plan.width);
+  if(view||sk.tool==='router')line(path,'#174978',.32)
+ }
+ if(view){c.setLineDash([2,2]);for(const p of plan.moves)line(p,'#c13754',.45);c.setLineDash([])}
+ if(stroke)line(stroke.path,'#1584c1',Math.max(.4,plan.width));
+ c.restore();
+ const stats=['300 × 200 mm',tr('Recorrido en contacto')+' · '+plan.contact.toFixed(1)+' mm',tr('Traslados')+' · '+plan.travel.toFixed(1)+' mm'];
+ if(sk.tool==='router'&&sk.paths.length){
+  stats.push(tr('Pasada')+' × '+plan.depths.length);
+  if(view)stats.push('Z · −'+plan.depths.slice(0,8).join(' / −')+(plan.depths.length>8?' / … / −'+sk.depth:'')+' mm')
+ }
+ if(plan.outside)stats.push(tr('La herramienta excede la mesa.'));
+ $('skStats').textContent=stats.join('\n');$('skUndo').disabled=!sk.paths.length;$('skRedo').disabled=!skFuture.length;
+ $('skSvg').disabled=!sk.paths.length||plan.outside;
+}
+for(const [id,key] of Object.entries(skFields))$(id).onchange=e=>{
+ const value=key==='ink'?e.target.value:Number(e.target.value);
+ try{sk=validateSketch({...sk,[key]:value})}catch{e.target.value=sk[key]}
+ paintSketch()
+};
+$('skPreview').onchange=paintSketch;
+function skUndo(redo){
+ const [from,to]=redo?[skFuture,sk.paths]:[sk.paths,skFuture];
+ if(from.length){to.push(from.pop());paintSketch()}
+}
+$('skUndo').onclick=()=>skUndo(false);$('skRedo').onclick=()=>skUndo(true);
+function skShortcut(e){
+ if(!sk||!e.ctrlKey||e.target.tagName==='INPUT'||!['z','y'].includes(e.key.toLowerCase()))return;
+ e.preventDefault();skUndo(e.key.toLowerCase()==='y'||e.shiftKey)
+}
+const skCanvas=$('skCanvas');
+function skPoint(e){
+ const r=skCanvas.getBoundingClientRect();
+ return [clamp((e.clientX-r.left)/r.width,0,1)*300,clamp((e.clientY-r.top)/r.height,0,1)*200].map(v=>+v.toFixed(2))
+}
+skCanvas.onpointerdown=e=>{
+ if(!sk||stroke||e.button!==0)return;
+ skCanvas.setPointerCapture(e.pointerId);stroke={id:e.pointerId,path:[skPoint(e)]}
+};
+skCanvas.onpointermove=e=>{
+ if(!sk)return;
+ const p=skPoint(e);$('skPosition').textContent=p.join(' × ')+' mm';
+ if(stroke?.id!==e.pointerId)return;
+ if(skMode==='Free'){
+  const [x,y]=stroke.path.at(-1);
+  if(Math.hypot(x-p[0],y-p[1])>=.1&&stroke.path.length<=30000)stroke.path.push(p)
+ }else stroke.path=skShape(skMode,stroke.path[0],p);
+ paintSketch()
+};
+skCanvas.onpointerup=e=>{
+ if(stroke?.id!==e.pointerId)return;
+ skCanvas.onpointermove(e);
+ const path=stroke.path;stroke=null;
+ if(path.some(([x,y])=>x!==path[0][0]||y!==path[0][1])){
+  try{sk=validateSketch({...sk,paths:[...sk.paths,path]});skFuture=[]}catch{alert(tr('Límite de trazos alcanzado'))}
+ }
+ paintSketch()
+};
+skCanvas.onlostpointercapture=()=>{if(stroke){stroke=null;paintSketch()}};
+function sketchSvg(d){
+ const plan=skPlan(d);if(plan.outside||!d.paths.length)throw Error();
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="200mm" viewBox="0 0 300 200" fill="none" stroke="'+
+  (d.tool==='router'?'#174978':d.ink)+'" stroke-width="'+plan.width+'" stroke-linecap="round" stroke-linejoin="round">'+
+  d.paths.map(p=>'<polyline points="'+p.map(a=>a.join(',')).join(' ')+'"/>').join('')+'</svg>'
+}
+$('skSave').onclick=()=>{
+ const ok=remember(sk.tool,sk);
+ download(new Blob([JSON.stringify(sk)],{type:'application/json'}),jobTitle+'.trazar');
+ if(!ok)alert(tr('No se pudo guardar localmente. Usá Guardar para descargar el archivo.'))
+};
+$('skSvg').onclick=()=>{
+ const svg=sketchSvg(sk);
+ remember(sk.tool,sk);download(new Blob([svg],{type:'image/svg+xml'}),jobTitle+'.svg')
+};
+// END inicio (generated)
 
 new ResizeObserver(sizeCanvas).observe($('holder'));demo();sizeCanvas();restorePreference();$('languageSelect').onchange=e=>updateLanguage(e.target.value);updateLanguage(language,false);
 </script>

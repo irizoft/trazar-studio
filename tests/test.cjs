@@ -99,6 +99,79 @@ mesa('localizar una advertencia selecciona el objeto sin alterar la revisión',g
  assert.ok(go("locateIssue(idFuera)&&mode==='design'&&selected===idFuera&&active().id===current().layer"));
  assert.ok(go("revision===rev&&!approvedOK()&&$('jobPhysical').disabled"));
 });
+function biblioteca(name,fn){
+ mesa('Materiales · '+name,go=>{
+  go("Object.assign($('materialDialog'),{showModal(){this.open=true},close(){this.open=false}});const confirm=()=>true;materialOpen();const record={...materialRead(),name:'Álamo',maker:'Taller',module:'M1',thickness:3,look:'mdf'}");
+  fn(go);
+  assert.ok(go("$('jobPhysical').disabled&&!approvedOK()"));
+ });
+}
+biblioteca('las plantillas carecen de parámetros sugeridos',go=>{
+ for(const look of ['wood','mdf','slate','metal']){
+  go('materialSelect(null,"'+look+'")');
+  assert.ok(go("['power','feed','passes','thickness'].every(k=>materialRead()[k]===null)&&materialRead().state==='unknown'"));
+ }
+});
+biblioteca('alta, edición, duplicación, borrado y recuperación local',go=>{
+ go("materialField('name').value='Madera A';materialSave();materialField('notes').value='prueba';materialSave();$('matCopy').onclick();materialField('name').value='Madera B';materialSave();materialLoad()");
+ assert.equal(go("materialRows.map(r=>r.name).join()"),'Madera A,Madera B');
+ go('materialDelete();materialLoad()');assert.equal(go('materialRows.length'),1);
+ assert.equal(go('materialRows[0].notes'),'prueba');
+});
+biblioteca('cada estado exige los datos correspondientes',go=>{
+ for(const [state,field,value] of [['document','source','Manual'],['declared','power',0],['recorded','result','Prueba incompleta']]){
+  assert.throws(()=>go("materialRecord({...record,state:'"+state+"'})"));
+  assert.equal(go("materialRecord({...record,state:'"+state+"',"+field+":"+JSON.stringify(value)+"}).state"),state);
+ }
+});
+biblioteca('valida rangos, formatos y contenido externo',go=>{
+ for(const bad of ["name:'  '","op:'move'","state:'verified'","machine:'???'","photo:'https://example.org/a.jpg'","photo:'data:image/svg+xml;base64,abcd'","power:Infinity","feed:'123'","passes:1.5","thickness:0","look:'__proto__'","notes:'a'.repeat(1201)"])
+  assert.throws(()=>go("materialRecord({...record,"+bad+"})"));
+});
+biblioteca('búsqueda con acentos y filtros combinados',go=>{
+ assert.ok(go("materialMatch(record,'alAMo','virtual','engrave','unknown')"));
+ assert.ok(go("materialMatch(record,'m1','','','')"));
+ assert.ok(go("!materialMatch(record,'','otra','','')&&!materialMatch(record,'','','cut','')&&!materialMatch(record,'','','','document')"));
+});
+biblioteca('la copia JSON conserva los resultados y se fusiona sin reemplazar',go=>{
+ go("materialPersist([record]);const raw=materialPackage([record,{...record,result:'Otro resultado',state:'recorded'}]);materialMerge(raw);materialMerge(raw);materialLoad()");
+ assert.equal(go('materialRows.length'),2);
+ assert.equal(go('materialRows[0].result'),'');assert.equal(go('materialRows[1].result'),'Otro resultado');
+});
+biblioteca('un registro inválido cancela toda la importación',go=>{
+ go("materialPersist([record]);const before=materialRaw");
+ assert.throws(()=>go("materialMerge(JSON.stringify({format:'trazar-materials',version:1,records:[{...record,name:'B'},{...record,passes:0}]}))"));
+ assert.ok(go('before===materialRaw&&materialRows.length===1'));
+ assert.throws(()=>go('materialPackage(Array(201).fill(record))'));
+});
+biblioteca('fallos de almacenamiento y escrituras simultáneas conservan el original',go=>{
+ go("materialPersist([record]);const before=materialRaw;localStorage.setItem(materialStore,materialPackage([]))");
+ assert.throws(()=>go('materialPersist([])'),/otra ventana/);
+ go("localStorage.setItem(materialStore,before);localStorage.setItem=()=>{throw Error('quota')}");
+ assert.throws(()=>go('materialPersist([])'),/espacio local/);
+ assert.ok(go('before===materialRaw&&materialRows.length===1'));
+});
+biblioteca('datos locales dañados no se sobrescriben silenciosamente',go=>{
+ go("localStorage.setItem(materialStore,'{');materialLoad()");
+ assert.throws(()=>go('materialPersist([record])'));
+ assert.ok(go("materialDamaged&&localStorage.getItem(materialStore)==='{'"));
+});
+biblioteca('registrar un resultado no modifica la revisión ni la preparación',go=>{
+ go("const old=snap(),rev=revision;jobPrepared={key:jobKey()};materialPersist([{...record,result:'Declaración local',state:'recorded'}])");
+ assert.ok(go('old===snap()&&rev===revision&&jobCurrent()'));
+});
+biblioteca('solo se aplica el aspecto, sin trasladar parámetros ni cambiar de máquina',go=>{
+ go("const cfg={...project,maxFeed:2000,sMax:1000,feed:550,power:110,passes:1,resolution:.5};const code=TRAZAR_JOB.compile(project,cfg).code,old=snap();jobPrepared={key:jobKey()};materialApply({...record,feed:900,power:200,passes:4,machine:'otra'})");
+ assert.ok(go("project.material==='mdf'&&project.machineId==='virtual'&&!jobCurrent()&&mode==='sim'"));
+ assert.equal(go('TRAZAR_JOB.compile(project,cfg).code'),go('code'));
+ assert.ok(go("!('power' in project.materialInfo)&&!('notes' in project.materialInfo)&&!('photo' in project.materialInfo)"));
+ go('undo()');assert.equal(go('snap()'),go('old'));
+});
+biblioteca('el proyecto conserva su descripción aunque se borre la ficha',go=>{
+ go('materialPersist([record]);materialApply(record);const saved=portableProject();materialPersist([])');
+ assert.equal(go('validate(saved).materialInfo.name'),'Álamo');assert.equal(go('saved.version'),3);
+ assert.throws(()=>go("validate({...saved,materialInfo:{...saved.materialInfo,look:'wood'}})"));
+});
 const vectors=vm.runInContext('VECTORES',sandbox);
 const element=(localName,attrs={},children=[])=>({localName,getAttribute:k=>attrs[k]??null,children});
 const svg=(children,attrs={})=>vectors.svg(element('svg',{viewBox:'0 0 100 100',width:'100mm',height:'100mm',...attrs},children));
@@ -292,6 +365,61 @@ test('Seleccionar máquina adapta lienzo, preserva diseño e invalida aprobació
 test('Proyecto v3 con perfil inexistente bloqueado, y v2 migra a virtual',()=>{assert.throws(()=>run('validate({version:3,machineId:"no-existe",objects:[]})'));assert.equal(run('validate({version:2,objects:[]}).machineId'),'virtual');assert.equal(run('validate({version:3,machineId:"sculpfun-s10-10",objects:[],width:9999}).width'),390)});
 test('Parser GRBL muestra datos reales, no inventa potencia óptica',()=>{run("diag=emptyDiagnosis();parseSerialLine('Grbl 1.1h ready');parseSerialLine('[VER:1.1h.20190825:]');parseSerialLine('$130=410.000');parseSerialLine('$131=415.000');parseSerialLine('$32=1');parseSerialLine('<Idle|MPos:1.000,2.000,0.000|WCO:0.000,0.000,0.000>');parseSerialLine('[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]')");assert.equal(run('isGrbl11()'),true);assert.equal(run('diag.settings[130]'),410);assert.equal(run('diag.state'),'Idle');assert.equal(run('diag.mpos[1]'),2);assert.ok(run('diag.modal').includes('M5'));assert.equal(run('diag.opticalPower'),undefined)});
 test('Almacenamiento local guarda configuración sin autorización ni datos USB',()=>{assert.equal(run('writeStore(STORE.project,project)'),true);assert.equal(run('readStore(STORE.project,{}).machineId'),'sculpfun-s9-55');assert.equal(run('readStore(STORE.project,{}).approved'),undefined);assert.equal(run('readStore(STORE.project,{}).diag'),undefined)});
+mesa('El inicio no guarda el ejemplo automáticamente',go=>{
+ assert.equal(go('workspace'),'home');assert.equal(go('storeCurrent();allRecent().length'),0);
+ assert.equal(go("$('startlaser').onclick();project.objects.length"),0)
+});
+mesa('Historial común de las tres herramientas y reapertura sin duplicados',go=>{
+ go("$('hubExample').onclick();goHome();$('startrouter').onclick();sk.paths=[[[10,10],[20,20]]];$('skTitle').value='Marco';goHome();$('startdraw').onclick();sk.paths=[[[1,1],[3,3]]];goHome()");
+ assert.equal(go("allRecent().map(v=>v.tool).join()"),'draw,router,laser');
+ go('resumeJob(allRecent()[1])');assert.equal(go('jobTitle'),'Marco');assert.equal(go('sk.paths[0][1][1]'),20);
+ assert.equal(go("goHome();allRecent().map(v=>v.tool).join()"),'router,draw,laser')
+});
+mesa('Cambiar de herramienta no conserva autorizaciones ni deshacer del láser',go=>{
+ go("$('hubExample').onclick();approved={};goHome();$('startdraw').onclick();goHome();resumeJob(allRecent()[0])");
+ assert.equal(go('approved'),null);assert.equal(go('undoStack.length'),0);assert.equal(go('project.objects.length'),5)
+});
+mesa('Se conservan los proyectos locales previos y el historial de G-Code',go=>{
+ go("writeStore(STORE.project,portableProject());jobHistory=[{name:'a.nc',at:'2026-01-01T00:00:00Z'}]");
+ assert.equal(go('allRecent().length'),2);assert.equal(go('allRecent()[0].index'),0);
+ assert.equal(go('resumeJob(allRecent()[1]);project.objects[0].x'),100)
+});
+mesa('El inicio limita a doce las copias editables',go=>{
+ go("for(let i=0;i<14;i++){newIdentity('P'+i);rememberLaser()}");
+ assert.equal(go('recentProjects().length'),12);assert.equal(go('recentProjects().at(-1).title'),'P2')
+});
+mesa('Router calcula la última pasada parcial y el retorno de la fresa',go=>{
+ go("$('startrouter').onclick();sk.depth=2.5;sk.paths=[[[10,10],[13,14]]];const result=skPlan(sk)");
+ assert.equal(go('result.depths.join()'),'1,2,2.5');assert.equal(go('result.contact'),15);assert.equal(go('result.travel'),10)
+});
+mesa('Dibujo separa traslados y tinta y exporta solo los trazos',go=>{
+ go("$('startdraw').onclick();sk.paths=[[[10,10],[20,10]],[[23,14],[33,14]]]");
+ assert.equal(go('skPlan(sk).travel'),5);assert.equal(go('skPlan(sk).contact'),20);
+ assert.equal(go("sketchSvg(sk).match(/<polyline/g).length"),2);assert.match(go('sketchSvg(sk)'),/width="300mm"/)
+});
+mesa('El radio de la fresa cuenta en el control de bordes',go=>{
+ go("$('startrouter').onclick();sk.paths=[[[1,2],[50,50]]];paintSketch()");
+ assert.equal(go("$('skSvg').disabled"),true);assert.throws(()=>go('sketchSvg(sk)'))
+});
+mesa('Archivos con herramienta, coordenadas, tinta o profundidad inválidas se rechazan',go=>{
+ go("$('startdraw').onclick()");
+ for(const data of ["tool:'laser'","paths:[[[0,0],[301,4]]]","ink:'url(x)'","step:0","depth:Infinity","format:'otro'"])
+  assert.throws(()=>go('validateSketch({...sk,'+data+'})'));
+ assert.throws(()=>go('resumeJob({tool:"router",data:sk})'));assert.equal(go('workspace'),'draw')
+});
+mesa('Rectángulos y elipses cierran y se pueden deshacer y rehacer',go=>{
+ go("$('startdraw').onclick();sk.paths=['Rect','Oval'].map(m=>skShape(m,[10,10],[70,60]))");
+ assert.ok(go('sk.paths.every(p=>p.at(-1)===p[0])'));assert.equal(go('skUndo(false);sk.paths.length'),1);
+ assert.equal(go('skUndo(true);sk.paths.length'),2)
+});
+mesa('Fallo de almacenamiento conserva la tarea abierta si se cancela la salida',go=>{
+ go("$('hubExample').onclick();localStorage.setItem=()=>{throw Error()};globalThis.confirm=()=>false;goHome()");
+ assert.equal(go('workspace'),'laser');assert.equal(go('project.objects.length'),5)
+});
+mesa('Vaciar el dibujo actualiza su copia sin recuperar trazos borrados',go=>{
+ go("$('startdraw').onclick();sk.paths=[[[1,1],[10,10]]];storeCurrent();skUndo(false);goHome()");
+ assert.equal(go('allRecent()[0].data.paths.length'),0)
+});
 (async()=>{
  await assert.rejects(run("serialQuery('G0 X10','ok')"),/no autorizada/);await assert.rejects(run("serialQuery('$$','ok')"),/no autorizada/);n++;console.log('OK · Lista cerrada: rechaza comandos de movimiento y consultas sin autorización');
  run("serialPort={close:async()=>{}}; $('knownGrbl').checked=true; $('physicalSafe').checked=true; diag=emptyDiagnosis(); serialWriter={releaseLock:()=>{},abort:async()=>{},write:async(value)=>{let cmd=new TextDecoder().decode(value);if(cmd==='?')onSerialLine('<Idle|MPos:0.000,0.000,0.000>');else if(cmd.trim()==='$I'){onSerialLine('[VER:1.1h.20190825:]');onSerialLine('ok')}else if(cmd.trim()==='$$'){onSerialLine('$130=410.000');onSerialLine('$131=415.000');onSerialLine('ok')}else if(cmd.trim()==='$G'){onSerialLine('[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]');onSerialLine('ok')}else throw Error('Comando inesperado')}}");
