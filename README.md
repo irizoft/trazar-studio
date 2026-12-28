@@ -3,17 +3,19 @@ Software argentino de diseño y preparación de trabajos láser, fresado CNC y d
 
 ## Inicio y últimos trabajos
 
-Elegí una herramienta para empezar en blanco o abrí un trabajo de la lista común. **Ejemplo láser** carga el diseño de demostración. Podés editar el nombre de cada trabajo.
+Tocá el título de una tarjeta para empezar en blanco. Cada tarjeta incluye **Abrir** y su propio ejemplo editable. Debajo se mantiene el historial común. **Ejemplo láser** abre la placa de demostración, **Ejemplo CNC** muestra un marco con cuatro orificios y **Ejemplo de dibujo** carga un paisaje. Cada botón crea una copia editable con su propio nombre.
 
 - **CNC láser** conserva el editor, los materiales, las capas, SmartCheck y la simulación. Los proyectos usan el formato `.lasear`.
 - **Router CNC** calcula el recorrido del centro de la fresa sobre cada trazo. Indicá diámetro, profundidad total y máximo por pasada. La vista de trayectorias muestra las profundidades y los traslados en línea discontinua. Las distancias corresponden al plano XY y excluyen los movimientos verticales.
 - **Dibujo** permite usar líneas, rectángulos, elipses y mano alzada con un color y un grosor por trabajo. La vista de trayectorias separa el recorrido con la punta apoyada de los traslados.
 
-Router y dibujo usan una mesa virtual de 300 × 200 mm con cuadrícula de 10 mm. Arrastrá para trazar. **Guardar** descarga un archivo editable `.trazar` que podés recuperar con **Abrir archivo**. **Exportar SVG** descarga la geometría a escala si el ancho completo del trazo entra en la mesa. El SVG no contiene las profundidades ni los traslados. Estos dos modos no generan G-Code ni controlan motores.
+Router y dibujo usan una mesa virtual de 300 × 200 mm con cuadrícula de 10 mm. Arrastrá para trazar. **Guardar** descarga un archivo editable `.trazar` que podés recuperar con **Abrir** en la tarjeta correspondiente. **Exportar SVG** descarga la geometría a escala si el ancho completo del trazo entra en la mesa. El SVG no contiene las profundidades ni los traslados. Estos dos modos no generan G-Code ni controlan motores.
 
 El inicio conserva hasta 12 proyectos editables en el almacenamiento de esta instalación o navegador. Se actualizan al guardar o volver a **Inicio**. Al cerrar la página también se intenta guardar, sin garantía si se interrumpe el proceso o se agota el espacio. Descargá los trabajos importantes. El historial incorpora además el proyecto local anterior y los trabajos de G-Code del láser, que deben volver a verificarse. Quitar una copia del inicio no elimina archivos descargados.
 
 **Estado:** prototipo v0.4. El piloto USB es exclusivamente de diagnóstico GRBL de solo lectura; no ejecuta trabajos físicos ni verifica la posición real de una pieza. No sustituye las protecciones de la máquina ni las indicaciones del fabricante.
+
+En Router CNC y Dibujo, **Máquina · Virtual** muestra la mesa y los parámetros de la herramienta. **Nuevo** y **Abrir** conservan el trabajo actual en el historial antes de reemplazarlo. **Enviar a TRAZAR** abre una revisión virtual de trazos, recorridos y pasadas, sin transmitir comandos. Se desactiva si la mesa está vacía o si el trazo excede sus límites.
 
 ## Mesa de trabajo sin cámara
 En **Diseño**, ingresá las medidas de la pieza, su posición y el margen en milímetros. La esquina superior izquierda de la mesa es el origen del editor. X crece hacia la derecha e Y hacia abajo. Son datos declarados sin medición física. El origen de la máquina permanece intacto.
@@ -22,6 +24,17 @@ En **Diseño**, ingresá las medidas de la pieza, su posición y el margen en mi
 - Seleccioná un objeto o hacé clic en una zona vacía para alinear el diseño completo. Los nueve botones de **Alinear en el área útil** respetan el margen y mantienen la escala. Las flechas indican distancias desde la caja hasta los bordes de la pieza. La separación mínima usa cajas rectangulares, por lo que puede ser cero aunque los contornos no se toquen.
 - En **Propiedades**, X e Y indican la esquina superior izquierda de la caja que contiene el objeto girado. Ancho y alto son las dimensiones antes del giro. Los ángulos positivos giran en sentido horario. El centro se conserva siempre que el objeto quepa en esa posición. Para redimensionar objetos girados usá los campos numéricos.
 - **Bloquear posición** impide mover, girar o redimensionar el objeto y bloquea el centrado colectivo. Se puede editar el texto y la operación. Una copia queda desbloqueada.
+
+## Distribución automática de piezas
+
+En **CNC láser → Diseño → Pieza virtual**, elegí **Distribuir piezas**. Agrupá primero los contornos y detalles que deban permanecer juntos. Cada grupo cuenta como una pieza. También podés limitar la distribución al objeto o grupo seleccionado.
+
+1. Indicá la cantidad total por pieza, incluida la original, la separación y el margen en milímetros. La posición y las dimensiones del material se toman de la pieza virtual.
+2. Activá el giro de 90° solo si la veta y la orientación lo permiten. Arrastrá sobre la vista previa para marcar en rojo zonas dañadas o faltantes de un sobrante. Estas exclusiones sirven únicamente para calcular la propuesta actual.
+3. Revisá cuántas piezas entran. Los objetos bloqueados y las capas visibles sin trabajo quedan fijos en gris. Las capas ocultas quedan fuera del cálculo. La ocupación estima la superficie de las cajas de las piezas activas respecto del área interior al margen.
+4. **Aplicar distribución** requiere una propuesta completa. Actualiza el margen, conserva las capas y operaciones, e invalida las verificaciones previas. **Deshacer** revierte todo en un paso. Cerrar sin aplicar conserva el proyecto.
+
+Se comparan dos distribuciones rectangulares. El resultado puede dejar huecos en formas irregulares y no garantiza el máximo teórico. Se mantienen los límites de 500 objetos y 16 000 nodos vectoriales. Las zonas marcadas no son barreras de seguridad para el movimiento físico.
 
 ## Capas, grupos y operaciones
 En **Diseño**, elegí **Nueva capa** para definir un nombre y una operación. Los objetos nuevos se agregan a la capa activa. Para trasladar los existentes, marcá sus casillas, elegí el destino y pulsá **Mover a capa**. Podés reordenar las capas con las flechas y eliminar las que estén vacías y desbloqueadas, salvo la inicial.
@@ -77,7 +90,7 @@ La revisión distingue los avisos del diseño de las condiciones que bloquean la
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 563 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 588 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
@@ -103,7 +116,7 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-82 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router y dibujo, 17 de integración Web Serial simulada, 25 de localización con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (180 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
+102 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo y distribución, 17 de integración Web Serial simulada, 28 de localización con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (203 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
 
 Para comprobar las fotos y los respaldos en un navegador, ejecutá `node tests/materiales-navegador.cjs` y abrí la dirección local que imprime. Usa una imagen sintética y requiere una biblioteca vacía en ese origen. Verifica la miniatura, el guardado, la importación repetida y el rechazo de una imagen dañada. Cerrá el servidor con Ctrl+C.
 

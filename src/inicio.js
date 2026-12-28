@@ -93,13 +93,51 @@ function resumeJob(v){
 for(const tool of Object.keys(toolLabels))$('start'+tool).onclick=()=>resumeJob({tool});
 $('laserHome').onclick=$('skHome').onclick=goHome;
 $('hubExample').onclick=()=>resumeJob({tool:'laser',example:true,title:tr('Ejemplo láser')});
-$('hubOpen').onclick=()=>$('hubFile').click();
+// Plantillas editables. Cada apertura recibe su propia identidad y sus trazos.
+function sketchExample(tool){
+ const oval=(x,y,r)=>skShape('Oval',[x-r,y-r],[x+r,y+r]);
+ const router=tool==='router';
+ const paths=router?[
+  ...[[62,45],[238,45],[238,155],[62,155]].map(([x,y])=>oval(x,y,6)),
+  skShape('Rect',[85,60],[215,140]),skShape('Rect',[40,25],[260,175])
+ ]:[
+  oval(205,63,22),
+  [[30,133],[100,49],[159,118],[183,94],[230,133]],
+  [[65,91],[85,87],[98,99],[112,81],[140,96]],
+  [[24,133],[276,133]],[[61,148],[230,148]],[[105,163],[190,163]],
+  ...[55,78].map(x=>[[x-8,42],[x,47],[x+8,42]])
+ ];
+ resumeJob({tool,title:tr(router?'Ejemplo CNC':'Ejemplo de dibujo'),
+  data:{format:'trazar-paths-1',tool,bit:3,depth:3,step:1,width:1.2,ink:'#166b80',paths}})
+}
+$('hubCnc').onclick=()=>sketchExample('router');
+$('hubDraw').onclick=()=>sketchExample('draw');
+for(const tool of Object.keys(toolLabels)){
+ $('open'+tool).onclick=()=>{
+  const input=$('hubFile');
+  input.dataset.tool=tool;
+  input.accept=(tool==='laser'?'.lasear,.laserAR':'.trazar')+',.json,application/json';
+  input.click()
+ }
+}
 $('hubFile').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;e.target.value='';
+ const f=e.target.files[0],tool=e.target.dataset.tool;if(!f)return;e.target.value='';
+ const origin=workspace,previousId=jobId;
  try{
   if(f.size>30e6)throw Error();
   const data=JSON.parse(await f.text());
-  resumeJob({tool:data.format===undefined?'laser':data.tool,title:f.name,data})
+  if(workspace!==origin||jobId!==previousId)return;
+  const source=data.format===undefined?'laser':data.tool;
+  if(!Object.hasOwn(toolLabels,source))throw Error();
+  if(source!==tool){
+   alert(tr('Abrí el archivo desde la herramienta correspondiente.')+' '+tr(toolLabels[source]));
+   return
+  }
+  if(sk){
+   validateSketch(data);
+   if(!storeCurrent()){alert(tr('No se pudo guardar localmente. Usá Guardar para descargar el archivo.'));return}
+  }
+  resumeJob({tool,title:f.name,data})
  }catch{alert(tr('Archivo de trabajo inválido'))}
 };
 $('hubLogo').src=document.querySelector?.('header img.mark')?.src||'';
@@ -155,8 +193,8 @@ function chooseStroke(mode){
  for(const m of ['Free','Line','Oval','Rect'])$('sk'+m).classList.toggle('selected',m===mode)
 }
 for(const m of ['Free','Line','Oval','Rect'])$('sk'+m).onclick=()=>chooseStroke(m);
-function paintSketch(){
- const c=$('skCanvas').getContext('2d'),plan=skPlan(sk),view=$('skPreview').checked;
+function drawSketch(target,view){
+ const c=target.getContext('2d'),plan=skPlan(sk);
  c.save();c.scale(5,5);c.clearRect(0,0,300,200);
  function line(path,color,width){
   c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(...path[0]);
@@ -178,9 +216,35 @@ function paintSketch(){
   if(view)stats.push('Z · −'+plan.depths.slice(0,8).join(' / −')+(plan.depths.length>8?' / … / −'+sk.depth:'')+' mm')
  }
  if(plan.outside)stats.push(tr('La herramienta excede la mesa.'));
- $('skStats').textContent=stats.join('\n');$('skUndo').disabled=!sk.paths.length;$('skRedo').disabled=!skFuture.length;
- $('skSvg').disabled=!sk.paths.length||plan.outside;
+ return {stats:stats.join('\n'),outside:plan.outside}
 }
+function paintSketch(){
+ const {stats,outside}=drawSketch($('skCanvas'),$('skPreview').checked);
+ $('skStats').textContent=stats;$('skUndo').disabled=!sk.paths.length;$('skRedo').disabled=!skFuture.length;
+ $('skSend').disabled=$('skSvg').disabled=!sk.paths.length||outside;
+}
+$('skNew').onclick=()=>{
+ if(!storeCurrent()){alert(tr('No se pudo guardar localmente. Usá Guardar para descargar el archivo.'));return}
+ resumeJob({tool:sk.tool})
+};
+$('skOpen').onclick=()=>$('open'+sk.tool).click();
+function reviewSketch(paths){
+ if(!sk||paths&&(!sk.paths.length||skPlan(sk).outside))return;
+ const tool=tr(toolLabels[sk.tool]),machine=tr('Máquina · Virtual');
+ $('skHeading').textContent=paths?tr('Vista de trayectorias'):machine;
+ $('skDescription').textContent=tool+' · '+(paths?$('skTitle').value||tr('Sin título'):tr('Mesa virtual'));
+ $('skProof').classList.toggle('hidden',!paths);
+ const details=sk.tool==='router'?
+  [['Diámetro de fresa (mm)',sk.bit],['Profundidad total (mm)',sk.depth],['Máximo por pasada (mm)',sk.step]]:
+  [['Grosor de trazo (mm)',sk.width],['Tinta',sk.ink]];
+ const info=details.map(([label,value])=>tr(label)+' · '+value);
+ info.unshift(paths?drawSketch($('skProof'),true).stats:'300 × 200 mm');
+ $('skDetails').textContent=info.join('\n');
+ $('skReview').showModal()
+}
+$('skMachine').onclick=()=>reviewSketch(false);
+$('skSend').onclick=()=>reviewSketch(true);
+$('skClose').onclick=()=>$('skReview').close();
 for(const [id,key] of Object.entries(skFields))$(id).onchange=e=>{
  const value=key==='ink'?e.target.value:Number(e.target.value);
  try{sk=validateSketch({...sk,[key]:value})}catch{e.target.value=sk[key]}

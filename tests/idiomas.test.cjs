@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),563);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),588);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
@@ -170,5 +170,52 @@ test('La mesa traduce las nueve referencias sin cambiar posición, bloqueo ni co
   titles.add(s.el('anchor0').title);
  }
  assert.equal(titles.size,5);
+});
+test('Cada tarjeta contiene su propio Abrir y su ejemplo, separados del historial',()=>{
+ const s=setup();
+ const cards=markup.split('<div class="choices">')[1].split('<div class="recentTop">')[0];
+ assert.ok(!markup.includes('id="hubOpen"'));
+ for(const [tool,id] of [['laser','hubExample'],['router','hubCnc'],['draw','hubDraw']]){
+  const card=cards.split('id="start'+tool+'"')[1].split('</div>')[0];
+  assert.ok(card.includes('id="open'+tool+'">Abrir')&&card.includes('id="'+id+'"'));
+  s.el('open'+tool).onclick();
+  assert.equal(s.el('hubFile').dataset.tool,tool);
+  assert.ok(s.el('hubFile').accept.includes(tool==='laser'?'.lasear':'.trazar'));
+ }
+});
+test('Los ejemplos abren proyectos con el nombre traducido y sin conexión física',()=>{
+ const s=setup(),names=new Set();
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  s.choose(lang);
+  for(const [button,tool] of [['hubCnc','router'],['hubDraw','draw']]){
+   s.el(button).onclick();names.add(s.el('skTitle').value);
+   const review=s.el('skReview');
+   review.showModal=()=>review.open=true;review.close=()=>review.open=false;
+   const before=s.run('JSON.stringify(sk)');
+   for(const [action,label] of [['skMachine','Máquina · Virtual'],['skSend','Vista de trayectorias']]){
+    assert.ok(!s.el(action).disabled);s.el(action).onclick();assert.ok(review.open);
+    assert.equal(s.el('skHeading').textContent,s.run('tr('+JSON.stringify(label)+')'));
+    assert.match(s.el('skDetails').textContent,/300 × 200 mm/);
+    s.el('skClose').onclick();assert.ok(!review.open)
+   }
+   assert.equal(s.run('JSON.stringify(sk)'),before);
+   s.el('skNew').onclick();assert.equal(s.run('sk.paths.length'),0);assert.ok(s.el('skSend').disabled);
+   assert.equal(s.run('workspace'),tool);assert.equal(s.run('serialPort'),null);
+   assert.equal(s.el('jobPhysical').disabled,true);s.run('goHome()')
+  }
+ }
+ assert.equal(names.size,10)
+});
+test('Vista previa y avisos de distribución disponibles en cinco idiomas',()=>{
+ const s=setup(),stats=new Set(),errors=new Set();
+ s.run("$('startlaser').onclick();add('rect');$('nestCount').value=500;$('nestGap').value=5;$('nestMargin').value=10");
+ const before=s.run('snap()');
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  s.choose(lang);s.run('nestRefresh()');
+  stats.add(s.el('nestStats').textContent);errors.add(s.el('nestError').textContent);
+  assert.ok(s.el('nestApply').disabled);assert.equal(s.run('snap()'),before);
+  assert.equal(s.el('jobPhysical').disabled,true)
+ }
+ assert.equal(stats.size,5);assert.equal(errors.size,5)
 });
 console.log('TOTAL: '+n+' pruebas de idioma aprobadas; DOM y puerto simulados.');

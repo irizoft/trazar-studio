@@ -184,14 +184,20 @@ body:has(#hub:not(.hidden))> :is(header,main,footer),body:has(#sketch:not(.hidde
 .hubInner h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 24px}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .laser{--accent:#71cbff}.router{--accent:#ffc07c}.draw{--accent:#8fdfbc}
-.choices button{white-space:normal;display:flex;align-items:flex-start;flex-direction:column;position:relative;text-align:left;padding:24px;border-radius:16px;background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent 72%),#171e28}
-.choices button:hover,.choices button:focus-visible{border-color:var(--accent);background-color:#222d39}
-.choices button:after{content:'↗';position:absolute;right:20px;top:16px;color:var(--accent);font-size:24px}
+.toolCard{display:flex;flex-direction:column;min-width:0;border:1px solid #354254;border-radius:16px;background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent 72%),#171e28}
+.toolCard:hover,.toolCard:focus-within{border-color:var(--accent);background-color:#202c39}
+.toolStart{flex:1;white-space:normal;display:flex;align-items:flex-start;flex-direction:column;position:relative;text-align:left;padding:24px;border-radius:16px;border:0;background:transparent}
+.toolStart:hover{background:transparent;color:var(--accent)}
+.toolActions{display:flex;gap:8px;margin:0 18px 18px;padding-top:14px;border-top:1px solid #ffffff1c}
+.toolActions button{white-space:normal;font-size:14px;padding:8px 10px;flex:1;line-height:1.3}
+.toolActions button:last-child{flex:1.7;color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);border-color:color-mix(in srgb,var(--accent) 34%,transparent)}
+.toolActions button:hover{border-color:var(--accent);background-color:#304153}
+.toolStart:after{content:'↗';position:absolute;right:20px;top:16px;color:var(--accent);font-size:24px}
 .choices svg{width:100px;height:74px;stroke:var(--accent);stroke-width:2.7;fill:none;stroke-linecap:round;stroke-linejoin:round;margin:0 0 18px -12px}
 .choices strong{font-size:22px;margin-bottom:5px}
 .choices span,.skPaper,#recentList{color:var(--soft);font-size:14px}
 .recentTop{margin:38px 0 14px}.recentTop h2{font-size:21px;margin:0 auto 0 0}
-.recentTop button,.recentRow button{font-size:14px}
+.recentRow button{font-size:14px}
 #recentList{border:1px solid var(--edge);border-radius:12px;background:var(--panel);overflow:hidden}
 #recentList p{text-align:center;padding:20px}
 .recentRow{padding:6px 14px;border-bottom:1px solid var(--edge)}
@@ -205,7 +211,23 @@ body:has(#hub:not(.hidden))> :is(header,main,footer),body:has(#sketch:not(.hidde
 #skStats{white-space:pre-line;line-height:1.9;margin:20px 0;color:var(--blue)}
 .skPaper{text-align:center;padding:18px;min-width:0}#skCanvas{display:block;width:min(100%,110vh);height:auto;margin:12px auto;background:white;cursor:crosshair;touch-action:none}
 header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;padding-block:8px}
-@media(max-width:730px){.choices,.skLayout{grid-template-columns:1fr}.choices button{padding:15px 40px 15px 86px}.choices svg{position:absolute;left:20px;top:12px;width:70px;height:60px}.choices strong{font-size:18px}.choices{gap:10px}.recentRow button:first-child{grid-template-columns:1fr;gap:2px}.skPaper{grid-row:1}.skButtons{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:730px){.choices,.skLayout{grid-template-columns:1fr}.toolActions{margin:0 14px 12px;padding-top:10px}.toolStart{padding:15px 40px 15px 86px}.choices svg{position:absolute;left:20px;top:12px;width:70px;height:60px}.choices strong{font-size:18px}.choices{gap:10px}.recentRow button:first-child{grid-template-columns:1fr;gap:2px}.skPaper{grid-row:1}.skButtons{grid-template-columns:repeat(3,1fr)}}
+#nestOpen{margin-top:8px;color:var(--blue)}
+#nestDialog{width:min(970px,96vw)}
+.nestLayout{display:grid;grid-template-columns:minmax(220px,29%) 1fr;gap:22px;padding:20px;font-size:14px}
+.nestFields label{display:block;margin:0 0 15px}.nestFields input[type=number]{display:block;margin-top:5px;width:100%}
+.nestView{min-width:0;text-align:center}.nestActions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+#nestStats{color:var(--blue);font-weight:600;white-space:pre-line}
+#nestCanvas{display:block;margin:14px auto;max-width:100%;max-height:42vh;background:#eff5fa;touch-action:none;cursor:crosshair;border-radius:0}
+.nestBottom{border-top:1px solid var(--edge);margin:0;padding:14px 20px;position:sticky;bottom:0;background:var(--panel)}
+#nestError{color:#ffbe94}
+@media(max-width:760px){.nestLayout{grid-template-columns:1fr}.nestBottom button{white-space:normal}#nestDialog .dialog-head{flex-wrap:wrap}}
+#sketch .actions{flex-wrap:wrap}
+#skReview{width:min(680px,94vw)}
+.skSummary{padding:18px 24px;overflow-wrap:anywhere}
+.skSummary p{margin:6px 0 12px;color:var(--green)}
+#skDetails{white-space:pre-line;line-height:1.6}
+#skProof{display:block;width:min(100%,65vh);height:auto;margin:0 auto 12px;background:white}
 </style>
 </head>
 <body>
@@ -214,16 +236,39 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
  <div class="hubInner">
   <h2>¿Qué querés hacer hoy?</h2>
   <div class="choices">
-   <button id="startlaser" class="laser"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M42 8h36v19H42z M46 27l8 12h12l8-12 M60 39v22 M22 68l12-7h52l12 7-12 7H34z M47 49l6 6m20-6-6 6M40 56l9 3m31-3-9 3"/></svg><strong>CNC láser</strong><span>Corte y grabado sobre materiales</span></button>
-   <button id="startrouter" class="router"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M43 7h34v21H43z M48 28v9h24v-9 M55 37v26h10V37 M55 48l10-7m-10 16 10-7 M18 55h28v11h28V55h28v20H18z M38 48l5 2m39-6-5 5"/></svg><strong>Router CNC</strong><span>Fresado por trayectorias y pasadas</span></button>
-   <button id="startdraw" class="draw"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M46 51l7-17L83 4l13 13-30 30-20 4 7-17 13 13 M77 10l13 13 M40 53C-5 67 41 83 60 68S107 52 95 73"/></svg><strong>Dibujo</strong><span>Trazos libres y figuras para plotter</span></button>
+   <div class="toolCard laser" role="group" aria-labelledby="startlaser">
+    <button id="startlaser" class="toolStart"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M42 8h36v19H42z M46 27l8 12h12l8-12 M60 39v22 M22 68l12-7h52l12 7-12 7H34z M47 49l6 6m20-6-6 6M40 56l9 3m31-3-9 3"/></svg><strong>CNC láser</strong><span>Corte y grabado sobre materiales</span></button>
+    <div class="toolActions"><button id="openlaser">Abrir</button><button id="hubExample">Ejemplo láser</button></div>
+   </div>
+   <div class="toolCard router" role="group" aria-labelledby="startrouter">
+    <button id="startrouter" class="toolStart"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M43 7h34v21H43z M48 28v9h24v-9 M55 37v26h10V37 M55 48l10-7m-10 16 10-7 M18 55h28v11h28V55h28v20H18z M38 48l5 2m39-6-5 5"/></svg><strong>Router CNC</strong><span>Fresado por trayectorias y pasadas</span></button>
+    <div class="toolActions"><button id="openrouter">Abrir</button><button id="hubCnc">Ejemplo CNC</button></div>
+   </div>
+   <div class="toolCard draw" role="group" aria-labelledby="startdraw">
+    <button id="startdraw" class="toolStart"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M46 51l7-17L83 4l13 13-30 30-20 4 7-17 13 13 M77 10l13 13 M40 53C-5 67 41 83 60 68S107 52 95 73"/></svg><strong>Dibujo</strong><span>Trazos libres y figuras para plotter</span></button>
+    <div class="toolActions"><button id="opendraw">Abrir</button><button id="hubDraw">Ejemplo de dibujo</button></div>
+   </div>
   </div>
-  <div class="recentTop"><h2>Últimos trabajos</h2><button id="hubExample">Ejemplo láser</button><button id="hubOpen">Abrir archivo</button></div>
+  <div class="recentTop"><h2>Últimos trabajos</h2></div>
   <div id="recentList"></div>
  </div>
 </section>
 <section id="sketch" class="hidden">
- <div class="hubTop"><button id="skHome">Inicio</button><strong id="skTool"></strong><input id="skTitle" maxlength="60" aria-label="Nombre del trabajo"><button id="skSave">Guardar</button><button id="skSvg" class="primary">Exportar SVG</button></div>
+ <div class="hubTop"><button id="skHome">Inicio</button><strong id="skTool"></strong><input id="skTitle" maxlength="60" aria-label="Nombre del trabajo">
+  <div class="actions">
+   <button id="skMachine" class="machine-btn"><span class="machine-dot"></span><span>Máquina · Virtual</span></button>
+   <button id="skNew" title="Nuevo proyecto">Nuevo</button><button id="skOpen">Abrir</button>
+   <button id="skSave">Guardar</button><button id="skSvg">Exportar SVG</button>
+   <button id="skSend" class="primary send-action" title="Vista previa sin movimiento físico">Enviar a TRAZAR</button>
+  </div>
+ </div>
+ <dialog id="skReview" aria-labelledby="skHeading">
+  <div class="dialog-head"><h2 id="skHeading"></h2><button id="skClose">Cerrar</button></div>
+  <div class="skSummary"><strong id="skDescription"></strong><p>Vista previa sin movimiento físico</p>
+   <canvas id="skProof" width="1500" height="1000" aria-label="Vista de trayectorias"></canvas>
+   <div id="skDetails"></div>
+  </div>
+ </dialog>
  <div class="skLayout">
   <div class="skControls">
    <div class="skButtons"><button id="skFree">Mano alzada</button><button id="skLine">Línea</button><button id="skRect">Rectángulo</button><button id="skOval">Elipse</button><button id="skUndo" title="Deshacer Ctrl+Z">↶</button><button id="skRedo" title="Rehacer Ctrl+Y">↷</button></div>
@@ -297,7 +342,7 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
  <div class="formrow"><div class="field"><label for="pieceX">Posición X (mm)</label><input id="pieceX" type="number" min="0" max="399" step="1"></div><div class="field"><label for="pieceY">Posición Y (mm)</label><input id="pieceY" type="number" min="0" max="399" step="1"></div></div>
  <div class="formrow"><div class="field"><label for="pieceW">Ancho (mm)</label><input id="pieceW" type="number" min="1" max="400" step="1"></div><div class="field"><label for="pieceH">Alto (mm)</label><input id="pieceH" type="number" min="1" max="400" step="1"></div></div>
  <div class="field"><label for="pieceMargin">Margen de seguridad virtual (mm)</label><input id="pieceMargin" type="number" min="0" max="100" step="1"></div>
- <button id="centerDesign" class="wide">Centrar diseño en pieza</button><div id="pieceWarning" role="status"></div>
+ <button id="centerDesign" class="wide">Centrar diseño en pieza</button><button id="nestOpen" class="wide">Distribuir piezas</button><div id="pieceWarning" role="status"></div>
  </section>
  <section id="deskPanel" class="group">
  <h3>Alinear en el área útil</h3>
@@ -510,6 +555,27 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
  <div id="vectorError" role="alert"></div>
  <div class="pair"><button id="vectorCancel">Volver al editor</button><button class="primary" id="vectorApply">Incorporar al diseño</button></div>
 </dialog>
+<dialog id="nestDialog" aria-labelledby="nestTitle">
+ <div class="dialog-head"><h2 id="nestTitle">Aprovechamiento del material</h2><button id="nestCancel">Cerrar sin aplicar</button></div>
+ <div class="nestLayout">
+  <div class="nestFields">
+   <p class="muted" style="margin-top:0">Agrupá antes de distribuir para mantener juntos los detalles de cada pieza.</p>
+   <label>Copias por pieza, incluida la original<input id="nestCount" type="number" min="1" max="500" value="1"></label>
+   <label>Separación mínima (mm)<input id="nestGap" type="number" min="0" max="2000" step="any" value="2"></label>
+   <label>Margen de esta distribución (mm)<input id="nestMargin" type="number" min="0" max="100" step="any"></label>
+   <label><input type="checkbox" id="nestOne"> Solo el objeto o grupo seleccionado</label>
+   <label><input type="checkbox" id="nestTurn"> Permitir giros de 90°</label>
+   <div class="muted">Desactivá el giro para conservar la orientación de la veta.</div>
+  </div>
+  <div class="nestView">
+   <div id="nestStats"></div>
+   <canvas id="nestCanvas" aria-label="Distribuir piezas"></canvas>
+   <div class="muted">Gris indica posiciones fijas y rojo indica zonas excluidas.</div>
+   <div class="nestActions"><span>Arrastrá para excluir zonas de esta propuesta.</span><button id="nestRemove">Quitar última zona</button></div>
+  </div>
+ </div>
+ <div class="nestActions nestBottom"><span role="status" id="nestError"></span><button class="primary" id="nestApply">Aplicar distribución</button></div>
+</dialog>
 <dialog id="layerDialog" aria-labelledby="layerTitle">
  <h2 id="layerTitle">Editar capa</h2>
  <div class="field"><label for="layerName">Nombre de capa</label><input id="layerName" maxlength="60"></div>
@@ -532,6 +598,31 @@ const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getConte
 // Cada frase canónica agrupa inglés, portugués de Brasil, francés e hindi.
 const LOCALE_ORDER=Object.freeze(['en','pt-BR','fr','hi']);
 const MESSAGES=Object.freeze({
+ "Abrí el archivo desde la herramienta correspondiente.":["Open the file from the matching tool.","Abra o arquivo pela ferramenta correspondente.","Ouvrez le fichier depuis l’outil correspondant.","फ़ाइल को संबंधित उपकरण से खोलें।"],
+ "Agrupá antes de distribuir para mantener juntos los detalles de cada pieza.":["Group details before arranging to keep each part together.","Agrupe os detalhes antes de distribuir para manter cada peça unida.","Groupez les détails de chaque pièce avant de les répartir.","हर भाग के विवरण साथ रखने के लिए पहले उन्हें समूह में रखें।"],
+ "Ejemplo CNC": ["CNC example","Exemplo CNC","Exemple CNC","CNC उदाहरण"],
+ "Ejemplo de dibujo": ["Drawing example","Exemplo de desenho","Exemple de dessin","चित्रकारी का उदाहरण"],
+ "Distribuir piezas": ["Arrange parts","Distribuir peças","Répartir les pièces","भाग व्यवस्थित करें"],
+ "Aprovechamiento del material": ["Material utilization","Aproveitamento do material","Utilisation de la matière","सामग्री का उपयोग"],
+ "Copias por pieza, incluida la original": ["Copies per part, including the original","Cópias por peça, incluindo a original","Exemplaires par pièce, original compris","मूल सहित प्रति भाग प्रतियाँ"],
+ "Separación mínima (mm)": ["Minimum gap (mm)","Separação mínima (mm)","Écart minimal (mm)","न्यूनतम अंतर (mm)"],
+ "Permitir giros de 90°": ["Allow 90° rotation","Permitir rotações de 90°","Autoriser les rotations de 90°","90° घुमाने दें"],
+ "Desactivá el giro para conservar la orientación de la veta.": ["Keep rotation off to preserve grain direction.","Desative a rotação para manter o sentido dos veios.","Désactivez la rotation pour respecter le sens du fil.","रेशों की दिशा बनाए रखने के लिए घुमाना बंद रखें।"],
+ "Solo el objeto o grupo seleccionado": ["Selected object or group only","Apenas o objeto ou grupo selecionado","Objet ou groupe sélectionné uniquement","केवल चयनित वस्तु या समूह"],
+ "Arrastrá para excluir zonas de esta propuesta.": ["Drag to exclude areas from this layout.","Arraste para excluir áreas desta proposta.","Faites glisser pour exclure des zones de cette disposition.","इस व्यवस्था से क्षेत्र हटाने के लिए खींचें।"],
+ "Quitar última zona": ["Remove last area","Remover última área","Retirer la dernière zone","अंतिम क्षेत्र हटाएँ"],
+ "Piezas ubicadas": ["Parts placed","Peças posicionadas","Pièces placées","रखे गए भाग"],
+ "Ocupación estimada por cajas": ["Estimated bounding box coverage","Ocupação estimada pelas caixas","Occupation estimée par rectangles englobants","आयतों से अनुमानित भराव"],
+ "Gris indica posiciones fijas y rojo indica zonas excluidas.": ["Gray marks fixed positions and red marks excluded areas.","Cinza indica posições fixas e vermelho indica áreas excluídas.","Le gris indique les positions fixes et le rouge les zones exclues.","धूसर स्थिर स्थान और लाल छोड़े गए क्षेत्र दिखाता है।"],
+ "Aplicar distribución": ["Apply layout","Aplicar distribuição","Appliquer la disposition","व्यवस्था लागू करें"],
+ "Revisá la cantidad, la separación y el margen.": ["Check quantity, gap and margin.","Confira quantidade, separação e margem.","Vérifiez la quantité, l’écart et la marge.","संख्या, अंतर और हाशिया जाँचें।"],
+ "No hay piezas disponibles para distribuir.": ["No parts available to arrange.","Não há peças disponíveis para distribuir.","Aucune pièce à répartir.","व्यवस्थित करने के लिए कोई भाग उपलब्ध नहीं है।"],
+ "La propuesta supera los límites del proyecto. Reducí las copias.": ["Layout exceeds project limits. Reduce copies.","A proposta excede os limites do projeto. Reduza as cópias.","La disposition dépasse les limites du projet. Réduisez le nombre de copies.","परियोजना की सीमा पार हुई। प्रतियाँ कम करें।"],
+ "No se ubicaron todas las piezas. Ajustá la propuesta.": ["Some parts could not be placed. Adjust the layout.","Nem todas as peças foram posicionadas. Ajuste a proposta.","Certaines pièces restent à placer. Ajustez la disposition.","सभी भाग नहीं रखे जा सके। व्यवस्था बदलें।"],
+ "Distribución aplicada": ["Layout applied","Distribuição aplicada","Disposition appliquée","व्यवस्था लागू हुई"],
+ "Cerrar sin aplicar": ["Close without applying","Fechar sem aplicar","Fermer sans appliquer","बिना लागू किए बंद करें"],
+ "Margen de esta distribución (mm)": ["Layout margin (mm)","Margem da distribuição (mm)","Marge de disposition (mm)","व्यवस्था का हाशिया (mm)"],
+ "Revisá las piezas fijas y las zonas excluidas.": ["Check fixed parts and excluded areas.","Confira as peças fixas e as áreas excluídas.","Vérifiez les pièces fixes et les zones exclues.","स्थिर भागों और छोड़े गए क्षेत्रों की जाँच करें।"],
  "Inicio": ["Home","Início","Accueil","होम"],
  "¿Qué querés hacer hoy?": ["What would you like to do today?","O que você quer fazer hoje?","Que souhaitez-vous faire aujourd’hui ?","आज आप क्या करना चाहते हैं?"],
  "CNC láser": ["Laser CNC","CNC a laser","Laser CNC","लेज़र CNC"],
@@ -3126,7 +3217,7 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.a
 for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH'],['text','objectText'],['operation','operation'],['fill','shapeFill']])$(f).addEventListener('change',e=>updateProp(k,e.target.value));
 document.querySelectorAll('[data-material]').forEach(b=>b.onclick=()=>{checkpoint();delete project.materialInfo;project.material=b.dataset.material;sync();setMode('sim')});
 for(let k of ['power','speed','passes']){let before=null;$(k).addEventListener('pointerdown',()=>before=snap());$(k).addEventListener('keydown',()=>{if(!before)before=snap()});$(k).addEventListener('input',e=>{invalidateProject();project[k]=Number(e.target.value);syncSettings();syncWorkflow();render()});$(k).addEventListener('change',()=>{if(before&&before!==snap()){undoStack.push(before);if(undoStack.length>60)undoStack.shift();redoStack=[]}before=null;buttons()})}
-document.addEventListener('keydown',e=>{if(workspace!=='laser'){skShortcut(e);return}if($('materialDialog').open||$('routeDialog').open||$('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
+document.addEventListener('keydown',e=>{if(workspace!=='laser'){if(!$('skReview').open)skShortcut(e);return}if($('nestDialog').open||$('materialDialog').open||$('routeDialog').open||$('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
 function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function save(){rememberLaser();download(new Blob([JSON.stringify(portableProject(),null,2)],{type:'application/json'}),jobTitle+'.lasear');status('Proyecto exportado')}
 $('saveProject').onclick=save;$('newProject').onclick=()=>{if((project.objects.length||project.layers)&&!confirm(tr('¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.')))return;newIdentity();checkpoint();marked.clear();delete project.materialInfo;delete project.layers;activeLayer="base";project.objects=[];project.piece=defaultPiece(project.width,project.height);virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;setMode('design');sync();status('Proyecto nuevo')};
@@ -5284,13 +5375,51 @@ function resumeJob(v){
 for(const tool of Object.keys(toolLabels))$('start'+tool).onclick=()=>resumeJob({tool});
 $('laserHome').onclick=$('skHome').onclick=goHome;
 $('hubExample').onclick=()=>resumeJob({tool:'laser',example:true,title:tr('Ejemplo láser')});
-$('hubOpen').onclick=()=>$('hubFile').click();
+// Plantillas editables. Cada apertura recibe su propia identidad y sus trazos.
+function sketchExample(tool){
+ const oval=(x,y,r)=>skShape('Oval',[x-r,y-r],[x+r,y+r]);
+ const router=tool==='router';
+ const paths=router?[
+  ...[[62,45],[238,45],[238,155],[62,155]].map(([x,y])=>oval(x,y,6)),
+  skShape('Rect',[85,60],[215,140]),skShape('Rect',[40,25],[260,175])
+ ]:[
+  oval(205,63,22),
+  [[30,133],[100,49],[159,118],[183,94],[230,133]],
+  [[65,91],[85,87],[98,99],[112,81],[140,96]],
+  [[24,133],[276,133]],[[61,148],[230,148]],[[105,163],[190,163]],
+  ...[55,78].map(x=>[[x-8,42],[x,47],[x+8,42]])
+ ];
+ resumeJob({tool,title:tr(router?'Ejemplo CNC':'Ejemplo de dibujo'),
+  data:{format:'trazar-paths-1',tool,bit:3,depth:3,step:1,width:1.2,ink:'#166b80',paths}})
+}
+$('hubCnc').onclick=()=>sketchExample('router');
+$('hubDraw').onclick=()=>sketchExample('draw');
+for(const tool of Object.keys(toolLabels)){
+ $('open'+tool).onclick=()=>{
+  const input=$('hubFile');
+  input.dataset.tool=tool;
+  input.accept=(tool==='laser'?'.lasear,.laserAR':'.trazar')+',.json,application/json';
+  input.click()
+ }
+}
 $('hubFile').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;e.target.value='';
+ const f=e.target.files[0],tool=e.target.dataset.tool;if(!f)return;e.target.value='';
+ const origin=workspace,previousId=jobId;
  try{
   if(f.size>30e6)throw Error();
   const data=JSON.parse(await f.text());
-  resumeJob({tool:data.format===undefined?'laser':data.tool,title:f.name,data})
+  if(workspace!==origin||jobId!==previousId)return;
+  const source=data.format===undefined?'laser':data.tool;
+  if(!Object.hasOwn(toolLabels,source))throw Error();
+  if(source!==tool){
+   alert(tr('Abrí el archivo desde la herramienta correspondiente.')+' '+tr(toolLabels[source]));
+   return
+  }
+  if(sk){
+   validateSketch(data);
+   if(!storeCurrent()){alert(tr('No se pudo guardar localmente. Usá Guardar para descargar el archivo.'));return}
+  }
+  resumeJob({tool,title:f.name,data})
  }catch{alert(tr('Archivo de trabajo inválido'))}
 };
 $('hubLogo').src=document.querySelector?.('header img.mark')?.src||'';
@@ -5346,8 +5475,8 @@ function chooseStroke(mode){
  for(const m of ['Free','Line','Oval','Rect'])$('sk'+m).classList.toggle('selected',m===mode)
 }
 for(const m of ['Free','Line','Oval','Rect'])$('sk'+m).onclick=()=>chooseStroke(m);
-function paintSketch(){
- const c=$('skCanvas').getContext('2d'),plan=skPlan(sk),view=$('skPreview').checked;
+function drawSketch(target,view){
+ const c=target.getContext('2d'),plan=skPlan(sk);
  c.save();c.scale(5,5);c.clearRect(0,0,300,200);
  function line(path,color,width){
   c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(...path[0]);
@@ -5369,9 +5498,35 @@ function paintSketch(){
   if(view)stats.push('Z · −'+plan.depths.slice(0,8).join(' / −')+(plan.depths.length>8?' / … / −'+sk.depth:'')+' mm')
  }
  if(plan.outside)stats.push(tr('La herramienta excede la mesa.'));
- $('skStats').textContent=stats.join('\n');$('skUndo').disabled=!sk.paths.length;$('skRedo').disabled=!skFuture.length;
- $('skSvg').disabled=!sk.paths.length||plan.outside;
+ return {stats:stats.join('\n'),outside:plan.outside}
 }
+function paintSketch(){
+ const {stats,outside}=drawSketch($('skCanvas'),$('skPreview').checked);
+ $('skStats').textContent=stats;$('skUndo').disabled=!sk.paths.length;$('skRedo').disabled=!skFuture.length;
+ $('skSend').disabled=$('skSvg').disabled=!sk.paths.length||outside;
+}
+$('skNew').onclick=()=>{
+ if(!storeCurrent()){alert(tr('No se pudo guardar localmente. Usá Guardar para descargar el archivo.'));return}
+ resumeJob({tool:sk.tool})
+};
+$('skOpen').onclick=()=>$('open'+sk.tool).click();
+function reviewSketch(paths){
+ if(!sk||paths&&(!sk.paths.length||skPlan(sk).outside))return;
+ const tool=tr(toolLabels[sk.tool]),machine=tr('Máquina · Virtual');
+ $('skHeading').textContent=paths?tr('Vista de trayectorias'):machine;
+ $('skDescription').textContent=tool+' · '+(paths?$('skTitle').value||tr('Sin título'):tr('Mesa virtual'));
+ $('skProof').classList.toggle('hidden',!paths);
+ const details=sk.tool==='router'?
+  [['Diámetro de fresa (mm)',sk.bit],['Profundidad total (mm)',sk.depth],['Máximo por pasada (mm)',sk.step]]:
+  [['Grosor de trazo (mm)',sk.width],['Tinta',sk.ink]];
+ const info=details.map(([label,value])=>tr(label)+' · '+value);
+ info.unshift(paths?drawSketch($('skProof'),true).stats:'300 × 200 mm');
+ $('skDetails').textContent=info.join('\n');
+ $('skReview').showModal()
+}
+$('skMachine').onclick=()=>reviewSketch(false);
+$('skSend').onclick=()=>reviewSketch(true);
+$('skClose').onclick=()=>$('skReview').close();
 for(const [id,key] of Object.entries(skFields))$(id).onchange=e=>{
  const value=key==='ink'?e.target.value:Number(e.target.value);
  try{sk=validateSketch({...sk,[key]:value})}catch{e.target.value=sk[key]}
@@ -5432,6 +5587,182 @@ $('skSvg').onclick=()=>{
  remember(sk.tool,sk);download(new Blob([svg],{type:'image/svg+xml'}),jobTitle+'.svg')
 };
 // END inicio (generated)
+// BEGIN distribucion (generated)
+// Distribución rectangular en la pieza virtual, sin modificar el diseño durante la vista previa.
+const nestCanvas=$('nestCanvas'),nestEps=1e-7;
+let nestZones=[],nestDrag=null,nestPreview=null;
+function nestOverlap(a,b,gap=0){
+ return a.x+a.w+gap>b.x+nestEps&&b.x+b.w+gap>a.x+nestEps&&
+  a.y+a.h+gap>b.y+nestEps&&b.y+b.h+gap>a.y+nestEps
+}
+// Las franjas libres pueden solaparse. Cada colocación recorta todas las franjas.
+function nestSubtract(free,box){
+ const out=[];
+ for(const r of free){
+  if(!nestOverlap(r,box)){out.push(r);continue}
+  const x=box.x+box.w,y=box.y+box.h;
+  if(box.x>r.x+nestEps)out.push({...r,w:box.x-r.x});
+  if(box.y>r.y+nestEps)out.push({...r,h:box.y-r.y});
+  if(x<r.x+r.w-nestEps)out.push({...r,x,w:r.x+r.w-x});
+  if(y<r.y+r.h-nestEps)out.push({...r,y,h:r.y+r.h-y})
+ }
+ // Eliminar franjas contenidas y acotar el coste en proyectos densos.
+ out.sort((a,b)=>b.w*b.h-a.w*a.h);
+ const kept=[];
+ for(const a of out){
+  if(!kept.some(b=>b.x<=a.x&&b.y<=a.y&&b.x+b.w>=a.x+a.w&&b.y+b.h>=a.y+a.h))kept.push(a);
+  if(kept.length>=160)break
+ }
+ return kept
+}
+function nestUnits(one){
+ const units=[],seen=new Set(),target=current();
+ for(const o of project.objects){
+  if(seen.has(o))continue;
+  const items=members(o);items.forEach(v=>seen.add(v));
+  const active=items.every(v=>included(layerFor(v)));
+  const movable=active&&(!one||items.includes(target))&&!items.some(locked);
+  if(active||items.some(v=>layerFor(v).visible))units.push({items,active,movable,...bounds(items)})
+ }
+ return units
+}
+function nestPack(request,free,gap,turn,compact){
+ const placed=[];
+ let bottom=0,right=0;
+ for(const unit of request){
+  let best=null,min=Infinity;
+  for(const space of free){
+   for(let rotate=0;rotate<=(turn?1:0);rotate++){
+    const w=rotate?unit.h:unit.w,h=rotate?unit.w:unit.h;
+    const dw=space.w-w-gap,dh=space.h-h-gap;
+    if(Math.min(dw,dh)<-nestEps)continue;
+    const score=compact?Math.min(dw,dh)*10000+Math.max(dw,dh):(space.y+h)*10000+space.x;
+    if(score<min){min=score;best={unit,rotate,x:space.x,y:space.y,w,h}}
+   }
+  }
+  if(!best)continue;
+  placed.push(best);bottom=Math.max(bottom,best.y+best.h);right=Math.max(right,best.x+best.w);
+  free=nestSubtract(free,{...best,w:best.w+gap,h:best.h+gap})
+ }
+ return {placed,bottom,right}
+}
+function nestPlan({count,gap,margin,one=false,turn=false,zones=[]}){
+ const p={...project.piece,margin},fixed=[],placed=[];
+ const fail=error=>({error,p,fixed,placed,total:0,percent:0,zones});
+ if(!Number.isInteger(count)||count<1||count>500||!Number.isFinite(gap)||gap<0||gap>2000||
+  !Number.isFinite(margin)||margin<0||margin>100||!pieceValid(p))
+  return fail('Revisá la cantidad, la separación y el margen.');
+ const units=nestUnits(one),moving=units.filter(u=>u.movable);
+ fixed.push(...units.filter(u=>!u.movable));
+ if(!moving.length)return fail('No hay piezas disponibles para distribuir.');
+ const originals=moving.flatMap(u=>u.items);
+ const limit='La propuesta supera los límites del proyecto. Reducí las copias.';
+ if(project.objects.length+(count-1)*originals.length>500)return fail(limit);
+ const nodes=items=>items.reduce((n,o)=>n+(o.nodes?.length||0),0);
+ if(nodes(project.objects)+(count-1)*nodes(originals)>16000)return fail(limit);
+ if(count>1&&originals.some(o=>o.type==='image')){
+  const bytes=v=>new TextEncoder().encode(JSON.stringify(v,null,2)).length;
+  if(bytes(portableProject())+(count-1)*bytes(originals)>29e6)return fail(limit)
+ }
+ const usable={x:p.x+margin,y:p.y+margin,w:p.w-2*margin,h:p.h-2*margin};
+ let free=[{...usable,w:usable.w+gap,h:usable.h+gap}];
+ const fixedParts=fixed.filter(u=>u.active);
+ const conflict=fixedParts.some((u,i)=>!u.items.every(o=>objectFits(o,p))||
+  zones.some(z=>nestOverlap(u,z,gap))||fixedParts.slice(i+1).some(b=>nestOverlap(u,b,gap)));
+ for(const box of [...fixed,...zones])free=nestSubtract(free,{...box,w:box.w+gap,h:box.h+gap});
+ const request=moving.flatMap(unit=>Array.from({length:count},(_,copy)=>({...unit,copy})));
+ request.sort((a,b)=>b.w*b.h-a.w*a.h);
+ const a=nestPack(request,free,gap,turn,true);
+ request.sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h));
+ const b=nestPack(request,free,gap,turn,false);
+ const best=[a,b].sort((u,v)=>v.placed.length-u.placed.length||u.bottom-v.bottom||u.right-v.right)[0];
+ const total=request.length,area=[...best.placed,...fixedParts].reduce((n,r)=>n+r.w*r.h,0);
+ const error=conflict?'Revisá las piezas fijas y las zonas excluidas.':best.placed.length<total?'No se ubicaron todas las piezas. Ajustá la propuesta.':'';
+ return {p,fixed,zones,placed:best.placed,total,percent:conflict?null:100*area/(usable.w*usable.h),error}
+}
+function nestObjects(slot){
+ const {unit,rotate,x,y}=slot;
+ return unit.items.map(o=>{
+  const dx=o.x-unit.x,dy=o.y-unit.y;
+  if(!rotate)return {...o,x:x+dx,y:y+dy};
+  return {...o,x:x+unit.h-dy-geom(o).h,y:y+dx,angle:((o.angle||0)+90)%360}
+ })
+}
+function nestApply(plan){
+ if(mode!=='design'||!plan||plan.error||!plan.total||plan.placed.length!==plan.total)return false;
+ const replacements=new Map(),copies=[];
+ for(const slot of plan.placed){
+  const group=slot.unit.copy&&slot.unit.items[0].group?id():null;
+  for(const o of nestObjects(slot)){
+   if(!objectFits(o,plan.p))return false;
+   if(!slot.unit.copy)replacements.set(o.id,o);
+   else{
+    const copy=JSON.parse(JSON.stringify(o));copy.id=id();if(group)copy.group=group;
+    copies.push(copy)
+   }
+  }
+ }
+ const objects=project.objects.map(o=>replacements.get(o.id)||o).concat(copies);
+ TRAZAR_JOB.validateLayers({...project,objects});TRAZAR_JOB.validateVectors(objects);
+ checkpoint();project.objects=objects;project.piece=plan.p;marked.clear();sync();status('Distribución aplicada');return true
+}
+function nestPaint(extra){
+ const {p,placed,fixed,zones}=nestPreview,c=nestCanvas.getContext('2d');
+ const scale=1100/Math.max(p.w,p.h);
+ nestCanvas.width=Math.max(1,Math.round(p.w*scale));nestCanvas.height=Math.max(1,Math.round(p.h*scale));
+ c.setTransform(scale,0,0,scale,-p.x*scale,-p.y*scale);
+ function box(b,color){c.fillStyle=color;c.fillRect(b.x,b.y,b.w,b.h)}
+ box(p,'#c3d0db');
+ if(pieceValid(p))box({x:p.x+p.margin,y:p.y+p.margin,w:p.w-2*p.margin,h:p.h-2*p.margin},'#f8fbff');
+ for(const f of fixed)box(f,'#8295aa');
+ for(const b of placed){
+  box(b,'#b8e4ed');c.strokeStyle='#168297';c.lineWidth=1.5/scale;c.strokeRect(b.x,b.y,b.w,b.h);
+  for(const o of nestObjects(b))objectDraw(c,o,false)
+ }
+ for(const z of zones)box(z,'#d84f59bb');
+ if(extra)box(extra,'#dc536299')
+}
+function nestRefresh(){
+ const number=id=>String($(id).value).trim()===''?NaN:Number($(id).value);
+ nestPreview=nestPlan({count:number('nestCount'),gap:number('nestGap'),margin:number('nestMargin'),
+  one:$('nestOne').checked,turn:$('nestTurn').checked,zones:nestZones});
+ const {error,placed,total,percent}=nestPreview;
+ $('nestStats').textContent=tr('Piezas ubicadas')+' · '+placed.length+' / '+total+'\n'+tr('Ocupación estimada por cajas')+' · '+(percent===null?'—':percent.toFixed(1)+' %');
+ $('nestError').textContent=tr(error);$('nestApply').disabled=!!error;
+ $('nestRemove').disabled=!nestZones.length;nestPaint()
+}
+$('nestOpen').onclick=()=>{
+ if(mode!=='design')return;
+ nestZones=[];nestDrag=null;$('nestMargin').value=project.piece.margin;
+ $('nestCount').value=1;$('nestGap').value=2;$('nestTurn').checked=false;
+ $('nestOne').disabled=!current();$('nestOne').checked=false;
+ nestRefresh();$('nestDialog').showModal()
+};
+for(const id of ['nestMargin','nestCount','nestGap','nestTurn','nestOne'])$(id).oninput=nestRefresh;
+$('nestCancel').onclick=()=>$('nestDialog').close();
+$('nestApply').onclick=()=>{nestRefresh();if(nestApply(nestPreview))$('nestDialog').close()};
+$('nestRemove').onclick=()=>{nestZones.pop();nestRefresh()};
+function nestPoint(e){
+ const r=nestCanvas.getBoundingClientRect(),p=project.piece;
+ return {x:p.x+p.w*clamp((e.clientX-r.left)/r.width,0,1),y:p.y+p.h*clamp((e.clientY-r.top)/r.height,0,1)}
+}
+function nestZone(e){
+ const a=nestDrag,b=nestPoint(e);
+ return {x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)}
+}
+nestCanvas.onpointerdown=e=>{
+ if(e.button!==0||nestDrag)return;
+ nestCanvas.setPointerCapture(e.pointerId);nestDrag={...nestPoint(e),id:e.pointerId}
+};
+nestCanvas.onpointermove=e=>{if(nestDrag?.id===e.pointerId)nestPaint(nestZone(e))};
+nestCanvas.onpointerup=e=>{
+ if(nestDrag?.id!==e.pointerId)return;
+ const z=nestZone(e);nestDrag=null;
+ if(z.w>.01&&z.h>.01)nestZones.push(z);
+ nestRefresh()
+};
+nestCanvas.onlostpointercapture=()=>{if(nestDrag){nestDrag=null;nestPaint()}};
+// END distribucion (generated)
 
 new ResizeObserver(sizeCanvas).observe($('holder'));demo();sizeCanvas();restorePreference();$('languageSelect').onchange=e=>updateLanguage(e.target.value);updateLanguage(language,false);
 </script>

@@ -365,6 +365,95 @@ test('Seleccionar máquina adapta lienzo, preserva diseño e invalida aprobació
 test('Proyecto v3 con perfil inexistente bloqueado, y v2 migra a virtual',()=>{assert.throws(()=>run('validate({version:3,machineId:"no-existe",objects:[]})'));assert.equal(run('validate({version:2,objects:[]}).machineId'),'virtual');assert.equal(run('validate({version:3,machineId:"sculpfun-s10-10",objects:[],width:9999}).width'),390)});
 test('Parser GRBL muestra datos reales, no inventa potencia óptica',()=>{run("diag=emptyDiagnosis();parseSerialLine('Grbl 1.1h ready');parseSerialLine('[VER:1.1h.20190825:]');parseSerialLine('$130=410.000');parseSerialLine('$131=415.000');parseSerialLine('$32=1');parseSerialLine('<Idle|MPos:1.000,2.000,0.000|WCO:0.000,0.000,0.000>');parseSerialLine('[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]')");assert.equal(run('isGrbl11()'),true);assert.equal(run('diag.settings[130]'),410);assert.equal(run('diag.state'),'Idle');assert.equal(run('diag.mpos[1]'),2);assert.ok(run('diag.modal').includes('M5'));assert.equal(run('diag.opticalPower'),undefined)});
 test('Almacenamiento local guarda configuración sin autorización ni datos USB',()=>{assert.equal(run('writeStore(STORE.project,project)'),true);assert.equal(run('readStore(STORE.project,{}).machineId'),'sculpfun-s9-55');assert.equal(run('readStore(STORE.project,{}).approved'),undefined);assert.equal(run('readStore(STORE.project,{}).diag'),undefined)});
+mesa('Ejemplo CNC editable con seis contornos y tres pasadas',go=>{
+ go("$('hubCnc').onclick()");
+ assert.equal(go('workspace'),'router');assert.equal(go('sk.paths.length'),6);
+ assert.equal(go('skPlan(sk).depths.join()'),'1,2,3');assert.ok(go('!skPlan(sk).outside'));
+ assert.ok(go('sk.paths.every(p=>p[0][0]===p.at(-1)[0]&&p[0][1]===p.at(-1)[1])'))
+});
+mesa('Ejemplo de dibujo independiente y exportable',go=>{
+ go("$('hubDraw').onclick();const firstId=jobId;skUndo(false);goHome();$('hubDraw').onclick()");
+ assert.ok(go("workspace==='draw'&&jobId!==firstId&&sk.paths.length===8"));
+ assert.equal(go('allRecent()[0].data.paths.length'),7);assert.equal(go("sketchSvg(sk).match(/polyline/g).length"),8)
+});
+mesa('Las tres plantillas reaparecen con su propia herramienta',go=>{
+ go("for(const k of ['hubExample','hubCnc','hubDraw']){$(k).onclick();goHome()}");
+ assert.equal(go('allRecent().map(v=>v.tool).join()'),'draw,router,laser')
+});
+mesa('La vista previa no toca el proyecto ni el estado de verificación',go=>{
+ go('const before=snap();approved={};const prev=revision;const proposal=nestPlan({count:6,gap:3,margin:7})');
+ assert.equal(go('proposal.placed.length'),6);
+ assert.ok(go('snap()===before&&approved&&revision===prev&&!undoStack.length'))
+});
+mesa('Distribución exacta con margen y separación decimal',go=>{
+ go('project.piece={x:30,y:50,w:92.5,h:30,margin:0};const n=nestPlan({count:2,gap:2.5,margin:5})');
+ assert.ok(go('!n.error&&n.placed[0].x===35&&n.placed[1].x===77.5'));
+ assert.ok(go('Math.abs(n.percent-1600/16.5)<1e-7'))
+});
+mesa('Las propuestas parciales no eliminan ni agregan piezas',go=>{
+ go('project.piece={x:30,y:50,w:80,h:20,margin:0};const n=nestPlan({count:2,gap:1,margin:0})');
+ assert.equal(go('n.placed.length'),1);assert.equal(go('nestApply(n)'),false);
+ assert.equal(go('project.objects.length'),1);assert.equal(go('undoStack.length'),0)
+});
+mesa('La veta se conserva salvo giro explícito',go=>{
+ go('project.piece={x:30,y:50,w:20,h:40,margin:0};const opts={count:1,gap:0,margin:0}');
+ assert.ok(go('nestPlan(opts).error'));assert.ok(go('nestApply(nestPlan({...opts,turn:true}))'));
+ assert.equal(go('current().angle'),90);assert.ok(go('allFit()'))
+});
+mesa('El giro de grupos conserva distancias y crea grupos distintos',go=>{
+ go("add('rect',{x:150,y:150,w:40,h:20});project.objects.forEach(o=>o.group='g');project.piece={x:0,y:0,w:45,h:90,margin:0}");
+ assert.ok(go('nestApply(nestPlan({count:2,gap:5,margin:0,turn:true}))'));
+ assert.ok(go('project.objects.length===4&&new Set(project.objects.map(o=>o.group)).size===2'));
+ assert.equal(go('project.objects[1].y-project.objects[0].y'),50);
+ assert.equal(go('validate(portableProject()).objects.length'),4)
+});
+mesa('Las posiciones bloqueadas reservan su superficie',go=>{
+ go("current().locked=true;add('rect',{x:200,y:150,w:40,h:20});const n=nestPlan({count:20,gap:4,margin:10})");
+ assert.ok(go('n.fixed.length===1&&n.placed.every(b=>!nestOverlap(b,n.fixed[0],4))'));
+ assert.ok(go('nestApply(n)&&project.objects[0].x===100&&project.objects[0].y===150'))
+});
+mesa('El modo selección mantiene inmóviles los demás objetos',go=>{
+ go("add('rect',{x:185,y:150,w:30,h:20});const n=nestPlan({count:3,gap:1,margin:0,one:true})");
+ assert.ok(go('nestApply(n)&&project.objects.length===4&&project.objects[0].x===100'))
+});
+mesa('Las capas ocultas, de referencia y bloqueadas no se duplican',go=>{
+ go('project.layers=listOf().map(l=>({...l}))');
+ for(const field of ['visible:false','enabled:false','locked:true',"operation:'reference'"])
+  assert.ok(go('project.layers=[{...TRAZAR_JOB.layerList({})[0],'+field+'}];nestPlan({count:3,gap:1,margin:0}).error'))
+});
+mesa('Se aprovechan sobrantes entre zonas excluidas sin perder separación',go=>{
+ go('const zones=[{x:100,y:90,w:40,h:180},{x:240,y:120,w:25,h:100}];const n=nestPlan({count:16,gap:3,margin:10,zones})');
+ assert.ok(go('!n.error&&n.placed.every((b,i)=>[...zones,...n.placed.slice(i+1)].every(z=>!nestOverlap(z,b,3)))'))
+});
+mesa('Una zona excluida que toca una pieza fija bloquea la propuesta',go=>{
+ go("current().locked=true;add('ellipse');const n=nestPlan({count:1,gap:0,margin:0,zones:[{x:100,y:150,w:10,h:10}]})");
+ assert.ok(go('n.error&&!nestApply(n)'))
+});
+mesa('Límites numéricos y de objetos antes del cálculo',go=>{
+ for(const option of ['count:0','count:1.2','count:501','margin:Infinity','margin:101','gap:-1','gap:NaN'])
+  assert.ok(go('nestPlan({count:1,gap:0,margin:0,'+option+'}).error'));
+ assert.ok(go("add('ellipse');nestPlan({count:251,gap:0,margin:0}).error"))
+});
+mesa('Límite acumulado de nodos vectoriales',go=>{
+ go("Object.assign(current(),{type:'vector',nodes:Array.from({length:81},(_,i)=>[i/80,0]),closed:false,fill:'outline'})");
+ assert.ok(go('nestPlan({count:200,gap:0,margin:0}).error'))
+});
+mesa('Aplicar invalida aprobaciones y se deshace en un paso',go=>{
+ go('const before=snap();approved={};nestApply(nestPlan({count:5,gap:5,margin:7}))');
+ assert.equal(go('approved'),null);assert.equal(go('undoStack.length'),1);
+ assert.ok(go('project.piece.margin===7&&new Set(project.objects.map(o=>o.id)).size===5'));
+ assert.ok(go('undo();snap()===before'));assert.equal(go('redo();project.objects.length'),5)
+});
+mesa('Los vectores copiados conservan nodos independientes',go=>{
+ go("Object.assign(current(),{type:'vector',nodes:[[0,0],[1,1]],closed:false,fill:'outline'});nestApply(nestPlan({count:2,gap:0,margin:0}))");
+ assert.equal(go('validate(portableProject()).objects.length'),2);
+ assert.ok(go('project.objects[0].nodes!==project.objects[1].nodes'))
+});
+mesa('Distribuciones reproducibles con orientaciones y tamaños mixtos',go=>{
+ go("for(let i=1;i<15;i++)add('rect',{w:6+i,h:9+i,angle:i*13});const options={count:2,gap:1.5,margin:5,turn:true};const a=nestPlan(options)");
+ assert.ok(go('!a.error&&JSON.stringify(a)===JSON.stringify(nestPlan(options))'));
+ assert.ok(go('a.placed.every((b,i)=>a.placed.slice(i+1).every(v=>!nestOverlap(v,b,1.5)))&&nestApply(a)&&allFit()'))
+});
 mesa('El inicio no guarda el ejemplo automáticamente',go=>{
  assert.equal(go('workspace'),'home');assert.equal(go('storeCurrent();allRecent().length'),0);
  assert.equal(go("$('startlaser').onclick();project.objects.length"),0)
@@ -421,6 +510,23 @@ mesa('Vaciar el dibujo actualiza su copia sin recuperar trazos borrados',go=>{
  assert.equal(go('allRecent()[0].data.paths.length'),0)
 });
 (async()=>{
+ for(const [tool,example] of [['laser','hubExample'],['router','hubCnc'],['draw','hubDraw']]){
+  run("$('"+example+"').onclick();globalThis.fileData=JSON.stringify(sk||portableProject());goHome();$('open"+tool+"').onclick()");
+  await run("$('hubFile').onchange({target:{dataset:$('hubFile').dataset,files:[{name:'Muestra.json',size:100,text:async()=>fileData}]}})");
+  assert.equal(run('workspace'),tool);assert.equal(run('jobTitle'),'Muestra');
+  if(tool!=='laser'){
+   run("$('open"+tool+"').click=$('open"+tool+"').onclick;$('hubFile').dataset.tool='';$('skOpen').onclick()");
+   assert.equal(run("$('hubFile').dataset.tool"),tool);
+   await run("$('hubFile').onchange({target:{dataset:$('hubFile').dataset,files:[{name:'Otro.trazar',size:100,text:async()=>fileData}]}})");
+   assert.equal(run('jobTitle'),'Otro');assert.equal(run('allRecent()[0].title'),'Muestra')
+  }
+  run('goHome()');
+ }
+ n++;console.log('OK · Los tres botones Abrir recuperan su proyecto editable');
+ run("globalThis.alert=msg=>globalThis.warning=msg;$('openrouter').onclick()");
+ await run("$('hubFile').onchange({target:{dataset:$('hubFile').dataset,files:[{name:'Boceto.trazar',size:100,text:async()=>fileData}]}})");
+ assert.equal(run('workspace'),'home');assert.match(run('warning'),/Dibujo/);
+ n++;console.log('OK · Un dibujo abierto desde Router CNC indica la tarjeta correcta');
  await assert.rejects(run("serialQuery('G0 X10','ok')"),/no autorizada/);await assert.rejects(run("serialQuery('$$','ok')"),/no autorizada/);n++;console.log('OK · Lista cerrada: rechaza comandos de movimiento y consultas sin autorización');
  run("serialPort={close:async()=>{}}; $('knownGrbl').checked=true; $('physicalSafe').checked=true; diag=emptyDiagnosis(); serialWriter={releaseLock:()=>{},abort:async()=>{},write:async(value)=>{let cmd=new TextDecoder().decode(value);if(cmd==='?')onSerialLine('<Idle|MPos:0.000,0.000,0.000>');else if(cmd.trim()==='$I'){onSerialLine('[VER:1.1h.20190825:]');onSerialLine('ok')}else if(cmd.trim()==='$$'){onSerialLine('$130=410.000');onSerialLine('$131=415.000');onSerialLine('ok')}else if(cmd.trim()==='$G'){onSerialLine('[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]');onSerialLine('ok')}else throw Error('Comando inesperado')}}");
  await run('readSerial()');assert.equal(run('diag.complete'),true);assert.equal(run('diag.settings[130]'),410);n++;console.log('OK · Diagnóstico GRBL simulado: cinco consultas y respuestas correctamente interpretadas');
