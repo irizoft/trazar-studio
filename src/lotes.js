@@ -117,14 +117,14 @@ function batchSheet(layout,values,fields,page){
  let bytes=JSON.stringify(retained).length;
  rows.forEach((row,i)=>{
   const groups=new Map();let index=0;
-  for(const o of nestObjects(placed[i])){
+  for(const o of placed[i].positioned||nestObjects(placed[i])){
    o.id=id();
    if(o.nodes)o.nodes=o.nodes.map(point=>point.slice());
    if(o.group){
     if(!groups.has(o.group))groups.set(o.group,id());
     o.group=groups.get(o.group)
    }
-   if(o.type==='text'){
+   if(o.type==='text'&&fields){
     const kind=fields[index].kind,value=row[index++];
     o.text=value;
     if(kind!=='text'){
@@ -194,7 +194,9 @@ function batchRefresh(page=0){
   }
   const fields=state.fields.map(f=>({pattern:f.input.value,kind:f.select.value}));
   const values=batchValues(csv,fields,{first:number('batchFirst'),digits:number('batchDigits'),count:number('batchCount')});
-  const layout=batchLayout(state.items,values.length,number('batchGap'));
+  const choice=$('batchJig').value;
+  $('batchGap').disabled=!!choice;
+  const layout=choice?jigLayout(state.items,state.jigs[Number(choice)-1].slots,values.length):batchLayout(state.items,values.length,number('batchGap'));
   const sheet=batchSheet(layout,values,fields,page);
   batchPaint(sheet);$('batchCanvas').hidden=false;
   $('batchPage').textContent=tr('Plancha')+' '+(page+1)+' / '+layout.pages;
@@ -215,6 +217,8 @@ $('batchOpen').onclick=()=>{
  const {items,starter}=template;
  if(starter&&(!compatible(items[1],layerFor(items[1]))||!included(layerFor(items[1]))||locked(items[1]))){alert(tr(batchMessages.template));return}
  batchState={items,starter,fields:[],page:0};$('batchFields').replaceChildren();$('batchData').value='';
+ batchState.jigs=jigLibrary();jigOptions($('batchJig'),batchState.jigs,'Distribución automática');
+ $('batchJig').onchange=()=>batchRefresh();
  $('batchCount').value=6;$('batchFirst').value=1;$('batchDigits').value=3;$('batchGap').value=2;
  for(const o of items.filter(o=>o.type==='text')){
   const line=node('div'),input=node('input'),select=node('select');

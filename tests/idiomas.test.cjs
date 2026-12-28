@@ -24,7 +24,7 @@ function setup(initial=new Map()){
   return {run,document,el,textNodes,attrs,storage,choose:language=>el('languageSelect').onchange({target:{value:language}}),text:node=>[node.textContent,...node.children.map(n=>typeof n==='string'?n:flatten(n))].join(' ')};
 }
 function flatten(node){return [node.textContent,...node.children.map(n=>typeof n==='string'?n:flatten(n))].join(' ')}
-const neutral=new Set(['—','0','0%','1','2','3','4','5','10','20','50','45%','115200 baud','57600 baud','38400 baud','9600 baud','2000 mm/min','CO₂','MDF','X (mm)','Y (mm)','X: — Y: —','STUDIO','TRAZAR','TRAZAR STUDIO · 0.4.1','SmartCheck','T','✳','↖','↶','↷','╱','▧','▭','○','Castellano (Argentina)','English','Português (Brasil)','Français','हिन्दी']);
+const neutral=new Set(['—','0','0%','1','2','3','4','5','10','20','50','45%','115200 baud','57600 baud','38400 baud','9600 baud','2000 mm/min','CO₂','MDF','X (mm)','Y (mm)','X: — Y: —','STUDIO','TRAZAR','TRAZAR STUDIO · 0.5.0','SmartCheck','T','✳','↖','↶','↷','╱','▧','▭','○','Castellano (Argentina)','English','Português (Brasil)','Français','हिन्दी']);
 let n=0;function test(name,fn){fn();n++;console.log('OK · '+name)}
 test('Primera visita en castellano aunque el navegador esté en inglés',()=>{
  const s=setup();assert.equal(s.document.documentElement.lang,'es-AR');assert.equal(s.el('languageSelect').value,'es-AR');assert.equal(s.el('stageTitle').textContent,'Editor de diseños');assert.equal(s.el('status').textContent,'Listo · Proyecto de demostración');
@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),627);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),652);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
@@ -234,5 +234,14 @@ test('Mis máquinas recuerda el perfil de cada tarea tras reiniciar en los cinco
   assert.equal(t.run('serialPort'),null)
  }
  assert.equal(labels.size,5)
+});
+test('Las plantillas se recuperan en cinco idiomas sin autorizar hardware',()=>{
+ const s=setup(),names=new Set();
+ s.run("$('startlaser').onclick();$('jigDialog').showModal=()=>{};$('jigOpen').onclick();$('jigName').value='Base';$('jigSave').onclick()");
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  s.choose(lang);names.add(s.run("tr('Plantillas de posicionamiento')"));
+  assert.equal(s.run('jigLibrary()[0].slots.length'),12);assert.ok(s.el('jobPhysical').disabled);assert.equal(s.run('serialPort'),null)
+ }
+ assert.equal(names.size,5)
 });
 console.log('TOTAL: '+n+' pruebas de idioma aprobadas; DOM y puerto simulados.');

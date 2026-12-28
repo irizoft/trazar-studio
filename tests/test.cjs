@@ -541,6 +541,63 @@ mesa('Sin almacenamiento la selección no cambia en silencio',go=>{
  assert.equal(registerMachine(go,'router','Prueba',500,300),false);
  assert.equal(go("fleetDefault('router').id"),'virtual')
 });
+function fixture(go){
+ go("const slot={x:50,y:100,w:60,h:50,turn:0,margin:3},slots=jigMatrix(slot,3,4,5)")
+}
+mesa('Base de doce posiciones ordenadas por filas',go=>{
+ fixture(go);assert.equal(go('slots.length'),12);assert.equal(go('slots[11].x'),245);assert.equal(go('slots[11].y'),210)
+});
+mesa('Una plantilla no admite superposiciones ni posiciones fuera de la pieza',go=>{
+ fixture(go);for(const v of ['x:49','y:95','margin:25','w:0','turn:45','h:NaN'])assert.throws(()=>go('jigCheck([{...slot,'+v+'}])'));
+ assert.throws(()=>go('jigCheck([slot,slot])'))
+});
+mesa('Matriz con entradas incompletas o excesivas se rechaza',go=>{
+ fixture(go);for(const v of ['0,1,0','1.2,3,0','11,10,0','1,1,-1','1,1,NaN'])assert.throws(()=>go('jigMatrix(slot,'+v+')'))
+});
+mesa('Giros ortogonales conservan escala, posición central y operaciones',go=>{
+ fixture(go);
+ for(const angle of [0,90,180,270]){
+  go('globalThis.fixtureCopy=jigLayout(project.objects,[{...slot,turn:'+angle+'}]).placed[0].positioned[0]');
+  assert.ok(go('geom(fixtureCopy).cx===80&&geom(fixtureCopy).cy===125&&fixtureCopy.w===40&&fixtureCopy.h===20&&fixtureCopy.operation===current().operation'));
+  assert.equal(go('fixtureCopy.angle'),angle)
+ }
+});
+mesa('Margen interior insuficiente nunca reduce el diseño',go=>{
+ fixture(go);assert.throws(()=>go('jigLayout(project.objects,[{...slot,margin:11}])'));assert.equal(go('current().w'),40)
+});
+mesa('Bloqueos, referencia visible y exceso de objetos impiden repetir',go=>{
+ fixture(go);assert.throws(()=>go('current().locked=true;jigLayout(project.objects,slots)'));
+ go("current().locked=false;const source=project.objects.slice();add('ellipse',{x:60,y:110,w:15,h:12})");
+ assert.throws(()=>go('jigLayout(source,slots)'));assert.throws(()=>go('jigLayout(Array(44).fill(current()),slots)'))
+});
+mesa('Una base guardada se aísla por perfil y descarta entradas dañadas',go=>{
+ fixture(go);go("writeStore(jigKey(),[{name:'A',slots},{name:'B',slots:[{}]}])");assert.equal(go('jigLibrary().length'),1);
+ assert.equal(go("selectProfile('twotrees-tts10');jigLibrary().length"),0)
+});
+mesa('Guía SVG con escala milimétrica, regla y nombre escapado',go=>{
+ fixture(go);const guide=go("jigGuide(slots,'<test>')");
+ assert.match(guide,/width="400mm" height="417mm" viewBox="0 0 400 417"/);assert.match(guide,/100 mm/);
+ assert.ok(guide.includes('&lt;test&gt;')&&!guide.includes('<test>'));assert.equal(go('project.objects.length'),1)
+});
+mesa('Repetir en doce posiciones invalida la aprobación y admite deshacer',go=>{
+ fixture(go);go('approved={};const before=snap(),sheet=batchSheet(jigLayout(project.objects,slots),slots.map(()=>[]),null,0)');
+ assert.ok(go('approved&&snap()===before'));assert.ok(go('batchApply(sheet)&&!approved&&allFit()'));
+ assert.equal(go('validate(portableProject()).objects.length'),12);assert.ok(go('undo();snap()===before'))
+});
+mesa('El registro trece inicia la segunda plancha sin duplicar filas',go=>{
+ fixture(go);go("current().type='text';const layout=jigLayout(project.objects,slots,13),values=Array.from({length:13},(_,i)=>[String(i+1).padStart(3,'0')]),fields=[{kind:'text'}]");
+ assert.equal(go('layout.pages'),2);assert.equal(go('batchSheet(layout,values,fields,0).rows.length'),12);
+ assert.equal(go('batchSheet(layout,values,fields,1).data.objects[0].text'),'013');
+ assert.equal(go('batchSheet(layout,values,fields,1).data.objects[0].x'),60)
+});
+mesa('Los grupos repetidos conservan sus relaciones internas',go=>{
+ fixture(go);go("current().group='g';add('text',{x:110,y:151,w:20,h:10,group:'g',text:'ABC'});const sheet=batchSheet(jigLayout(project.objects,slots),slots.map(()=>[]),null,0)");
+ assert.ok(go('sheet.data.objects[0].group===sheet.data.objects[1].group&&sheet.data.objects[1].group!==sheet.data.objects[3].group'));
+ assert.equal(go('sheet.data.objects[1].text'),'ABC')
+});
+mesa('Una plantilla incompatible con el nuevo margen no se aplica',go=>{
+ fixture(go);go('project.piece.margin=15');assert.throws(()=>go('jigLayout(project.objects,slots)'));assert.equal(go('undoStack.length'),0)
+});
 mesa('La vista previa no toca el proyecto ni el estado de verificación',go=>{
  go('const before=snap();approved={};const prev=revision;const proposal=nestPlan({count:6,gap:3,margin:7})');
  assert.equal(go('proposal.placed.length'),6);

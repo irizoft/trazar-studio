@@ -1,6 +1,15 @@
-# TRAZAR STUDIO · v0.4.1 · versión preliminar para Windows
+# TRAZAR STUDIO · v0.5.0 · versión preliminar para Windows
 
 Instalador gratuito para Windows de 64 bits (x64). Incluye la aplicación local, el editor, el simulador, SmartCheck virtual, el catálogo de máquinas, preparación/importación de G-Code, prueba de transporte, historial local, modo de bajo consumo y cinco idiomas. No requiere Internet para editar y simular; los enlaces de fichas técnicas sí requieren conexión.
+
+## Novedades de la versión 0.5.0
+
+- Plantillas reutilizables por máquina, con posiciones numeradas, giro, margen y guía SVG imprimible a escala real.
+- Producción por lotes con CSV, textos variables, numeración, códigos QR y Code 128. Distribución automática o sobre una base guardada.
+- Inicio con historial común y selección independiente de máquinas para CNC láser, Router CNC y Dibujo.
+- Mesa con alineación sin cámara, capas, grupos, edición vectorial SVG y DXF, biblioteca de materiales, simulación de trayectorias y SmartCheck 2.0.
+
+Se conservan los cinco idiomas y el uso gratuito. Router CNC y Dibujo funcionan en modo virtual. El diagnóstico USB del láser sigue limitado a consultas de lectura, con ejecución física deshabilitada.
 
 ## Descarga e instalación
 Descargá el archivo `TRAZAR-STUDIO-Setup-...-x64.exe` y verificá su SHA-256 contra `SHA256SUMS.txt`. La distribución preliminar no posee firma de código de un editor certificado; Windows puede mostrar advertencias de seguridad. No desactives las protecciones del sistema, no ejecutes el archivo si no podés verificar su procedencia y consultá las políticas de tu equipo.

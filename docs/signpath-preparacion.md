@@ -1,6 +1,6 @@
 # SignPath Foundation — solicitud y plan de integración
 
-**Solicitud enviada y recibida el 22/12/2026. Pendiente de decisión.** El titular confirmó la recepción. Todavía no hay admisión ni certificado confirmado. El instalador v0.4.1 sigue sin firma certificada. No corresponde volver a presentar la solicitud ni anunciar patrocinio.
+**Solicitud enviada y recibida el 22/12/2026. Pendiente de decisión.** El titular confirmó la recepción. Todavía no hay admisión ni certificado confirmado. El instalador v0.5.0 sigue sin firma certificada. No corresponde volver a presentar la solicitud ni anunciar patrocinio.
 
 ## Datos del proyecto
 

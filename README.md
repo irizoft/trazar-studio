@@ -1,4 +1,4 @@
-# TRAZAR STUDIO v0.4.1
+# TRAZAR STUDIO v0.5.0
 Software argentino de diseño y preparación de trabajos láser, fresado CNC y dibujo. La web y la aplicación de Windows comparten el mismo editor.
 
 ## Inicio y últimos trabajos
@@ -42,6 +42,17 @@ En **CNC láser → Diseño → Pieza virtual**, elegí **Distribuir piezas**. A
 
 Se comparan dos distribuciones rectangulares. El resultado puede dejar huecos en formas irregulares y no garantiza el máximo teórico. Se mantienen los límites de 500 objetos y 16 000 nodos vectoriales. Las zonas marcadas no son barreras de seguridad para el movimiento físico.
 
+## Plantillas de posicionamiento sin cámara
+
+En **CNC láser → Diseño → Pieza virtual → Plantillas de posicionamiento**, definí la base que usás para repetir trabajos. La cuadrícula inicial tiene tres filas y cuatro columnas. X e Y se miden en milímetros desde la esquina superior izquierda de la mesa hasta la esquina superior izquierda de cada posición.
+
+1. Ajustá filas, columnas, primera posición, ancho, alto, separación y margen interior. Pulsá **Generar cuadrícula**. El orden avanza de izquierda a derecha y después hacia abajo.
+2. Seleccioná un número para ajustar solo esa posición. **Actualizar posición** permite cambiar las medidas y el giro del diseño en pasos de 90°. Las posiciones deben quedar dentro del área útil de la pieza y no superponerse.
+3. Escribí un nombre y pulsá **Guardar plantilla**. Se conservan hasta 50 bases por perfil de máquina en este dispositivo, con hasta 100 posiciones por base.
+4. Usá **Repetir diseño** para centrar una copia en cada posición sin escalarla. El cambio se puede deshacer en un paso. Para datos variables, elegí la plantilla guardada en **Producción por lotes**. Al completar la base, la siguiente plancha reinicia las posiciones y continúa la numeración.
+
+**Guía SVG a escala 1:1** descarga una referencia independiente del diseño. Imprimila al 100 %, sin ajustar a página, y medí la regla impresa. Para bases grandes necesitás papel suficiente o impresión en mosaico a escala real. Comprobá físicamente el origen y la colocación. La guía no mide la máquina ni autoriza movimientos.
+
 ## Producción por lotes
 
 En **CNC láser → Diseño → Pieza virtual → Producción por lotes**, una mesa vacía ofrece una etiqueta de 65 × 30 mm con dos textos y un QR. Si ya hay un diseño, los objetos de las capas visibles incluidas en el trabajo forman una única plantilla. Debe contener texto y estar desbloqueada. Las referencias visibles reservan espacio. Las capas ocultas se conservan.
@@ -59,7 +70,7 @@ En **Diseño**, elegí **Nueva capa** para definir un nombre y una operación. L
 - **Por objeto** respeta las operaciones individuales. **Grabado**, **Marcado vectorial** y **Corte (visual)** las sustituyen mientras los objetos pertenezcan a esa capa. El marcado recorre el contorno sin relleno. El texto y las imágenes solo admiten grabado o referencia.
 - **Solo referencia**, las capas ocultas y las que tienen desactivado **Incluir en el trabajo** quedan fuera del encuadre virtual, la simulación y el G-Code generado. El SVG gráfico conserva todas las capas visibles. Bloquear edición mantiene la capa en el trabajo si estaba incluida.
 - Podés fijar el avance F en mm/min, la potencia S y de 1 a 5 pasadas por capa. Los campos vacíos heredan los valores del trabajo. La simulación usa el orden y las pasadas de cada capa, con velocidad y potencia visuales globales. Los cortes se preparan al final.
-- Se leen proyectos v1 a v6. Los trazados editables requieren el formato de archivo v6. Sin vectores se usa v5 para capas o grupos, v4 para giro o bloqueo y v3 para el resto. Los lectores anteriores no pueden abrir formatos posteriores. La aplicación sigue en 0.4.1.
+- Se leen proyectos v1 a v6. Los trazados editables requieren el formato de archivo v6. Sin vectores se usa v5 para capas o grupos, v4 para giro o bloqueo y v3 para el resto. Los lectores anteriores no pueden abrir formatos posteriores. La versión 0.5.0 conserva estos formatos.
 
 ## Importación vectorial y edición de nodos
 1. En **Diseño**, elegí una capa visible y desbloqueada. Pulsá **Importar SVG o DXF**. Para conservar un SVG como imagen de grabado, usá **SVG como imagen**.
@@ -106,7 +117,7 @@ La revisión distingue los avisos del diseño de las condiciones que bloquean la
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 627 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 652 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
@@ -132,7 +143,7 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-128 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo, distribución, lotes y máquinas, 17 de integración Web Serial simulada, 30 de localización con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (231 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
+140 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo, distribución, lotes, máquinas y plantillas, 17 de integración Web Serial simulada, 31 de localización con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (244 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
 
 Para comprobar las fotos y los respaldos en un navegador, ejecutá `node tests/materiales-navegador.cjs` y abrí la dirección local que imprime. Usa una imagen sintética y requiere una biblioteca vacía en ese origen. Verifica la miniatura, el guardado, la importación repetida y el rechazo de una imagen dañada. Cerrá el servidor con Ctrl+C.
 
@@ -152,7 +163,7 @@ Servir dist en HTTPS. No incluye backend, cuentas ni servicios remotos. Si Web S
 Para explorar el editor y simulador, abrir `dist/index.html` en el navegador. Los archivos de proyecto conservan el formato histórico `.lasear` y la importación de JSON para mantener compatibilidad.
 
 ## Política de firma (Code signing policy) y privacidad
-SignPath Foundation recibió la solicitud el 22/12/2026. La decisión está pendiente. El instalador v0.4.1 se distribuye sin firma certificada. Consultar la [política de firma y privacidad](https://irizoft.github.io/trazar-studio/docs/firmas.html) y el [plan de integración y requisitos](docs/signpath-preparacion.md).
+SignPath Foundation recibió la solicitud el 22/12/2026. La decisión está pendiente. El instalador v0.5.0 se distribuye sin firma certificada. Consultar la [política de firma y privacidad](https://irizoft.github.io/trazar-studio/docs/firmas.html) y el [plan de integración y requisitos](docs/signpath-preparacion.md).
 
 ## Licencia
 El código y los recursos originales del proyecto se publican bajo la **GNU General Public License, versión 3 exclusivamente (GPL-3.0-only)**, con autorización del titular del repositorio. Consultar [LICENSE](LICENSE) y [avisos de licencia](NOTICE.txt). Los componentes de terceros conservan sus propias licencias y avisos.
