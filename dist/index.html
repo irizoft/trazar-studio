@@ -179,7 +179,21 @@ body:has(#hub:not(.hidden))> :is(header,main,footer),body:has(#sketch:not(.hidde
 .hubTop,.recentTop,.recentRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hubTop{padding:14px 4%;border-bottom:1px solid var(--edge);background:#141b25}
 .hubTop select,.recentTop h2,#skTitle{margin-right:auto}
-#hubLang{margin:0 0 0 auto}
+#fleetOpen{margin-left:auto;color:var(--blue)}
+#hubLang{margin:0}
+#fleetDialog{width:min(590px,95vw)}
+.fleetBody{padding:16px 22px 20px;font-size:14px}
+.fleetBody p{color:var(--soft);margin:0 0 14px}
+#fleetTools,.fleetActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;margin:0 0 16px}
+#fleetTools button{flex:1;white-space:normal}
+#fleetList{width:100%;margin:6px 0 12px}
+#fleetAdd{border-top:1px solid var(--edge);padding-top:12px}
+#fleetAdd summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0 12px}
+#fleetStatus:not(:empty){margin-top:12px;color:var(--green)}
+#fleetStatus.issue{color:var(--danger)}
+.choices .toolMachine{font-size:13px;color:var(--accent);margin-top:auto;padding-top:16px;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:730px){.choices .toolMachine{padding-top:5px}#fleetOpen{margin-left:0}}
+
 .hubInner{max-width:1080px;margin:auto;padding:clamp(24px,6vh,70px) 24px}
 .hubInner h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 24px}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
@@ -188,10 +202,6 @@ body:has(#hub:not(.hidden))> :is(header,main,footer),body:has(#sketch:not(.hidde
 .toolCard:hover,.toolCard:focus-within{border-color:var(--accent);background-color:#202c39}
 .toolStart{flex:1;white-space:normal;display:flex;align-items:flex-start;flex-direction:column;position:relative;text-align:left;padding:24px;border-radius:16px;border:0;background:transparent}
 .toolStart:hover{background:transparent;color:var(--accent)}
-.toolActions{display:flex;gap:8px;margin:0 18px 18px;padding-top:14px;border-top:1px solid #ffffff1c}
-.toolActions button{white-space:normal;font-size:14px;padding:8px 10px;flex:1;line-height:1.3}
-.toolActions button:last-child{flex:1.7;color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);border-color:color-mix(in srgb,var(--accent) 34%,transparent)}
-.toolActions button:hover{border-color:var(--accent);background-color:#304153}
 .toolStart:after{content:'↗';position:absolute;right:20px;top:16px;color:var(--accent);font-size:24px}
 .choices svg{width:100px;height:74px;stroke:var(--accent);stroke-width:2.7;fill:none;stroke-linecap:round;stroke-linejoin:round;margin:0 0 18px -12px}
 .choices strong{font-size:22px;margin-bottom:5px}
@@ -211,7 +221,7 @@ body:has(#hub:not(.hidden))> :is(header,main,footer),body:has(#sketch:not(.hidde
 #skStats{white-space:pre-line;line-height:1.9;margin:20px 0;color:var(--blue)}
 .skPaper{text-align:center;padding:18px;min-width:0}#skCanvas{display:block;width:min(100%,110vh);height:auto;margin:12px auto;background:white;cursor:crosshair;touch-action:none}
 header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;padding-block:8px}
-@media(max-width:730px){.choices,.skLayout{grid-template-columns:1fr}.toolActions{margin:0 14px 12px;padding-top:10px}.toolStart{padding:15px 40px 15px 86px}.choices svg{position:absolute;left:20px;top:12px;width:70px;height:60px}.choices strong{font-size:18px}.choices{gap:10px}.recentRow button:first-child{grid-template-columns:1fr;gap:2px}.skPaper{grid-row:1}.skButtons{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:730px){.choices,.skLayout{grid-template-columns:1fr}.toolStart{padding:15px 40px 15px 86px}.choices svg{position:absolute;left:20px;top:12px;width:70px;height:60px}.choices strong{font-size:18px}.choices{gap:10px}.recentRow button:first-child{grid-template-columns:1fr;gap:2px}.skPaper{grid-row:1}.skButtons{grid-template-columns:repeat(3,1fr)}}
 #nestOpen{margin-top:8px;color:var(--blue)}
 #nestDialog{width:min(970px,96vw)}
 .nestLayout{display:grid;grid-template-columns:minmax(220px,29%) 1fr;gap:22px;padding:20px;font-size:14px}
@@ -228,25 +238,37 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
 .skSummary p{margin:6px 0 12px;color:var(--green)}
 #skDetails{white-space:pre-line;line-height:1.6}
 #skProof{display:block;width:min(100%,65vh);height:auto;margin:0 auto 12px;background:white}
+#batchOpen{margin-top:7px;color:var(--green)}
+.batchLayout{display:grid;grid-template-columns: minmax(300px,36%) minmax(0,1fr);gap:22px;padding:20px;font-size:14px}
+.batchRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.batchForm label,.batchLayout p{display:block;font-size:13px;color:var(--soft);margin:8px 0}
+.batchForm textarea{box-sizing:border-box;resize:vertical;width:100%;background:var(--bg);color:var(--ink);border:1px solid #526275;border-radius:8px;padding:9px}
+.batchGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:6px 0 14px}
+.batchGrid input{display:block;width:100%;margin-top:4px}
+#batchFields>div{display:flex;gap:6px;margin:8px 0}
+#batchFields input{flex:1}#batchFields select{max-width:48%}
+#batchCols{display:flex;gap:6px;flex-wrap:wrap}#batchCols button{white-space:normal;overflow-wrap:anywhere;font-size:12px;color:var(--blue);padding:4px 8px}
+.batchView{text-align:center;min-width:0}#batchCanvas{display:block;max-width:100%;max-height:40vh;margin:14px auto;background:white}
+#batchCanvas[hidden]{display:none}
+#batchRows{max-height:108px;overflow:auto;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 monospace;color:var(--blue)}
+#batchError{color:var(--danger);margin-top:10px}
+@media(max-width:770px){.batchLayout{grid-template-columns:1fr}.batchRow button,#batchDialog button{white-space:normal}}
 </style>
 </head>
 <body>
 <section id="hub">
- <div class="hubTop"><div class="brand"><img class="mark" id="hubLogo" alt=""><h1>TRAZAR <span>STUDIO</span></h1></div><select id="hubLang" aria-label="Idioma"></select></div>
+ <div class="hubTop"><div class="brand"><img class="mark" id="hubLogo" alt=""><h1>TRAZAR <span>STUDIO</span></h1></div><button id="fleetOpen">Mis máquinas</button><select id="hubLang" aria-label="Idioma"></select></div>
  <div class="hubInner">
   <h2>¿Qué querés hacer hoy?</h2>
   <div class="choices">
    <div class="toolCard laser" role="group" aria-labelledby="startlaser">
-    <button id="startlaser" class="toolStart"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M42 8h36v19H42z M46 27l8 12h12l8-12 M60 39v22 M22 68l12-7h52l12 7-12 7H34z M47 49l6 6m20-6-6 6M40 56l9 3m31-3-9 3"/></svg><strong>CNC láser</strong><span>Corte y grabado sobre materiales</span></button>
-    <div class="toolActions"><button id="openlaser">Abrir</button><button id="hubExample">Ejemplo láser</button></div>
+    <button id="startlaser" class="toolStart"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M42 8h36v19H42z M46 27l8 12h12l8-12 M60 39v22 M22 68l12-7h52l12 7-12 7H34z M47 49l6 6m20-6-6 6M40 56l9 3m31-3-9 3"/></svg><strong>CNC láser</strong><span>Corte y grabado sobre materiales</span><span id="fleetBadgelaser" class="toolMachine"></span></button>
    </div>
    <div class="toolCard router" role="group" aria-labelledby="startrouter">
-    <button id="startrouter" class="toolStart"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M43 7h34v21H43z M48 28v9h24v-9 M55 37v26h10V37 M55 48l10-7m-10 16 10-7 M18 55h28v11h28V55h28v20H18z M38 48l5 2m39-6-5 5"/></svg><strong>Router CNC</strong><span>Fresado por trayectorias y pasadas</span></button>
-    <div class="toolActions"><button id="openrouter">Abrir</button><button id="hubCnc">Ejemplo CNC</button></div>
+    <button id="startrouter" class="toolStart"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M43 7h34v21H43z M48 28v9h24v-9 M55 37v26h10V37 M55 48l10-7m-10 16 10-7 M18 55h28v11h28V55h28v20H18z M38 48l5 2m39-6-5 5"/></svg><strong>Router CNC</strong><span>Fresado por trayectorias y pasadas</span><span id="fleetBadgerouter" class="toolMachine"></span></button>
    </div>
    <div class="toolCard draw" role="group" aria-labelledby="startdraw">
-    <button id="startdraw" class="toolStart"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M46 51l7-17L83 4l13 13-30 30-20 4 7-17 13 13 M77 10l13 13 M40 53C-5 67 41 83 60 68S107 52 95 73"/></svg><strong>Dibujo</strong><span>Trazos libres y figuras para plotter</span></button>
-    <div class="toolActions"><button id="opendraw">Abrir</button><button id="hubDraw">Ejemplo de dibujo</button></div>
+    <button id="startdraw" class="toolStart"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M46 51l7-17L83 4l13 13-30 30-20 4 7-17 13 13 M77 10l13 13 M40 53C-5 67 41 83 60 68S107 52 95 73"/></svg><strong>Dibujo</strong><span>Trazos libres y figuras para plotter</span><span id="fleetBadgedraw" class="toolMachine"></span></button>
    </div>
   </div>
   <div class="recentTop"><h2>Últimos trabajos</h2></div>
@@ -256,7 +278,7 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
 <section id="sketch" class="hidden">
  <div class="hubTop"><button id="skHome">Inicio</button><strong id="skTool"></strong><input id="skTitle" maxlength="60" aria-label="Nombre del trabajo">
   <div class="actions">
-   <button id="skMachine" class="machine-btn"><span class="machine-dot"></span><span>Máquina · Virtual</span></button>
+   <button id="skMachine" class="machine-btn"><span class="machine-dot"></span><span id="skMachineName">Máquina · Virtual</span></button>
    <button id="skNew" title="Nuevo proyecto">Nuevo</button><button id="skOpen">Abrir</button>
    <button id="skSave">Guardar</button><button id="skSvg">Exportar SVG</button>
    <button id="skSend" class="primary send-action" title="Vista previa sin movimiento físico">Enviar a TRAZAR</button>
@@ -266,7 +288,7 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
   <div class="dialog-head"><h2 id="skHeading"></h2><button id="skClose">Cerrar</button></div>
   <div class="skSummary"><strong id="skDescription"></strong><p>Vista previa sin movimiento físico</p>
    <canvas id="skProof" width="1500" height="1000" aria-label="Vista de trayectorias"></canvas>
-   <div id="skDetails"></div>
+   <div id="skDetails"></div><button id="skChoose" style="margin-top:14px">Cambiar máquina</button>
   </div>
  </dialog>
  <div class="skLayout">
@@ -342,7 +364,7 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
  <div class="formrow"><div class="field"><label for="pieceX">Posición X (mm)</label><input id="pieceX" type="number" min="0" max="399" step="1"></div><div class="field"><label for="pieceY">Posición Y (mm)</label><input id="pieceY" type="number" min="0" max="399" step="1"></div></div>
  <div class="formrow"><div class="field"><label for="pieceW">Ancho (mm)</label><input id="pieceW" type="number" min="1" max="400" step="1"></div><div class="field"><label for="pieceH">Alto (mm)</label><input id="pieceH" type="number" min="1" max="400" step="1"></div></div>
  <div class="field"><label for="pieceMargin">Margen de seguridad virtual (mm)</label><input id="pieceMargin" type="number" min="0" max="100" step="1"></div>
- <button id="centerDesign" class="wide">Centrar diseño en pieza</button><button id="nestOpen" class="wide">Distribuir piezas</button><div id="pieceWarning" role="status"></div>
+ <button id="centerDesign" class="wide">Centrar diseño en pieza</button><button id="nestOpen" class="wide">Distribuir piezas</button><button id="batchOpen" class="wide">Producción por lotes</button><div id="pieceWarning" role="status"></div>
  </section>
  <section id="deskPanel" class="group">
  <h3>Alinear en el área útil</h3>
@@ -402,6 +424,23 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
 </aside>
 </main>
 <footer><span id="status" role="status">Listo · Proyecto de demostración</span><a id="codeSigningPolicy" href="https://irizoft.github.io/trazar-studio/docs/firmas.html" target="_blank" rel="noopener noreferrer">Firma y licencia (Code signing policy)</a><span id="usbFooter">USB: sin conexión · fabricación virtual</span></footer>
+<dialog id="fleetDialog" aria-labelledby="fleetTitle">
+ <div class="dialog-head"><h2 id="fleetTitle">Mis máquinas</h2><button id="fleetClose">Cerrar</button></div>
+ <div class="fleetBody">
+  <p> Cada herramienta recuerda su propia máquina en este dispositivo. </p>
+  <div id="fleetTools" role="group" aria-label="Mis máquinas"></div>
+  <div class="field"><label for="fleetList">Máquina para esta tarea</label><select id="fleetList"></select></div>
+  <div class="fleetActions"><strong id="fleetSize"></strong><button id="fleetUse" class="primary">Usar esta máquina</button></div>
+  <details id="fleetAdd">
+   <summary>Agregar máquina</summary>
+   <p>Área útil de 50 a 2000 mm por eje. Solo simulación.</p>
+   <div class="formrow"><div class="field"><label for="fleetBrand">Fabricante</label><input id="fleetBrand" maxlength="50"></div><div class="field"><label for="fleetName">Modelo</label><input id="fleetName" maxlength="60"></div></div>
+   <div class="formrow"><div class="field"><label for="fleetW">Área X (mm)</label><input type="number" id="fleetW" min="50" max="2000" step="0.01"></div><div class="field"><label for="fleetH">Área Y (mm)</label><input type="number" id="fleetH" min="50" max="2000" step="0.01"></div></div>
+   <button id="fleetSave" class="primary wide">Guardar y usar</button>
+  </details>
+  <div id="fleetStatus" role="status"></div>
+ </div>
+</dialog>
 <dialog id="machineModal" aria-labelledby="machineDialogTitle"><div class="dialog-head"><div><h2 id="machineDialogTitle">Máquinas y diagnóstico</h2><p>Catálogo local · GRBL en modo consulta</p></div><button id="closeMachine" aria-label="Cerrar">Cerrar ×</button></div>
  <div class="device-layout">
  <div class="catalog-col"><h3>Catálogo de fabricantes y módulos</h3>
@@ -555,6 +594,35 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
  <div id="vectorError" role="alert"></div>
  <div class="pair"><button id="vectorCancel">Volver al editor</button><button class="primary" id="vectorApply">Incorporar al diseño</button></div>
 </dialog>
+<dialog id="batchDialog" aria-labelledby="batchHeading">
+ <div class="dialog-head"><h2 id="batchHeading">Producción por lotes</h2><button id="batchClose">Cerrar sin aplicar</button></div>
+ <div class="batchLayout">
+  <div class="batchForm">
+   <div class="batchRow"><strong>Datos del lote</strong><button id="batchImport">Importar CSV</button></div>
+   <input type="file" id="batchFile" accept=".csv,.tsv,.txt,text/csv" hidden>
+   <label for="batchData">Pegá una tabla con encabezados o dejá el campo vacío para numerar.</label>
+   <textarea id="batchData" rows="4" maxlength="1000000" spellcheck="false"></textarea>
+   <div id="batchCols"></div>
+   <div class="batchGrid">
+    <label>Cantidad sin tabla<input type="number" min="1" max="500" id="batchCount" value="6"></label>
+    <label>Número inicial<input type="number" min="0" max="999999999" id="batchFirst" value="1"></label>
+    <label>Dígitos<input type="number" min="1" max="12" id="batchDigits" value="3"></label>
+    <label>Separación mínima (mm)<input type="number" min="0" step="any" id="batchGap" value="2"></label>
+   </div>
+   <strong>Campos de la plantilla</strong>
+   <p>Usá {#} para numerar y las columnas entre llaves para personalizar.</p>
+   <div id="batchFields"></div>
+  </div>
+  <div class="batchView">
+   <div class="batchRow"><button id="batchPrev">Plancha anterior</button><strong id="batchPage"></strong><button id="batchNext">Plancha siguiente</button></div>
+   <canvas id="batchCanvas" aria-label="Producción por lotes"></canvas>
+   <div id="batchRows"></div>
+   <div id="batchError" role="alert"></div>
+   <p>Verificá la lectura de los códigos antes de producir.</p>
+  </div>
+ </div>
+ <div class="nestActions nestBottom"><span>Reemplaza la plantilla en la mesa. Podés deshacer el cambio.</span><div class="batchRow"><button id="batchSave">Guardar plancha</button><button id="batchApply" class="primary">Aplicar esta plancha</button></div></div>
+</dialog>
 <dialog id="nestDialog" aria-labelledby="nestTitle">
  <div class="dialog-head"><h2 id="nestTitle">Aprovechamiento del material</h2><button id="nestCancel">Cerrar sin aplicar</button></div>
  <div class="nestLayout">
@@ -598,6 +666,45 @@ const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getConte
 // Cada frase canónica agrupa inglés, portugués de Brasil, francés e hindi.
 const LOCALE_ORDER=Object.freeze(['en','pt-BR','fr','hi']);
 const MESSAGES=Object.freeze({
+ "Mis máquinas": ["My machines","Minhas máquinas","Mes machines","मेरी मशीनें"],
+ "Agregar máquina": ["Add machine","Adicionar máquina","Ajouter une machine","मशीन जोड़ें"],
+ "Cambiar máquina": ["Change machine","Trocar máquina","Changer de machine","मशीन बदलें"],
+ "Máquina para esta tarea": ["Machine for this task","Máquina para esta tarefa","Machine pour cette tâche","इस काम की मशीन"],
+ "Usar esta máquina": ["Use this machine","Usar esta máquina","Utiliser cette machine","इस मशीन का उपयोग करें"],
+ "Guardar y usar": ["Save and use","Salvar e usar","Enregistrer et utiliser","सहेजें और उपयोग करें"],
+ "Cada herramienta recuerda su propia máquina en este dispositivo.": ["Each tool remembers its own machine on this device.","Cada ferramenta lembra sua própria máquina neste dispositivo.","Chaque outil conserve sa machine sur cet appareil.","इस डिवाइस पर हर औज़ार की मशीन अलग से याद रखी जाती है।"],
+ "La mesa es demasiado pequeña para estos trazos. Conservamos la máquina actual.": ["The bed is too small for these paths. The current machine was kept.","A mesa é pequena demais para estes traços. Mantivemos a máquina atual.","Le plateau est trop petit pour ces tracés. La machine actuelle est conservée.","इन रेखाओं के लिए मेज़ छोटी है। मौजूदा मशीन रखी गई है।"],
+ "Ya hay una máquina con ese nombre y esas medidas.": ["A machine with this name and size already exists.","Já existe uma máquina com esse nome e essas medidas.","Une machine de ce nom et de ces dimensions existe déjà.","इस नाम और आकार की मशीन पहले से है।"],
+ "Máquina asignada": ["Machine assigned","Máquina atribuída","Machine affectée","मशीन चुनी गई"],
+ "Área útil de 50 a 2000 mm por eje. Solo simulación.": ["Working area of 50 to 2000 mm per axis. Simulation only.","Área útil de 50 a 2000 mm por eixo. Apenas simulação.","Zone utile de 50 à 2000 mm par axe. Simulation uniquement.","हर अक्ष पर 50 से 2000 mm का कार्य क्षेत्र। केवल सिमुलेशन।"],
+ "Máquina del proyecto": ["Project machine","Máquina do projeto","Machine du projet","प्रोजेक्ट की मशीन"],
+ "Producción por lotes": ["Batch production","Produção em lotes","Production par lots","बैच उत्पादन"],
+ "Importar CSV": ["Import CSV","Importar arquivo CSV","Importer un CSV","CSV आयात करें"],
+ "Pegá una tabla con encabezados o dejá el campo vacío para numerar.": ["Paste a table with headers or leave blank for numbering.","Cole uma tabela com cabeçalhos ou deixe em branco para numerar.","Collez un tableau avec en-têtes ou laissez vide pour numéroter.","शीर्षकों वाली तालिका चिपकाएँ या क्रमांकन के लिए खाली छोड़ें।"],
+ "Cantidad sin tabla": ["Quantity without table","Quantidade sem tabela","Quantité sans tableau","तालिका के बिना संख्या"],
+ "Número inicial": ["Starting number","Número inicial","Numéro de départ","आरंभिक संख्या"],
+ "Dígitos": ["Digits","Dígitos","Chiffres","अंक"],
+ "Usá {#} para numerar y las columnas entre llaves para personalizar.": ["Use {#} for numbering and column names in braces for variable data.","Use {#} para numerar e os nomes das colunas entre chaves para personalizar.","Utilisez {#} pour numéroter et les noms de colonnes entre accolades pour personnaliser.","क्रमांकन के लिए {#} और बदलाव के लिए कॉलम के नाम कोष्ठकों में लिखें।"],
+ "Campos de la plantilla": ["Template fields","Campos do modelo","Champs du modèle","टेम्पलेट फ़ील्ड"],
+ "Código QR": ["QR code","Código QR","Code QR","QR कोड"],
+ "Código de barras 128": ["Code 128 barcode","Código de barras 128","Code-barres 128","कोड 128 बारकोड"],
+ "Plancha": ["Sheet","Chapa","Plaque","शीट"],
+ "Plancha anterior": ["Previous sheet","Chapa anterior","Plaque précédente","पिछली शीट"],
+ "Plancha siguiente": ["Next sheet","Próxima chapa","Plaque suivante","अगली शीट"],
+ "Guardar plancha": ["Save sheet","Salvar chapa","Enregistrer la plaque","शीट सहेजें"],
+ "Aplicar esta plancha": ["Apply this sheet","Aplicar esta chapa","Appliquer cette plaque","यह शीट लागू करें"],
+ "Reemplaza la plantilla en la mesa. Podés deshacer el cambio.": ["Replaces the template on the bed. You can undo this change.","Substitui o modelo na mesa. É possível desfazer.","Remplace le modèle sur le plateau. Vous pouvez annuler cette action.","मेज़ का टेम्पलेट बदल जाएगा। आप इसे पूर्ववत कर सकते हैं।"],
+ "Revisá encabezados, comillas y columnas. Máximo 500 filas y 1 MB en UTF-8.": ["Check headers, quotes and columns. Up to 500 rows and 1 MB in UTF-8.","Confira cabeçalhos, aspas e colunas. Até 500 linhas e 1 MB em UTF-8.","Vérifiez les en-têtes, guillemets et colonnes. Maximum de 500 lignes et 1 Mo en UTF-8.","शीर्षक, उद्धरण और कॉलम जाँचें। अधिकतम 500 पंक्तियाँ और 1 MB UTF-8।"],
+ "Agregá texto al diseño y desbloqueá la plantilla.": ["Add text to the design and unlock the template.","Adicione texto ao desenho e desbloqueie o modelo.","Ajoutez du texte et déverrouillez le modèle.","डिज़ाइन में पाठ जोड़ें और टेम्पलेट अनलॉक करें।"],
+ "Revisá las columnas y los valores. Usá hasta 100 caracteres por campo.": ["Check columns and values. Use up to 100 characters per field.","Confira colunas e valores. Use até 100 caracteres por campo.","Vérifiez les colonnes et les valeurs. Limite de 100 caractères par champ.","कॉलम और मान जाँचें। हर फ़ील्ड में 100 अक्षर तक रखें।"],
+ "Usá solo caracteres ASCII imprimibles para el código de barras.": ["Use printable ASCII characters only for the barcode.","Use apenas caracteres ASCII imprimíveis no código de barras.","Utilisez uniquement des caractères ASCII imprimables pour le code-barres.","बारकोड के लिए केवल मुद्रण योग्य ASCII वर्ण रखें।"],
+ "La plantilla no entra en el área útil.": ["Template does not fit the usable area.","O modelo não cabe na área útil.","Le modèle dépasse la zone utile.","टेम्पलेट उपयोगी क्षेत्र में नहीं समाता।"],
+ "Verificá la lectura de los códigos antes de producir.": ["Check code readability before production.","Verifique a leitura dos códigos antes de produzir.","Vérifiez la lisibilité des codes avant la production.","उत्पादन से पहले कोड की पठनीयता जाँचें।"],
+ "Datos del lote": ["Batch data","Dados do lote","Données du lot","बैच डेटा"],
+ "Registro": ["Record","Registro","Enregistrement","रिकॉर्ड"],
+ "Revisá la numeración y la separación.": ["Check numbering and spacing.","Confira a numeração e o espaçamento.","Vérifiez la numérotation et l’espacement.","क्रमांकन और अंतर जाँचें।"],
+ "Texto variable": ["Variable text","Texto variável","Texte variable","परिवर्तनीय पाठ"],
+ "Etiqueta inicial": ["Starter label","Etiqueta inicial","Étiquette de départ","प्रारंभिक लेबल"],
  "Abrí el archivo desde la herramienta correspondiente.":["Open the file from the matching tool.","Abra o arquivo pela ferramenta correspondente.","Ouvrez le fichier depuis l’outil correspondant.","फ़ाइल को संबंधित उपकरण से खोलें।"],
  "Agrupá antes de distribuir para mantener juntos los detalles de cada pieza.":["Group details before arranging to keep each part together.","Agrupe os detalhes antes de distribuir para manter cada peça unida.","Groupez les détails de chaque pièce avant de les répartir.","हर भाग के विवरण साथ रखने के लिए पहले उन्हें समूह में रखें।"],
  "Ejemplo CNC": ["CNC example","Exemplo CNC","Exemple CNC","CNC उदाहरण"],
@@ -3217,7 +3324,7 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.a
 for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH'],['text','objectText'],['operation','operation'],['fill','shapeFill']])$(f).addEventListener('change',e=>updateProp(k,e.target.value));
 document.querySelectorAll('[data-material]').forEach(b=>b.onclick=()=>{checkpoint();delete project.materialInfo;project.material=b.dataset.material;sync();setMode('sim')});
 for(let k of ['power','speed','passes']){let before=null;$(k).addEventListener('pointerdown',()=>before=snap());$(k).addEventListener('keydown',()=>{if(!before)before=snap()});$(k).addEventListener('input',e=>{invalidateProject();project[k]=Number(e.target.value);syncSettings();syncWorkflow();render()});$(k).addEventListener('change',()=>{if(before&&before!==snap()){undoStack.push(before);if(undoStack.length>60)undoStack.shift();redoStack=[]}before=null;buttons()})}
-document.addEventListener('keydown',e=>{if(workspace!=='laser'){if(!$('skReview').open)skShortcut(e);return}if($('nestDialog').open||$('materialDialog').open||$('routeDialog').open||$('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
+document.addEventListener('keydown',e=>{if($('fleetDialog').open)return;if(workspace!=='laser'){if(!$('skReview').open)skShortcut(e);return}if($('batchDialog').open||$('nestDialog').open||$('materialDialog').open||$('routeDialog').open||$('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
 function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function save(){rememberLaser();download(new Blob([JSON.stringify(portableProject(),null,2)],{type:'application/json'}),jobTitle+'.lasear');status('Proyecto exportado')}
 $('saveProject').onclick=save;$('newProject').onclick=()=>{if((project.objects.length||project.layers)&&!confirm(tr('¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.')))return;newIdentity();checkpoint();marked.clear();delete project.materialInfo;delete project.layers;activeLayer="base";project.objects=[];project.piece=defaultPiece(project.width,project.height);virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;setMode('design');sync();status('Proyecto nuevo')};
@@ -3232,7 +3339,7 @@ $('projectFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(
 $('importImage').onclick=()=>$('imageFile').click();
 $('imageFile').onchange=e=>{let f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6||!/^image\/(png|jpeg|webp|bmp)$/.test(f.type)){alert(tr('Importá una imagen PNG, JPG, WEBP o BMP de hasta 6 MB.'));return}let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let ratio=im.width/im.height,side=Math.min(140,project.width,project.height),w=ratio>=1?side:side*ratio,h=ratio>=1?side/ratio:side;add('image',{src:r.result,w,h,x:(project.width-w)/2,y:(project.height-h)/2})};im.onerror=()=>alert(tr('No se pudo leer la imagen'));im.src=r.result};r.onerror=()=>alert(tr('No se pudo leer el archivo'));r.readAsDataURL(f)};
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[m]));
-function svgObject(o){let color=o.operation==='cut'?'#d34f55':'#283f53',fill=o.fill==='fill'&&o.operation!=='cut'?color:'none';let attrs=' stroke="'+color+'" stroke-width="1.35" fill="'+fill+'"';if(o.type==='vector'){const tag=o.closed?'polygon':'polyline';return '<'+tag+' points="'+TRAZAR_JOB.vectorPoints(o).slice(0,o.nodes.length).map(p=>p.x+','+p.y).join(' ')+'"'+attrs+'/>'}if(o.type==='rect')return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'"'+attrs+'/>';if(o.type==='ellipse')return '<ellipse cx="'+(o.x+o.w/2)+'" cy="'+(o.y+o.h/2)+'" rx="'+o.w/2+'" ry="'+o.h/2+'"'+attrs+'/>';if(o.type==='line')return '<line x1="'+o.x+'" y1="'+o.y+'" x2="'+(o.x+o.w)+'" y2="'+(o.y+o.h)+'"'+attrs+'/>';if(o.type==='text'){ctx.save();let font=textFont(o);ctx.restore();return '<text x="'+o.x+'" y="'+(o.y+o.h/2)+'" dominant-baseline="central" font-family="system-ui, sans-serif" font-weight="700" font-size="'+font+'" fill="'+color+'">'+esc(o.text)+'</text>'}if(o.type==='image'&&imageRE.test(o.src))return '<image x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" href="'+esc(o.src)+'"/>';return ''}
+function svgObject(o){let color=o.operation==='cut'?'#d34f55':'#283f53',fill=o.fill==='fill'&&o.operation!=='cut'?color:'none';let attrs=' stroke="'+color+'" stroke-width="1.35" fill="'+fill+'"';if(o.type==='vector'){const tag=o.closed?'polygon':'polyline';return '<'+tag+' points="'+TRAZAR_JOB.vectorPoints(o).slice(0,o.nodes.length).map(p=>p.x+','+p.y).join(' ')+'"'+attrs+'/>'}if(o.type==='rect')return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'"'+attrs+'/>';if(o.type==='ellipse')return '<ellipse cx="'+(o.x+o.w/2)+'" cy="'+(o.y+o.h/2)+'" rx="'+o.w/2+'" ry="'+o.h/2+'"'+attrs+'/>';if(o.type==='line')return '<line x1="'+o.x+'" y1="'+o.y+'" x2="'+(o.x+o.w)+'" y2="'+(o.y+o.h)+'"'+attrs+'/>';if(o.type==='text'){ctx.save();let font=textFont(o);ctx.restore();return '<text x="'+o.x+'" y="'+(o.y+o.h/2)+'" dominant-baseline="central" font-family="system-ui, sans-serif" font-weight="700" font-size="'+font+'" fill="'+color+'">'+esc(o.text)+'</text>'}if(o.type==='image'&&imageRE.test(o.src))return '<image x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" preserveAspectRatio="none" href="'+esc(o.src)+'"/>';return ''}
 function makeSVG(){let shapes=designObjects().map(o=>{
  const shape=svgObject(o);if(!o.angle)return shape;
  const g=geom(o);return '<g transform="translate('+g.cx+' '+g.cy+') rotate('+o.angle+') translate('+(-g.ox)+' '+(-g.oy)+')">'+shape+'</g>'
@@ -5311,6 +5418,7 @@ function allRecent(){
 function refreshHub(){
  $('hubLang').value=language;
  if(workspace!=='home')return;
+ fleetBadges();
  const list=$('recentList'),recent=allRecent();list.replaceChildren();
  if(!recent.length)list.append(node('p',tr('Tus trabajos aparecerán acá cuando guardes o vuelvas al inicio.')));
  for(const v of recent){
@@ -5354,7 +5462,7 @@ function goHome(){
 function resumeJob(v){
  if(v.tool==='laser'){
   if(v.data?.format!==undefined)throw Error();
-  const next=validate(v.data||{version:3,machineId:project.machineId,objects:[]});
+  const next=validate(v.data||{version:3,machineId:fleetDefault('laser').id,objects:[]});
   invalidateProject();jobInput=null;stopPrepared();marked.clear();activeLayer='base';
   project=next;selected=null;undoStack=[];redoStack=[];drag=null;
   virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};
@@ -5364,44 +5472,17 @@ function resumeJob(v){
   if(v.index!==undefined){openJob();$('jobHistory').value=String(v.index);$('jobLoadHistory').onclick()}
   return
  }
- const data=validateSketch(v.data||{format:'trazar-paths-1',tool:v.tool,bit:3,depth:3,step:1,width:0.6,ink:'#263957',paths:[]});
+ const bed=fleetDefault(v.tool);
+ const data=validateSketch(v.data||{format:bed.id==='virtual'?'trazar-paths-1':'trazar-paths-2',bed,tool:v.tool,bit:3,depth:3,step:1,width:0.6,ink:'#263957',paths:[]});
  if(data.tool!==v.tool)throw Error();
  newIdentity(v.title,v.id);sk=data;skFuture=[];stroke=null;
  showWorkspace(v.tool);$('skTool').textContent=tr(toolLabels[v.tool]);
  $('skMill').classList.toggle('hidden',v.tool!=='router');$('skPen').classList.toggle('hidden',v.tool!=='draw');
  for(const [id,key] of Object.entries(skFields))$(id).value=sk[key];
- $('skPreview').checked=false;chooseStroke(v.tool==='router'?'Rect':'Free');paintSketch()
+ $('skPosition').textContent='';$('skPreview').checked=false;chooseStroke(v.tool==='router'?'Rect':'Free');paintSketch()
 }
 for(const tool of Object.keys(toolLabels))$('start'+tool).onclick=()=>resumeJob({tool});
 $('laserHome').onclick=$('skHome').onclick=goHome;
-$('hubExample').onclick=()=>resumeJob({tool:'laser',example:true,title:tr('Ejemplo láser')});
-// Plantillas editables. Cada apertura recibe su propia identidad y sus trazos.
-function sketchExample(tool){
- const oval=(x,y,r)=>skShape('Oval',[x-r,y-r],[x+r,y+r]);
- const router=tool==='router';
- const paths=router?[
-  ...[[62,45],[238,45],[238,155],[62,155]].map(([x,y])=>oval(x,y,6)),
-  skShape('Rect',[85,60],[215,140]),skShape('Rect',[40,25],[260,175])
- ]:[
-  oval(205,63,22),
-  [[30,133],[100,49],[159,118],[183,94],[230,133]],
-  [[65,91],[85,87],[98,99],[112,81],[140,96]],
-  [[24,133],[276,133]],[[61,148],[230,148]],[[105,163],[190,163]],
-  ...[55,78].map(x=>[[x-8,42],[x,47],[x+8,42]])
- ];
- resumeJob({tool,title:tr(router?'Ejemplo CNC':'Ejemplo de dibujo'),
-  data:{format:'trazar-paths-1',tool,bit:3,depth:3,step:1,width:1.2,ink:'#166b80',paths}})
-}
-$('hubCnc').onclick=()=>sketchExample('router');
-$('hubDraw').onclick=()=>sketchExample('draw');
-for(const tool of Object.keys(toolLabels)){
- $('open'+tool).onclick=()=>{
-  const input=$('hubFile');
-  input.dataset.tool=tool;
-  input.accept=(tool==='laser'?'.lasear,.laserAR':'.trazar')+',.json,application/json';
-  input.click()
- }
-}
 $('hubFile').onchange=async e=>{
  const f=e.target.files[0],tool=e.target.dataset.tool;if(!f)return;e.target.value='';
  const origin=workspace,previousId=jobId;
@@ -5426,20 +5507,22 @@ $('hubLogo').src=document.querySelector?.('header img.mark')?.src||'';
 for(const opt of $('languageSelect').options||[])$('hubLang').append(opt.cloneNode(true));
 $('hubLang').onchange=e=>updateLanguage(e.target.value);
 
-// Mesa de 300 × 200 mm. Coordenadas absolutas, origen superior izquierdo.
+// El formato anterior conserva su mesa virtual de 300 × 200 mm.
 const skFields={skBit:'bit',skStep:'step',skDepth:'depth',skWidth:'width',skInk:'ink'};
 function validateSketch(d){
  const range=(v,max)=>Number.isFinite(v)&&v>=0.1&&v<=max;
- if(d?.format!=='trazar-paths-1'||!['draw','router'].includes(d.tool)||!range(d.bit,50)||
+ if(!['trazar-paths-1','trazar-paths-2'].includes(d?.format)||!['draw','router'].includes(d.tool)||!range(d.bit,50)||
   !range(d.depth,100)||!range(d.step,100)||!range(d.width,20)||typeof d.ink!=='string'||
   !/^#[0-9a-f]{6}$/i.test(d.ink)||!Array.isArray(d.paths)||d.paths.length>500)throw Error();
+ const bed=sketchBed(d.tool,d.bed);
+ if((d.format==='trazar-paths-1')!==(bed.id==='virtual'))throw Error();
  let n=0;
  for(const path of d.paths){
   if(!Array.isArray(path)||path.length<2||(n+=path.length)>30000||
-   !path.every(p=>Array.isArray(p)&&p.length===2&&p.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=(i?200:300))))throw Error();
+   !path.every(p=>Array.isArray(p)&&p.length===2&&p.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=(i?bed.h:bed.w))))throw Error();
  }
  const {format,tool,bit,depth,step,width,ink,paths}=d;
- return {format,tool,bit,depth,step,width,ink,paths}
+ return {format,tool,bit,depth,step,width,ink,paths,bed}
 }
 function skPlan(d){
  const router=d.tool==='router',width=router?d.bit:d.width;
@@ -5453,7 +5536,7 @@ function skPlan(d){
   if(last){travel+=distance(last,start);moves.push([last,start])}
   for(let i=0;i<path.length;i++){
    const [x,y]=path[i];
-   if(Math.min(x,y,300-x,200-y)<width/2)outside=true;
+   if(Math.min(x,y,d.bed.w-x,d.bed.h-y)<width/2-1e-8)outside=true;
    if(i)contact+=distance(path[i-1],path[i])*count
   }
   if(count>1&&distance(end,start)){travel+=distance(end,start)*(count-1);moves.push([end,start])}
@@ -5477,13 +5560,17 @@ function chooseStroke(mode){
 for(const m of ['Free','Line','Oval','Rect'])$('sk'+m).onclick=()=>chooseStroke(m);
 function drawSketch(target,view){
  const c=target.getContext('2d'),plan=skPlan(sk);
- c.save();c.scale(5,5);c.clearRect(0,0,300,200);
+ const {w,h}=sk.bed,scale=1500/Math.max(w,h);
+ const cw=Math.round(w*scale),ch=Math.round(h*scale);
+ if(target.width!==cw||target.height!==ch){target.width=cw;target.height=ch}
+ target.style.width='min(100%, '+(70*w/h)+'vh)';
+ c.save();c.scale(cw/w,ch/h);c.clearRect(0,0,w,h);
  function line(path,color,width){
   c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(...path[0]);
   for(let i=1;i<path.length;i++)c.lineTo(...path[i]);c.stroke()
  }
- for(let i=0;i<=300;i+=10)line([[i,0],[i,200]],i%50?'#e9edf2':'#ccd7e3',.24);
- for(let i=0;i<=200;i+=10)line([[0,i],[300,i]],i%50?'#e9edf2':'#ccd7e3',.24);
+ for(let i=0;i<=w;i+=10)line([[i,0],[i,h]],i%50?'#e9edf2':'#ccd7e3',.24);
+ for(let i=0;i<=h;i+=10)line([[0,i],[w,i]],i%50?'#e9edf2':'#ccd7e3',.24);
  c.lineCap=c.lineJoin='round';
  for(const path of sk.paths){
   line(path,sk.tool==='router'?'#e7b479':sk.ink,plan.width);
@@ -5492,7 +5579,7 @@ function drawSketch(target,view){
  if(view){c.setLineDash([2,2]);for(const p of plan.moves)line(p,'#c13754',.45);c.setLineDash([])}
  if(stroke)line(stroke.path,'#1584c1',Math.max(.4,plan.width));
  c.restore();
- const stats=['300 × 200 mm',tr('Recorrido en contacto')+' · '+plan.contact.toFixed(1)+' mm',tr('Traslados')+' · '+plan.travel.toFixed(1)+' mm'];
+ const stats=[fleetArea(sk.bed),tr('Recorrido en contacto')+' · '+plan.contact.toFixed(1)+' mm',tr('Traslados')+' · '+plan.travel.toFixed(1)+' mm'];
  if(sk.tool==='router'&&sk.paths.length){
   stats.push(tr('Pasada')+' × '+plan.depths.length);
   if(view)stats.push('Z · −'+plan.depths.slice(0,8).join(' / −')+(plan.depths.length>8?' / … / −'+sk.depth:'')+' mm')
@@ -5501,6 +5588,7 @@ function drawSketch(target,view){
  return {stats:stats.join('\n'),outside:plan.outside}
 }
 function paintSketch(){
+ $('skMachineName').textContent=fleetName(sk.bed);
  const {stats,outside}=drawSketch($('skCanvas'),$('skPreview').checked);
  $('skStats').textContent=stats;$('skUndo').disabled=!sk.paths.length;$('skRedo').disabled=!skFuture.length;
  $('skSend').disabled=$('skSvg').disabled=!sk.paths.length||outside;
@@ -5509,10 +5597,11 @@ $('skNew').onclick=()=>{
  if(!storeCurrent()){alert(tr('No se pudo guardar localmente. Usá Guardar para descargar el archivo.'));return}
  resumeJob({tool:sk.tool})
 };
-$('skOpen').onclick=()=>$('open'+sk.tool).click();
+$('skOpen').onclick=()=>{const input=$('hubFile');input.dataset.tool=sk.tool;input.accept='.trazar,.json,application/json';input.click()};
 function reviewSketch(paths){
  if(!sk||paths&&(!sk.paths.length||skPlan(sk).outside))return;
- const tool=tr(toolLabels[sk.tool]),machine=tr('Máquina · Virtual');
+ const tool=tr(toolLabels[sk.tool]),machine=fleetName(sk.bed);
+ $('skChoose').classList.toggle('hidden',paths);
  $('skHeading').textContent=paths?tr('Vista de trayectorias'):machine;
  $('skDescription').textContent=tool+' · '+(paths?$('skTitle').value||tr('Sin título'):tr('Mesa virtual'));
  $('skProof').classList.toggle('hidden',!paths);
@@ -5520,7 +5609,7 @@ function reviewSketch(paths){
   [['Diámetro de fresa (mm)',sk.bit],['Profundidad total (mm)',sk.depth],['Máximo por pasada (mm)',sk.step]]:
   [['Grosor de trazo (mm)',sk.width],['Tinta',sk.ink]];
  const info=details.map(([label,value])=>tr(label)+' · '+value);
- info.unshift(paths?drawSketch($('skProof'),true).stats:'300 × 200 mm');
+ info.unshift(paths?drawSketch($('skProof'),true).stats:fleetArea(sk.bed));
  $('skDetails').textContent=info.join('\n');
  $('skReview').showModal()
 }
@@ -5545,7 +5634,7 @@ function skShortcut(e){
 const skCanvas=$('skCanvas');
 function skPoint(e){
  const r=skCanvas.getBoundingClientRect();
- return [clamp((e.clientX-r.left)/r.width,0,1)*300,clamp((e.clientY-r.top)/r.height,0,1)*200].map(v=>+v.toFixed(2))
+ return [clamp((e.clientX-r.left)/r.width,0,1)*sk.bed.w,clamp((e.clientY-r.top)/r.height,0,1)*sk.bed.h].map(v=>+v.toFixed(2))
 }
 skCanvas.onpointerdown=e=>{
  if(!sk||stroke||e.button!==0)return;
@@ -5573,7 +5662,8 @@ skCanvas.onpointerup=e=>{
 skCanvas.onlostpointercapture=()=>{if(stroke){stroke=null;paintSketch()}};
 function sketchSvg(d){
  const plan=skPlan(d);if(plan.outside||!d.paths.length)throw Error();
- return '<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="200mm" viewBox="0 0 300 200" fill="none" stroke="'+
+ const {w,h}=d.bed;
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'mm" height="'+h+'mm" viewBox="0 0 '+w+' '+h+'" fill="none" stroke="'+
   (d.tool==='router'?'#174978':d.ink)+'" stroke-width="'+plan.width+'" stroke-linecap="round" stroke-linejoin="round">'+
   d.paths.map(p=>'<polyline points="'+p.map(a=>a.join(',')).join(' ')+'"/>').join('')+'</svg>'
 }
@@ -5763,6 +5853,2697 @@ nestCanvas.onpointerup=e=>{
 };
 nestCanvas.onlostpointercapture=()=>{if(nestDrag){nestDrag=null;nestPaint()}};
 // END distribucion (generated)
+// BEGIN codigos (generated)
+/*
+QR Code Generator 1.4.4 (MIT) · Copyright (c) 2009 Kazuhiko Arase
+https://www.npmjs.com/package/qrcode-generator/v/1.4.4
+JsBarcode 3.11.6 (MIT) · Code 128
+https://www.npmjs.com/package/jsbarcode/v/3.11.6
+Copyright (c) 2016 Johan Lindell (johan@lindell.me)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+const batchEncoders=(()=>{
+const window={},module={exports:{}},exports=module.exports;
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+;/*! JsBarcode v3.11.6 | (c) Johan Lindell | MIT license */
+!function(t){var e={};function n(r){if(e[r])return e[r].exports;var o=e[r]={i:r,l:!1,exports:{}};return t[r].call(o.exports,o,o.exports,n),o.l=!0,o.exports}n.m=t,n.c=e,n.d=function(t,e,r){n.o(t,e)||Object.defineProperty(t,e,{enumerable:!0,get:r})},n.r=function(t){"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})},n.t=function(t,e){if(1&e&&(t=n(t)),8&e)return t;if(4&e&&"object"==typeof t&&t&&t.__esModule)return t;var r=Object.create(null);if(n.r(r),Object.defineProperty(r,"default",{enumerable:!0,value:t}),2&e&&"string"!=typeof t)for(var o in t)n.d(r,o,function(e){return t[e]}.bind(null,o));return r},n.n=function(t){var e=t&&t.__esModule?function(){return t.default}:function(){return t};return n.d(e,"a",e),e},n.o=function(t,e){return Object.prototype.hasOwnProperty.call(t,e)},n.p="",n(n.s=7)}([function(t,e,n){"use strict";var r;function o(t,e,n){return e in t?Object.defineProperty(t,e,{value:n,enumerable:!0,configurable:!0,writable:!0}):t[e]=n,t}Object.defineProperty(e,"__esModule",{value:!0});var i=e.SET_A=0,a=e.SET_B=1,u=e.SET_C=2,s=(e.SHIFT=98,e.START_A=103),f=e.START_B=104,c=e.START_C=105;e.MODULO=103,e.STOP=106,e.FNC1=207,e.SET_BY_CODE=(o(r={},s,i),o(r,f,a),o(r,c,u),r),e.SWAP={101:i,100:a,99:u},e.A_START_CHAR=String.fromCharCode(208),e.B_START_CHAR=String.fromCharCode(209),e.C_START_CHAR=String.fromCharCode(210),e.A_CHARS="[\0-_È-Ï]",e.B_CHARS="[ -È-Ï]",e.C_CHARS="(Ï*[0-9]{2}Ï*)",e.BARS=[11011001100,11001101100,11001100110,10010011e3,10010001100,10001001100,10011001e3,10011000100,10001100100,11001001e3,11001000100,11000100100,10110011100,10011011100,10011001110,10111001100,10011101100,10011100110,11001110010,11001011100,11001001110,11011100100,11001110100,11101101110,11101001100,11100101100,11100100110,11101100100,11100110100,11100110010,11011011e3,11011000110,11000110110,10100011e3,10001011e3,10001000110,10110001e3,10001101e3,10001100010,11010001e3,11000101e3,11000100010,10110111e3,10110001110,10001101110,10111011e3,10111000110,10001110110,11101110110,11010001110,11000101110,11011101e3,11011100010,11011101110,11101011e3,11101000110,11100010110,11101101e3,11101100010,11100011010,11101111010,11001000010,11110001010,1010011e4,10100001100,1001011e4,10010000110,10000101100,10000100110,1011001e4,10110000100,1001101e4,10011000010,10000110100,10000110010,11000010010,1100101e4,11110111010,11000010100,10001111010,10100111100,10010111100,10010011110,10111100100,10011110100,10011110010,11110100100,11110010100,11110010010,11011011110,11011110110,11110110110,10101111e3,10100011110,10001011110,10111101e3,10111100010,11110101e3,11110100010,10111011110,10111101110,11101011110,11110101110,11010000100,1101001e4,11010011100,1100011101011]},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r,o=function(){function t(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}return function(e,n,r){return n&&t(e.prototype,n),r&&t(e,r),e}}(),i=n(11),a=(r=i)&&r.__esModule?r:{default:r},u=n(0);var s=function(t){function e(t,n){!function(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}(this,e);var r=function(t,e){if(!t)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return!e||"object"!=typeof e&&"function"!=typeof e?t:e}(this,(e.__proto__||Object.getPrototypeOf(e)).call(this,t.substring(1),n));return r.bytes=t.split("").map((function(t){return t.charCodeAt(0)})),r}return function(t,e){if("function"!=typeof e&&null!==e)throw new TypeError("Super expression must either be null or a function, not "+typeof e);t.prototype=Object.create(e&&e.prototype,{constructor:{value:t,enumerable:!1,writable:!0,configurable:!0}}),e&&(Object.setPrototypeOf?Object.setPrototypeOf(t,e):t.__proto__=e)}(e,t),o(e,[{key:"valid",value:function(){return/^[\x00-\x7F\xC8-\xD3]+$/.test(this.data)}},{key:"encode",value:function(){var t=this.bytes,n=t.shift()-105,r=u.SET_BY_CODE[n];if(void 0===r)throw new RangeError("The encoding does not start with a start character.");!0===this.shouldEncodeAsEan128()&&t.unshift(u.FNC1);var o=e.next(t,1,r);return{text:this.text===this.data?this.text.replace(/[^\x20-\x7E]/g,""):this.text,data:e.getBar(n)+o.result+e.getBar((o.checksum+n)%u.MODULO)+e.getBar(u.STOP)}}},{key:"shouldEncodeAsEan128",value:function(){var t=this.options.ean128||!1;return"string"==typeof t&&(t="true"===t.toLowerCase()),t}}],[{key:"getBar",value:function(t){return u.BARS[t]?u.BARS[t].toString():""}},{key:"correctIndex",value:function(t,e){if(e===u.SET_A){var n=t.shift();return n<32?n+64:n-32}return e===u.SET_B?t.shift()-32:10*(t.shift()-48)+t.shift()-48}},{key:"next",value:function(t,n,r){if(!t.length)return{result:"",checksum:0};var o=void 0,i=void 0;if(t[0]>=200){i=t.shift()-105;var a=u.SWAP[i];void 0!==a?o=e.next(t,n+1,a):(r!==u.SET_A&&r!==u.SET_B||i!==u.SHIFT||(t[0]=r===u.SET_A?t[0]>95?t[0]-96:t[0]:t[0]<32?t[0]+96:t[0]),o=e.next(t,n+1,r))}else i=e.correctIndex(t,r),o=e.next(t,n+1,r);var s=i*n;return{result:e.getBar(i)+o.result,checksum:s+o.checksum}}}]),e}(a.default);e.default=s},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=Object.assign||function(t){for(var e=1;e<arguments.length;e++){var n=arguments[e];for(var r in n)Object.prototype.hasOwnProperty.call(n,r)&&(t[r]=n[r])}return t};e.default=function(t,e){return r({},t,e)}},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0}),e.default=function(t){var e=["width","height","textMargin","fontSize","margin","marginTop","marginBottom","marginLeft","marginRight"];for(var n in e)e.hasOwnProperty(n)&&(n=e[n],"string"==typeof t[n]&&(t[n]=parseInt(t[n],10)));"string"==typeof t.displayValue&&(t.displayValue="false"!=t.displayValue);return t}},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r={width:2,height:100,format:"auto",displayValue:!0,fontOptions:"",font:"monospace",text:void 0,textAlign:"center",textPosition:"bottom",textMargin:2,fontSize:20,background:"#ffffff",lineColor:"#000000",margin:10,marginTop:void 0,marginBottom:void 0,marginLeft:void 0,marginRight:void 0,valid:function(){}};e.default=r},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0}),e.getTotalWidthOfEncodings=e.calculateEncodingAttributes=e.getBarcodePadding=e.getEncodingHeight=e.getMaximumHeightOfEncodings=void 0;var r,o=n(2),i=(r=o)&&r.__esModule?r:{default:r};function a(t,e){return e.height+(e.displayValue&&t.text.length>0?e.fontSize+e.textMargin:0)+e.marginTop+e.marginBottom}function u(t,e,n){if(n.displayValue&&e<t){if("center"==n.textAlign)return Math.floor((t-e)/2);if("left"==n.textAlign)return 0;if("right"==n.textAlign)return Math.floor(t-e)}return 0}function s(t,e,n){var r;if(n)r=n;else{if("undefined"==typeof document)return 0;r=document.createElement("canvas").getContext("2d")}r.font=e.fontOptions+" "+e.fontSize+"px "+e.font;var o=r.measureText(t);return o?o.width:0}e.getMaximumHeightOfEncodings=function(t){for(var e=0,n=0;n<t.length;n++)t[n].height>e&&(e=t[n].height);return e},e.getEncodingHeight=a,e.getBarcodePadding=u,e.calculateEncodingAttributes=function(t,e,n){for(var r=0;r<t.length;r++){var o,f=t[r],c=(0,i.default)(e,f.options);o=c.displayValue?s(f.text,c,n):0;var l=f.data.length*c.width;f.width=Math.ceil(Math.max(o,l)),f.height=a(f,c),f.barcodePadding=u(o,l,c)}},e.getTotalWidthOfEncodings=function(t){for(var e=0,n=0;n<t.length;n++)e+=t[n].width;return e}},function(t,e,n){"use strict";function r(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}function o(t,e){if(!t)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return!e||"object"!=typeof e&&"function"!=typeof e?t:e}function i(t,e){if("function"!=typeof e&&null!==e)throw new TypeError("Super expression must either be null or a function, not "+typeof e);t.prototype=Object.create(e&&e.prototype,{constructor:{value:t,enumerable:!1,writable:!0,configurable:!0}}),e&&(Object.setPrototypeOf?Object.setPrototypeOf(t,e):t.__proto__=e)}Object.defineProperty(e,"__esModule",{value:!0});var a=function(t){function e(t,n){r(this,e);var i=o(this,(e.__proto__||Object.getPrototypeOf(e)).call(this));return i.name="InvalidInputException",i.symbology=t,i.input=n,i.message='"'+i.input+'" is not a valid input for '+i.symbology,i}return i(e,Error),e}(),u=function(t){function e(){r(this,e);var t=o(this,(e.__proto__||Object.getPrototypeOf(e)).call(this));return t.name="InvalidElementException",t.message="Not supported type to render on",t}return i(e,Error),e}(),s=function(t){function e(){r(this,e);var t=o(this,(e.__proto__||Object.getPrototypeOf(e)).call(this));return t.name="NoElementException",t.message="No element to render on.",t}return i(e,Error),e}();e.InvalidInputException=a,e.InvalidElementException=u,e.NoElementException=s},function(t,e,n){"use strict";var r=d(n(8)),o=d(n(2)),i=d(n(16)),a=d(n(17)),u=d(n(18)),s=d(n(3)),f=d(n(24)),c=n(6),l=d(n(4));function d(t){return t&&t.__esModule?t:{default:t}}var p=function(){},h=function(t,e,n){var r=new p;if(void 0===t)throw Error("No element to render on was provided.");return r._renderProperties=(0,u.default)(t),r._encodings=[],r._options=l.default,r._errorHandler=new f.default(r),void 0!==e&&((n=n||{}).format||(n.format=b()),r.options(n)[n.format](e,n).render()),r};for(var v in h.getModule=function(t){return r.default[t]},r.default)r.default.hasOwnProperty(v)&&g(r.default,v);function g(t,e){p.prototype[e]=p.prototype[e.toUpperCase()]=p.prototype[e.toLowerCase()]=function(n,r){var i=this;return i._errorHandler.wrapBarcodeCall((function(){r.text=void 0===r.text?void 0:""+r.text;var a=(0,o.default)(i._options,r);a=(0,s.default)(a);var u=t[e],f=y(n,u,a);return i._encodings.push(f),i}))}}function y(t,e,n){var r=new e(t=""+t,n);if(!r.valid())throw new c.InvalidInputException(r.constructor.name,t);var a=r.encode();a=(0,i.default)(a);for(var u=0;u<a.length;u++)a[u].options=(0,o.default)(n,a[u].options);return a}function b(){return r.default.CODE128?"CODE128":Object.keys(r.default)[0]}function _(t,e,n){e=(0,i.default)(e);for(var r=0;r<e.length;r++)e[r].options=(0,o.default)(n,e[r].options),(0,a.default)(e[r].options);(0,a.default)(n),new(0,t.renderer)(t.element,e,n).render(),t.afterRender&&t.afterRender()}p.prototype.options=function(t){return this._options=(0,o.default)(this._options,t),this},p.prototype.blank=function(t){var e=new Array(t+1).join("0");return this._encodings.push({data:e}),this},p.prototype.init=function(){var t;if(this._renderProperties)for(var e in Array.isArray(this._renderProperties)||(this._renderProperties=[this._renderProperties]),this._renderProperties){t=this._renderProperties[e];var n=(0,o.default)(this._options,t.options);"auto"==n.format&&(n.format=b()),this._errorHandler.wrapBarcodeCall((function(){var e=y(n.value,r.default[n.format.toUpperCase()],n);_(t,e,n)}))}},p.prototype.render=function(){if(!this._renderProperties)throw new c.NoElementException;if(Array.isArray(this._renderProperties))for(var t=0;t<this._renderProperties.length;t++)_(this._renderProperties[t],this._encodings,this._options);else _(this._renderProperties,this._encodings,this._options);return this},p.prototype._defaults=l.default,"undefined"!=typeof window&&(window.JsBarcode=h),"undefined"!=typeof jQuery&&(jQuery.fn.JsBarcode=function(t,e){var n=[];return jQuery(this).each((function(){n.push(this)})),h(n,t,e)}),t.exports=h},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=n(9);e.default={CODE128:r.CODE128,CODE128A:r.CODE128A,CODE128B:r.CODE128B,CODE128C:r.CODE128C}},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0}),e.CODE128C=e.CODE128B=e.CODE128A=e.CODE128=void 0;var r=u(n(10)),o=u(n(13)),i=u(n(14)),a=u(n(15));function u(t){return t&&t.__esModule?t:{default:t}}e.CODE128=r.default,e.CODE128A=o.default,e.CODE128B=i.default,e.CODE128C=a.default},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=i(n(1)),o=i(n(12));function i(t){return t&&t.__esModule?t:{default:t}}function a(t,e){if(!t)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return!e||"object"!=typeof e&&"function"!=typeof e?t:e}var u=function(t){function e(t,n){if(function(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}(this,e),/^[\x00-\x7F\xC8-\xD3]+$/.test(t))var r=a(this,(e.__proto__||Object.getPrototypeOf(e)).call(this,(0,o.default)(t),n));else r=a(this,(e.__proto__||Object.getPrototypeOf(e)).call(this,t,n));return a(r)}return function(t,e){if("function"!=typeof e&&null!==e)throw new TypeError("Super expression must either be null or a function, not "+typeof e);t.prototype=Object.create(e&&e.prototype,{constructor:{value:t,enumerable:!1,writable:!0,configurable:!0}}),e&&(Object.setPrototypeOf?Object.setPrototypeOf(t,e):t.__proto__=e)}(e,t),e}(r.default);e.default=u},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});e.default=function t(e,n){!function(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}(this,t),this.data=e,this.text=n.text||e,this.options=n}},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=n(0),o=function(t){return t.match(new RegExp("^"+r.A_CHARS+"*"))[0].length},i=function(t){return t.match(new RegExp("^"+r.B_CHARS+"*"))[0].length},a=function(t){return t.match(new RegExp("^"+r.C_CHARS+"*"))[0]};function u(t,e){var n=e?r.A_CHARS:r.B_CHARS,o=t.match(new RegExp("^("+n+"+?)(([0-9]{2}){2,})([^0-9]|$)"));if(o)return o[1]+String.fromCharCode(204)+s(t.substring(o[1].length));var i=t.match(new RegExp("^"+n+"+"))[0];return i.length===t.length?t:i+String.fromCharCode(e?205:206)+u(t.substring(i.length),!e)}function s(t){var e=a(t),n=e.length;if(n===t.length)return t;t=t.substring(n);var r=o(t)>=i(t);return e+String.fromCharCode(r?206:205)+u(t,r)}e.default=function(t){var e=void 0;if(a(t).length>=2)e=r.C_START_CHAR+s(t);else{var n=o(t)>i(t);e=(n?r.A_START_CHAR:r.B_START_CHAR)+u(t,n)}return e.replace(/[\xCD\xCE]([^])[\xCD\xCE]/,(function(t,e){return String.fromCharCode(203)+e}))}},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r,o=function(){function t(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}return function(e,n,r){return n&&t(e.prototype,n),r&&t(e,r),e}}(),i=n(1),a=(r=i)&&r.__esModule?r:{default:r},u=n(0);var s=function(t){function e(t,n){return function(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}(this,e),function(t,e){if(!t)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return!e||"object"!=typeof e&&"function"!=typeof e?t:e}(this,(e.__proto__||Object.getPrototypeOf(e)).call(this,u.A_START_CHAR+t,n))}return function(t,e){if("function"!=typeof e&&null!==e)throw new TypeError("Super expression must either be null or a function, not "+typeof e);t.prototype=Object.create(e&&e.prototype,{constructor:{value:t,enumerable:!1,writable:!0,configurable:!0}}),e&&(Object.setPrototypeOf?Object.setPrototypeOf(t,e):t.__proto__=e)}(e,t),o(e,[{key:"valid",value:function(){return new RegExp("^"+u.A_CHARS+"+$").test(this.data)}}]),e}(a.default);e.default=s},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r,o=function(){function t(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}return function(e,n,r){return n&&t(e.prototype,n),r&&t(e,r),e}}(),i=n(1),a=(r=i)&&r.__esModule?r:{default:r},u=n(0);var s=function(t){function e(t,n){return function(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}(this,e),function(t,e){if(!t)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return!e||"object"!=typeof e&&"function"!=typeof e?t:e}(this,(e.__proto__||Object.getPrototypeOf(e)).call(this,u.B_START_CHAR+t,n))}return function(t,e){if("function"!=typeof e&&null!==e)throw new TypeError("Super expression must either be null or a function, not "+typeof e);t.prototype=Object.create(e&&e.prototype,{constructor:{value:t,enumerable:!1,writable:!0,configurable:!0}}),e&&(Object.setPrototypeOf?Object.setPrototypeOf(t,e):t.__proto__=e)}(e,t),o(e,[{key:"valid",value:function(){return new RegExp("^"+u.B_CHARS+"+$").test(this.data)}}]),e}(a.default);e.default=s},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r,o=function(){function t(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}return function(e,n,r){return n&&t(e.prototype,n),r&&t(e,r),e}}(),i=n(1),a=(r=i)&&r.__esModule?r:{default:r},u=n(0);var s=function(t){function e(t,n){return function(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}(this,e),function(t,e){if(!t)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return!e||"object"!=typeof e&&"function"!=typeof e?t:e}(this,(e.__proto__||Object.getPrototypeOf(e)).call(this,u.C_START_CHAR+t,n))}return function(t,e){if("function"!=typeof e&&null!==e)throw new TypeError("Super expression must either be null or a function, not "+typeof e);t.prototype=Object.create(e&&e.prototype,{constructor:{value:t,enumerable:!1,writable:!0,configurable:!0}}),e&&(Object.setPrototypeOf?Object.setPrototypeOf(t,e):t.__proto__=e)}(e,t),o(e,[{key:"valid",value:function(){return new RegExp("^"+u.C_CHARS+"+$").test(this.data)}}]),e}(a.default);e.default=s},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0}),e.default=function(t){var e=[];return function t(n){if(Array.isArray(n))for(var r=0;r<n.length;r++)t(n[r]);else n.text=n.text||"",n.data=n.data||"",e.push(n)}(t),e}},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0}),e.default=function(t){return t.marginTop=t.marginTop||t.margin,t.marginBottom=t.marginBottom||t.margin,t.marginRight=t.marginRight||t.margin,t.marginLeft=t.marginLeft||t.margin,t}},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(t){return typeof t}:function(t){return t&&"function"==typeof Symbol&&t.constructor===Symbol&&t!==Symbol.prototype?"symbol":typeof t},o=u(n(19)),i=u(n(20)),a=n(6);function u(t){return t&&t.__esModule?t:{default:t}}function s(t){if("string"==typeof t)return function(t){var e=document.querySelectorAll(t);if(0===e.length)return;for(var n=[],r=0;r<e.length;r++)n.push(s(e[r]));return n}(t);if(Array.isArray(t)){for(var e=[],n=0;n<t.length;n++)e.push(s(t[n]));return e}if("undefined"!=typeof HTMLCanvasElement&&t instanceof HTMLImageElement)return u=t,{element:f=document.createElement("canvas"),options:(0,o.default)(u),renderer:i.default.CanvasRenderer,afterRender:function(){u.setAttribute("src",f.toDataURL())}};if(t&&t.nodeName&&"svg"===t.nodeName.toLowerCase()||"undefined"!=typeof SVGElement&&t instanceof SVGElement)return{element:t,options:(0,o.default)(t),renderer:i.default.SVGRenderer};if("undefined"!=typeof HTMLCanvasElement&&t instanceof HTMLCanvasElement)return{element:t,options:(0,o.default)(t),renderer:i.default.CanvasRenderer};if(t&&t.getContext)return{element:t,renderer:i.default.CanvasRenderer};if(t&&"object"===(void 0===t?"undefined":r(t))&&!t.nodeName)return{element:t,renderer:i.default.ObjectRenderer};throw new a.InvalidElementException;var u,f}e.default=s},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=i(n(3)),o=i(n(4));function i(t){return t&&t.__esModule?t:{default:t}}e.default=function(t){var e={};for(var n in o.default)o.default.hasOwnProperty(n)&&(t.hasAttribute("jsbarcode-"+n.toLowerCase())&&(e[n]=t.getAttribute("jsbarcode-"+n.toLowerCase())),t.hasAttribute("data-"+n.toLowerCase())&&(e[n]=t.getAttribute("data-"+n.toLowerCase())));return e.value=t.getAttribute("jsbarcode-value")||t.getAttribute("data-value"),e=(0,r.default)(e)}},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=a(n(21)),o=a(n(22)),i=a(n(23));function a(t){return t&&t.__esModule?t:{default:t}}e.default={CanvasRenderer:r.default,SVGRenderer:o.default,ObjectRenderer:i.default}},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r,o=function(){function t(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}return function(e,n,r){return n&&t(e.prototype,n),r&&t(e,r),e}}(),i=n(2),a=(r=i)&&r.__esModule?r:{default:r},u=n(5);var s=function(){function t(e,n,r){!function(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}(this,t),this.canvas=e,this.encodings=n,this.options=r}return o(t,[{key:"render",value:function(){if(!this.canvas.getContext)throw new Error("The browser does not support canvas.");this.prepareCanvas();for(var t=0;t<this.encodings.length;t++){var e=(0,a.default)(this.options,this.encodings[t].options);this.drawCanvasBarcode(e,this.encodings[t]),this.drawCanvasText(e,this.encodings[t]),this.moveCanvasDrawing(this.encodings[t])}this.restoreCanvas()}},{key:"prepareCanvas",value:function(){var t=this.canvas.getContext("2d");t.save(),(0,u.calculateEncodingAttributes)(this.encodings,this.options,t);var e=(0,u.getTotalWidthOfEncodings)(this.encodings),n=(0,u.getMaximumHeightOfEncodings)(this.encodings);this.canvas.width=e+this.options.marginLeft+this.options.marginRight,this.canvas.height=n,t.clearRect(0,0,this.canvas.width,this.canvas.height),this.options.background&&(t.fillStyle=this.options.background,t.fillRect(0,0,this.canvas.width,this.canvas.height)),t.translate(this.options.marginLeft,0)}},{key:"drawCanvasBarcode",value:function(t,e){var n,r=this.canvas.getContext("2d"),o=e.data;n="top"==t.textPosition?t.marginTop+t.fontSize+t.textMargin:t.marginTop,r.fillStyle=t.lineColor;for(var i=0;i<o.length;i++){var a=i*t.width+e.barcodePadding;"1"===o[i]?r.fillRect(a,n,t.width,t.height):o[i]&&r.fillRect(a,n,t.width,t.height*o[i])}}},{key:"drawCanvasText",value:function(t,e){var n,r,o=this.canvas.getContext("2d"),i=t.fontOptions+" "+t.fontSize+"px "+t.font;t.displayValue&&(r="top"==t.textPosition?t.marginTop+t.fontSize-t.textMargin:t.height+t.textMargin+t.marginTop+t.fontSize,o.font=i,"left"==t.textAlign||e.barcodePadding>0?(n=0,o.textAlign="left"):"right"==t.textAlign?(n=e.width-1,o.textAlign="right"):(n=e.width/2,o.textAlign="center"),o.fillText(e.text,n,r))}},{key:"moveCanvasDrawing",value:function(t){this.canvas.getContext("2d").translate(t.width,0)}},{key:"restoreCanvas",value:function(){this.canvas.getContext("2d").restore()}}]),t}();e.default=s},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r,o=function(){function t(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}return function(e,n,r){return n&&t(e.prototype,n),r&&t(e,r),e}}(),i=n(2),a=(r=i)&&r.__esModule?r:{default:r},u=n(5);var s="http://www.w3.org/2000/svg",f=function(){function t(e,n,r){!function(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}(this,t),this.svg=e,this.encodings=n,this.options=r,this.document=r.xmlDocument||document}return o(t,[{key:"render",value:function(){var t=this.options.marginLeft;this.prepareSVG();for(var e=0;e<this.encodings.length;e++){var n=this.encodings[e],r=(0,a.default)(this.options,n.options),o=this.createGroup(t,r.marginTop,this.svg);this.setGroupOptions(o,r),this.drawSvgBarcode(o,r,n),this.drawSVGText(o,r,n),t+=n.width}}},{key:"prepareSVG",value:function(){for(;this.svg.firstChild;)this.svg.removeChild(this.svg.firstChild);(0,u.calculateEncodingAttributes)(this.encodings,this.options);var t=(0,u.getTotalWidthOfEncodings)(this.encodings),e=(0,u.getMaximumHeightOfEncodings)(this.encodings),n=t+this.options.marginLeft+this.options.marginRight;this.setSvgAttributes(n,e),this.options.background&&this.drawRect(0,0,n,e,this.svg).setAttribute("style","fill:"+this.options.background+";")}},{key:"drawSvgBarcode",value:function(t,e,n){var r,o=n.data;r="top"==e.textPosition?e.fontSize+e.textMargin:0;for(var i=0,a=0,u=0;u<o.length;u++)a=u*e.width+n.barcodePadding,"1"===o[u]?i++:i>0&&(this.drawRect(a-e.width*i,r,e.width*i,e.height,t),i=0);i>0&&this.drawRect(a-e.width*(i-1),r,e.width*i,e.height,t)}},{key:"drawSVGText",value:function(t,e,n){var r,o,i=this.document.createElementNS(s,"text");e.displayValue&&(i.setAttribute("style","font:"+e.fontOptions+" "+e.fontSize+"px "+e.font),o="top"==e.textPosition?e.fontSize-e.textMargin:e.height+e.textMargin+e.fontSize,"left"==e.textAlign||n.barcodePadding>0?(r=0,i.setAttribute("text-anchor","start")):"right"==e.textAlign?(r=n.width-1,i.setAttribute("text-anchor","end")):(r=n.width/2,i.setAttribute("text-anchor","middle")),i.setAttribute("x",r),i.setAttribute("y",o),i.appendChild(this.document.createTextNode(n.text)),t.appendChild(i))}},{key:"setSvgAttributes",value:function(t,e){var n=this.svg;n.setAttribute("width",t+"px"),n.setAttribute("height",e+"px"),n.setAttribute("x","0px"),n.setAttribute("y","0px"),n.setAttribute("viewBox","0 0 "+t+" "+e),n.setAttribute("xmlns",s),n.setAttribute("version","1.1"),n.setAttribute("style","transform: translate(0,0)")}},{key:"createGroup",value:function(t,e,n){var r=this.document.createElementNS(s,"g");return r.setAttribute("transform","translate("+t+", "+e+")"),n.appendChild(r),r}},{key:"setGroupOptions",value:function(t,e){t.setAttribute("style","fill:"+e.lineColor+";")}},{key:"drawRect",value:function(t,e,n,r,o){var i=this.document.createElementNS(s,"rect");return i.setAttribute("x",t),i.setAttribute("y",e),i.setAttribute("width",n),i.setAttribute("height",r),o.appendChild(i),i}}]),t}();e.default=f},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=function(){function t(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}return function(e,n,r){return n&&t(e.prototype,n),r&&t(e,r),e}}();var o=function(){function t(e,n,r){!function(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}(this,t),this.object=e,this.encodings=n,this.options=r}return r(t,[{key:"render",value:function(){this.object.encodings=this.encodings}}]),t}();e.default=o},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=function(){function t(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}return function(e,n,r){return n&&t(e.prototype,n),r&&t(e,r),e}}();var o=function(){function t(e){!function(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}(this,t),this.api=e}return r(t,[{key:"handleCatch",value:function(t){if("InvalidInputException"!==t.name)throw t;if(this.api._options.valid===this.api._defaults.valid)throw t.message;this.api._options.valid(!1),this.api.render=function(){}}},{key:"wrapBarcodeCall",value:function(t){try{var e=t.apply(void 0,arguments);return this.api._options.valid(!0),e}catch(t){return this.handleCatch(t),this.api}}}]),t}();e.default=o}]);
+;qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];return {qrcode,barcode:window.JsBarcode}
+})();
+// END codigos (generated)
+// BEGIN lotes (generated)
+// Planificación local. Cada fila se interpreta como datos, nunca como una fórmula.
+const batchMessages={
+ csv:'Revisá encabezados, comillas y columnas. Máximo 500 filas y 1 MB en UTF-8.',
+ fields:'Revisá las columnas y los valores. Usá hasta 100 caracteres por campo.',
+ barcode:'Usá solo caracteres ASCII imprimibles para el código de barras.',
+ template:'Agregá texto al diseño y desbloqueá la plantilla.',
+ size:'La plantilla no entra en el área útil.',
+ numbers:'Revisá la numeración y la separación.',
+ limit:'La propuesta supera los límites del proyecto. Reducí las copias.'
+};
+function batchFail(key,row){
+ const error=new Error(batchMessages[key]);error.row=row;throw error
+}
+function batchCSV(raw){
+ if(raw.length>1e6||new TextEncoder().encode(raw).length>1e6||raw.includes('\0'))batchFail('csv');
+ const s=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ if(!s.trim())return {headers:[],rows:[]};
+ let quoted=false,sep=',';
+ for(const ch of s){
+  if(ch==='"')quoted=!quoted;
+  if(!quoted&&ch==='\n')break;
+  if(!quoted&&[',',';','\t'].includes(ch)){sep=ch;break}
+ }
+ const lines=[];let line=[],value='',closed=false;quoted=false;
+ for(let i=0;i<=s.length;i++){
+  const ch=s[i]??'\n';
+  if(quoted){
+   if(ch!=='"')value+=ch;
+   else if(s[i+1]==='"'){value+='"';i++}
+   else{quoted=false;closed=true}
+  }else if(ch===sep||ch==='\n'){
+   line.push(value.trim());value='';closed=false;
+   if(line.length>64)batchFail('csv');
+   if(ch==='\n'){
+    if(line.length>1||line[0])lines.push(line);
+    if(lines.length>501)batchFail('csv');
+    line=[]
+   }
+  }else if(closed){if(ch.trim())batchFail('csv')}
+  else if(ch==='"'){if(value.trim())batchFail('csv');quoted=true;value=''}
+  else value+=ch
+ }
+ const [headers,...rows]=lines;
+ if(quoted||!headers||!rows.length||headers.some(h=>!h||h==='#'||h.length>64||/[{}\n]/.test(h))||
+   new Set(headers).size!==headers.length||rows.some(r=>r.length!==headers.length))batchFail('csv');
+ return {headers,rows}
+}
+function batchValues(data,fields,{first,digits,count}){
+ const n=data.rows.length||count;
+ if(!Number.isInteger(n)||n<1||n>500||!Number.isInteger(first)||first<0||first>999999999||
+   !Number.isInteger(digits)||digits<1||digits>12)batchFail('numbers');
+ return Array.from({length:n},(_,i)=>fields.map(({pattern,kind})=>{
+  if(pattern.length>512||/[{}]/.test(pattern.replace(/\{[^{}]+\}/g,'')))batchFail('fields',i+1);
+  const value=pattern.replace(/\{([^{}]+)\}/g,(_,key)=>{
+   if(key==='#')return String(first+i).padStart(digits,'0');
+   const j=data.headers.indexOf(key);
+   if(j<0||!data.rows[i][j]||data.rows[i][j].length>100)batchFail('fields',i+1);
+   return data.rows[i][j]
+  });
+  if(!value.trim()||value.length>100||/[\x00-\x1f]/.test(value))batchFail('fields',i+1);
+  if(kind==='bar'&&/[^ -~]/.test(value))batchFail('barcode',i+1);
+  return value
+ }))
+}
+// Las zonas blancas se incluyen en el PNG que viaja con el proyecto.
+function batchMatrix(kind,value){
+ if(kind==='qr'){
+  const qr=batchEncoders.qrcode(0,'M');qr.addData(value,'Byte');qr.make();
+  const n=qr.getModuleCount();
+  return {w:n+8,h:n+8,dark:(x,y)=>x>=4&&y>=4&&x<n+4&&y<n+4&&qr.isDark(y-4,x-4)}
+ }
+ const code={};batchEncoders.barcode(code,value,{format:'CODE128'});
+ const bits=code.encodings.map(e=>e.data).join('');
+ return {w:bits.length+20,h:1,dark:x=>bits[x-10]==='1'}
+}
+function batchCode(kind,value,ratio=1){
+ const m=batchMatrix(kind,value),c=document.createElement('canvas'),scale=kind==='qr'?5:2;
+ c.width=m.w*scale;c.height=kind==='qr'?m.h*scale:Math.max(1,Math.min(256,Math.round(c.width*ratio)));
+ const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.dark(x,y))g.fillRect(x*scale,y*scale,scale,kind==='qr'?scale:c.height);
+ return c
+}
+function batchTemplate(){
+ if(!project.objects.length){
+  const items=[defaults('rect',{x:0,y:0,w:65,h:30,operation:'cut'}),
+   defaults('text',{x:3,y:5,w:32,h:8,text:tr('Etiqueta inicial')}),
+   defaults('text',{x:3,y:16,w:32,h:8,text:'{#}'}),
+   defaults('text',{x:38,y:3,w:24,h:24,text:'{#}'})];
+  const group=id();for(const item of items)item.group=group;
+  return {items,starter:true}
+ }
+ const items=project.objects.filter(o=>included(layerFor(o)));
+ if(!items.some(o=>o.type==='text')||items.some(locked))batchFail('template');
+ return {items,starter:false}
+}
+function batchLayout(items,count,gap){
+ if(!Number.isFinite(gap)||gap<0||gap>2000)batchFail('numbers');
+ const p=project.piece,m=p.margin,b=bounds(items);
+ if(!pieceValid()||!b||b.w>p.w-2*m+nestEps||b.h>p.h-2*m+nestEps)batchFail('size');
+ const retained=project.objects.filter(o=>!items.includes(o));
+ const nodes=a=>a.reduce((n,o)=>n+(o.nodes?.length||0),0);
+ const perCopy=nodes(items);
+ const max=Math.min(count,Math.floor((500-retained.length)/items.length),
+  perCopy?Math.floor((16000-nodes(retained))/perCopy):count);
+ if(max<1)batchFail('limit');
+ let free=[{x:p.x+m,y:p.y+m,w:p.w-2*m+gap,h:p.h-2*m+gap}];
+ for(const o of retained)if(layerFor(o).visible)free=nestSubtract(free,{x:o.x,y:o.y,w:geom(o).w+gap,h:geom(o).h+gap});
+ const unit={...b,items};
+ const {placed}=nestPack(Array(max).fill(unit),free,gap,false,false);
+ if(!placed.length)batchFail('size');
+ return {retained,placed,pages:Math.ceil(count/placed.length)}
+}
+function batchSheet(layout,values,fields,page){
+ const {retained,placed}=layout,offset=page*placed.length;
+ const objects=retained.slice(),images=new Map(),rows=values.slice(offset,offset+placed.length);
+ if(!rows.length)batchFail('size');
+ let bytes=JSON.stringify(retained).length;
+ rows.forEach((row,i)=>{
+  const groups=new Map();let index=0;
+  for(const o of nestObjects(placed[i])){
+   o.id=id();
+   if(o.nodes)o.nodes=o.nodes.map(point=>point.slice());
+   if(o.group){
+    if(!groups.has(o.group))groups.set(o.group,id());
+    o.group=groups.get(o.group)
+   }
+   if(o.type==='text'){
+    const kind=fields[index].kind,value=row[index++];
+    o.text=value;
+    if(kind!=='text'){
+     const img=batchCode(kind,value,o.h/o.w);
+     if(kind==='qr'){
+      const {cx,cy}=geom(o);o.w=o.h=Math.min(o.w,o.h);
+      const g=geom(o);o.x=cx-g.w/2;o.y=cy-g.h/2
+     }
+     o.type='image';o.src=img.toDataURL('image/png');images.set(o.src,img)
+    }
+   }
+   if(!objectFits(o))batchFail('size');
+   bytes+=JSON.stringify(o).length;if(bytes>29e6)batchFail('limit');
+   objects.push(o)
+  }
+ });
+ const layers=listOf(),version=objects.some(o=>o.type==='vector')?6:5;
+ const data={...project,version,layers,objects};
+ TRAZAR_JOB.validateLayers(data);TRAZAR_JOB.validateVectors(objects);
+ if(new TextEncoder().encode(JSON.stringify(data)).length>30e6)batchFail('limit');
+ return {data,rows,offset,images}
+}
+function batchApply(sheet){
+ if(!sheet||mode!=='design')return false;
+ checkpoint();project.objects=sheet.data.objects;project.layers=sheet.data.layers;
+ marked.clear();selected=null;sync();return true
+}
+let batchState=null,batchTimer,batchToken=0;
+function batchPaint(sheet){
+ const c=$('batchCanvas'),p=project.piece,k=1200/Math.max(p.w,p.h);
+ c.width=Math.max(1,Math.round(p.w*k));c.height=Math.max(1,Math.round(p.h*k));
+ const g=c.getContext('2d');g.setTransform(k,0,0,k,-p.x*k,-p.y*k);g.imageSmoothingEnabled=false;
+ g.fillStyle='#d7e3ec';g.fillRect(p.x,p.y,p.w,p.h);g.fillStyle='#fff';
+ g.fillRect(p.x+p.margin,p.y+p.margin,p.w-2*p.margin,p.h-2*p.margin);
+ for(const o of sheet.data.objects){
+  if(!layerFor(o).visible)continue;
+  const img=sheet.images.get(o.src);
+  if(!img){objectDraw(g,o,false);continue}
+  const b=geom(o);g.save();g.translate(b.cx,b.cy);g.rotate(b.rad);g.drawImage(img,-o.w/2,-o.h/2,o.w,o.h);g.restore()
+ }
+}
+function batchReset(){
+ clearTimeout(batchTimer);
+ if(batchState)batchState.sheet=null;
+ $('batchSave').disabled=$('batchApply').disabled=$('batchPrev').disabled=$('batchNext').disabled=true;
+ $('batchCanvas').hidden=true;
+ for(const key of ['batchPage','batchRows','batchError'])$(key).textContent=''
+}
+function batchRefresh(page=0){
+ batchReset();
+ const state=batchState;if(!state)return;
+ try{
+  const number=id=>$(id).value===''?NaN:Number($(id).value);
+  const cols=$('batchCols');cols.replaceChildren();
+  const csv=batchCSV($('batchData').value);
+  if(state.starter&&!state.fields[0].edited){
+   state.fields[0].input.value=csv.headers.length?'{'+csv.headers[0]+'}':tr('Etiqueta inicial')
+  }
+  $('batchCount').disabled=!!csv.rows.length;
+  for(const key of ['#',...csv.headers]){
+   const b=node('button','{'+key+'}');
+   b.onclick=()=>{
+    const field=state.target||state.fields[0],input=field.input;
+    field.edited=true;
+    input.setRangeText(b.textContent,input.selectionStart,input.selectionEnd,'end');input.focus();batchRefresh()
+   };cols.append(b)
+  }
+  const fields=state.fields.map(f=>({pattern:f.input.value,kind:f.select.value}));
+  const values=batchValues(csv,fields,{first:number('batchFirst'),digits:number('batchDigits'),count:number('batchCount')});
+  const layout=batchLayout(state.items,values.length,number('batchGap'));
+  const sheet=batchSheet(layout,values,fields,page);
+  batchPaint(sheet);$('batchCanvas').hidden=false;
+  $('batchPage').textContent=tr('Plancha')+' '+(page+1)+' / '+layout.pages;
+  $('batchRows').textContent=sheet.rows.map((row,i)=>(sheet.offset+i+1)+' · '+row.join(' · ')).join('\n');
+  $('batchPrev').disabled=!page;$('batchNext').disabled=page+1>=layout.pages;
+  $('batchSave').disabled=$('batchApply').disabled=false;state.sheet=sheet;state.page=page
+ }catch(e){
+  $('batchError').textContent=(e.row?tr('Registro')+' '+e.row+' · ':'')+tr(e.message||batchMessages.fields)
+ }
+}
+function batchEdit(){
+ batchReset();batchTimer=setTimeout(()=>batchRefresh(),180)
+}
+$('batchOpen').onclick=()=>{
+ if(mode!=='design')return;
+ let template;
+ try{template=batchTemplate()}catch(e){alert(tr(e.message));return}
+ const {items,starter}=template;
+ if(starter&&(!compatible(items[1],layerFor(items[1]))||!included(layerFor(items[1]))||locked(items[1]))){alert(tr(batchMessages.template));return}
+ batchState={items,starter,fields:[],page:0};$('batchFields').replaceChildren();$('batchData').value='';
+ $('batchCount').value=6;$('batchFirst').value=1;$('batchDigits').value=3;$('batchGap').value=2;
+ for(const o of items.filter(o=>o.type==='text')){
+  const line=node('div'),input=node('input'),select=node('select');
+  const label=tr('Texto variable')+' '+(batchState.fields.length+1);
+  input.maxLength=512;input.value=o.text;input.setAttribute?.('aria-label',label);select.setAttribute?.('aria-label',label+' · '+tr('Campos de la plantilla'));
+  for(const [key,title] of [['text','Texto variable'],['qr','Código QR'],['bar','Código de barras 128']]){
+   const opt=node('option',tr(title));opt.value=key;select.append(opt)
+  }
+  select.value=starter&&o===items.at(-1)?'qr':'text';
+  const field={input,select,edited:false};
+  input.onfocus=()=>batchState.target=field;
+  input.oninput=()=>{field.edited=true;batchEdit()};select.onchange=batchEdit;
+  batchState.fields.push(field);line.append(input,select);$('batchFields').append(line)
+ }
+ $('batchDialog').showModal();batchRefresh()
+};
+for(const key of ['batchData','batchCount','batchFirst','batchDigits','batchGap'])$(key).oninput=()=>{batchToken++;batchEdit()};
+$('batchImport').onclick=()=>$('batchFile').click();
+$('batchFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const token=++batchToken;batchReset();
+ try{
+  if(f.size>1e6)batchFail('csv');
+  const raw=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+  if(token!==batchToken)return;
+  $('batchData').value=raw;batchRefresh()
+ }catch{if(token===batchToken)$('batchError').textContent=tr(batchMessages.csv)}
+};
+$('batchPrev').onclick=()=>batchRefresh(batchState.page-1);
+$('batchNext').onclick=()=>batchRefresh(batchState.page+1);
+$('batchClose').onclick=()=>$('batchDialog').close();
+$('batchDialog').onclose=()=>{
+ batchToken++;batchReset();batchState=null;$('batchData').value='';$('batchFields').replaceChildren();$('batchCols').replaceChildren();$('batchCanvas').width=1
+};
+$('batchApply').onclick=()=>{if(batchApply(batchState?.sheet))$('batchDialog').close()};
+$('batchSave').onclick=()=>{
+ if(!batchState?.sheet)return;
+ download(new Blob([JSON.stringify(batchState.sheet.data)],{type:'application/json'}),tr('Plancha')+'-'+(batchState.page+1)+'.lasear')
+};
+// END lotes (generated)
+// BEGIN maquinas (generated)
+// Perfiles locales. El catálogo GRBL solo se comparte con el editor láser.
+const fleetKey=tool=>'trazar.maquinas.'+tool+'.v1';
+let fleetTool='laser';
+function fleetArea(m){return m.w+' × '+m.h+' mm'}
+function fleetName(m){return m.id==='virtual'?tr('Máquina · Virtual'):profileDisplayName(m)}
+function virtualBed(tool){return {id:'virtual',tool,brand:'',name:'',w:300,h:200}}
+function sketchBed(tool,m){
+ if(m===undefined)return virtualBed(tool);
+ if(!m||m.tool!==tool||!['router','draw'].includes(tool))throw Error();
+ if(m.id==='virtual'&&m.w===300&&m.h===200)return virtualBed(tool);
+ const {id,brand,name,w,h}=m;
+ if(!validCustom({id,brand,name,w,h,tech:'',wave:null,power:null})||
+   !brand.trim()||!name.trim()||id.length>80||[w,h].some(n=>Number(n.toFixed(2))!==n))throw Error();
+ return {id,brand,name,w,h,tool}
+}
+function fleetData(tool){
+ if(tool==='laser')return {list:profiles(),chosen:readStore(STORE.preference,'virtual')};
+ const stored=readStore(fleetKey(tool),null),list=[virtualBed(tool)];
+ if(Array.isArray(stored?.items))for(const item of stored.items.slice(0,50)){
+  try{
+   const bed=sketchBed(tool,item);
+   if(!list.some(m=>m.id===bed.id))list.push(bed)
+  }catch{/* Omitir perfiles dañados sin bloquear el inicio. */}
+ }
+ return {list,chosen:stored?.chosen}
+}
+function fleetDefault(tool){
+ const {list,chosen}=fleetData(tool);
+ return list.find(m=>m.id===chosen)||list.find(m=>m.id==='virtual')
+}
+function fleetBadges(){
+ for(const tool of Object.keys(toolLabels)){
+  const m=fleetDefault(tool);
+  $('fleetBadge'+tool).textContent=fleetName(m)+' · '+fleetArea(m)
+ }
+}
+function fleetMessage(msg,issue=false){
+ $('fleetStatus').classList.toggle('issue',issue);$('fleetStatus').textContent=tr(msg)
+}
+function fleetSelect(tool){
+ fleetTool=tool;fleetMessage('');
+ const tools=$('fleetTools');tools.replaceChildren();
+ for(const key of Object.keys(toolLabels)){
+  if(sk&&key!==tool)continue;
+  const btn=node('button',tr(toolLabels[key]),key===tool?'selected':'');
+  btn.onclick=()=>fleetSelect(key);tools.append(btn)
+ }
+ const select=$('fleetList'),{list}=fleetData(tool),preferred=fleetDefault(tool);
+ select.replaceChildren();
+ for(const m of list){
+  const opt=node('option',fleetName(m)+' · '+fleetArea(m));opt.value=m.id;select.append(opt)
+ }
+ select.value=sk&&list.some(m=>m.id===sk.bed.id)?sk.bed.id:preferred.id;
+ for(const key of ['fleetBrand','fleetName','fleetW','fleetH'])$(key).value='';
+ $('fleetAdd').open=list.length===1;
+ fleetSize()
+}
+function fleetSize(){
+ const m=fleetData(fleetTool).list.find(v=>v.id===$('fleetList').value);
+ $('fleetSize').textContent=sk?tr('Máquina del proyecto')+' · '+fleetName(sk.bed)+' · '+fleetArea(sk.bed):m?fleetArea(m):'';
+ $('fleetUse').disabled=!m
+}
+function fleetAssign(tool,m,create=false){
+ const {list}=fleetData(tool);
+ const error='El navegador no permitió guardar el perfil. Usá otro navegador o revisá almacenamiento.';
+ if(!m)return false;
+ if(create){
+  if(!validCustom(m)||!m.brand.trim()||!m.name.trim()||[m.w,m.h].some(n=>Number(n.toFixed(2))!==n)||
+    (tool==='laser'?customProfiles.length:list.length-1)>=50){
+   fleetMessage('Revisá los campos: fabricante, modelo y área de 50 a 2000 mm.',true);return false
+  }
+  if(list.some(x=>x.brand.toLowerCase()===m.brand.toLowerCase()&&x.name.toLowerCase()===m.name.toLowerCase()&&x.w===m.w&&x.h===m.h)){
+   fleetMessage('Ya hay una máquina con ese nombre y esas medidas.',true);return false
+  }
+ }
+ if(tool==='laser'){
+  if(create){
+   const next=[...customProfiles,m];
+   if(!writeStore(STORE.profiles,next)){fleetMessage(error,true);return false}
+   customProfiles=next;renderFilters();renderCatalog()
+  }
+  if(!writeStore(STORE.preference,m.id)){fleetSelect(tool);fleetMessage(error,true);return false}
+ }else{
+  const bed=sketchBed(tool,create?{...m,tool}:m);
+  if(sk){
+   const test={...sk,bed,paths:sk.paths.concat(skFuture)};
+   if(sk.tool!==tool||skPlan(test).outside){
+    fleetMessage('La mesa es demasiado pequeña para estos trazos. Conservamos la máquina actual.',true);return false
+   }
+  }
+  const items=list.slice(1);if(create)items.push(bed);
+  if(!writeStore(fleetKey(tool),{items,chosen:m.id})){fleetMessage(error,true);return false}
+  if(sk){
+   sk.bed=bed;sk.format=bed.id==='virtual'?'trazar-paths-1':'trazar-paths-2';
+   $('skPosition').textContent='';paintSketch()
+  }
+ }
+ fleetBadges();fleetSelect(tool);$('fleetAdd').open=false;
+ fleetMessage('Máquina asignada');
+ return true
+}
+$('fleetList').onchange=()=>{fleetSize();fleetMessage('')};
+$('fleetOpen').onclick=()=>{fleetSelect('laser');$('fleetDialog').showModal()};
+$('fleetClose').onclick=()=>$('fleetDialog').close();
+$('fleetUse').onclick=()=>fleetAssign(fleetTool,fleetData(fleetTool).list.find(m=>m.id===$('fleetList').value));
+$('fleetSave').onclick=()=>fleetAssign(fleetTool,{
+ id:'custom-'+Date.now().toString(36)+'-'+(++seq),brand:$('fleetBrand').value.trim(),name:$('fleetName').value.trim(),
+ w:Number($('fleetW').value),h:Number($('fleetH').value),tech:'Otra / desconocida',
+ power:null,wave:null,module:'Módulo informado por el usuario',source:null,evidence:'Declarado'
+},true);
+$('skChoose').onclick=()=>{
+ $('skReview').close();fleetSelect(sk.tool);$('fleetDialog').showModal()
+};
+// END maquinas (generated)
 
 new ResizeObserver(sizeCanvas).observe($('holder'));demo();sizeCanvas();restorePreference();$('languageSelect').onchange=e=>updateLanguage(e.target.value);updateLanguage(language,false);
 </script>

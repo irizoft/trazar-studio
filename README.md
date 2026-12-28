@@ -3,19 +3,25 @@ Software argentino de diseño y preparación de trabajos láser, fresado CNC y d
 
 ## Inicio y últimos trabajos
 
-Tocá el título de una tarjeta para empezar en blanco. Cada tarjeta incluye **Abrir** y su propio ejemplo editable. Debajo se mantiene el historial común. **Ejemplo láser** abre la placa de demostración, **Ejemplo CNC** muestra un marco con cuatro orificios y **Ejemplo de dibujo** carga un paisaje. Cada botón crea una copia editable con su propio nombre.
+Elegí la tarjeta de CNC láser, Router CNC o Dibujo para comenzar en blanco. Cada editor tiene su propio botón **Abrir**. Debajo de las tres tarjetas se mantiene el historial común.
 
 - **CNC láser** conserva el editor, los materiales, las capas, SmartCheck y la simulación. Los proyectos usan el formato `.lasear`.
 - **Router CNC** calcula el recorrido del centro de la fresa sobre cada trazo. Indicá diámetro, profundidad total y máximo por pasada. La vista de trayectorias muestra las profundidades y los traslados en línea discontinua. Las distancias corresponden al plano XY y excluyen los movimientos verticales.
 - **Dibujo** permite usar líneas, rectángulos, elipses y mano alzada con un color y un grosor por trabajo. La vista de trayectorias separa el recorrido con la punta apoyada de los traslados.
 
-Router y dibujo usan una mesa virtual de 300 × 200 mm con cuadrícula de 10 mm. Arrastrá para trazar. **Guardar** descarga un archivo editable `.trazar` que podés recuperar con **Abrir** en la tarjeta correspondiente. **Exportar SVG** descarga la geometría a escala si el ancho completo del trazo entra en la mesa. El SVG no contiene las profundidades ni los traslados. Estos dos modos no generan G-Code ni controlan motores.
+Router y dibujo comienzan con una mesa virtual de 300 × 200 mm con cuadrícula de 10 mm. Arrastrá para trazar. **Guardar** descarga un archivo editable `.trazar` que podés recuperar con **Abrir** en el editor correspondiente. **Exportar SVG** descarga la geometría a escala si el ancho completo del trazo entra en la mesa. El SVG no contiene las profundidades ni los traslados. Estos dos modos no generan G-Code ni controlan motores.
 
 El inicio conserva hasta 12 proyectos editables en el almacenamiento de esta instalación o navegador. Se actualizan al guardar o volver a **Inicio**. Al cerrar la página también se intenta guardar, sin garantía si se interrumpe el proceso o se agota el espacio. Descargá los trabajos importantes. El historial incorpora además el proyecto local anterior y los trabajos de G-Code del láser, que deben volver a verificarse. Quitar una copia del inicio no elimina archivos descargados.
 
 **Estado:** prototipo v0.4. El piloto USB es exclusivamente de diagnóstico GRBL de solo lectura; no ejecuta trabajos físicos ni verifica la posición real de una pieza. No sustituye las protecciones de la máquina ni las indicaciones del fabricante.
 
-En Router CNC y Dibujo, **Máquina · Virtual** muestra la mesa y los parámetros de la herramienta. **Nuevo** y **Abrir** conservan el trabajo actual en el historial antes de reemplazarlo. **Enviar a TRAZAR** abre una revisión virtual de trazos, recorridos y pasadas, sin transmitir comandos. Se desactiva si la mesa está vacía o si el trazo excede sus límites.
+## Mis máquinas
+
+Desde el inicio entrá en **Mis máquinas**, elegí CNC láser, Router CNC o Dibujo y seleccioná un perfil con **Usar esta máquina**. Para crear uno elegí **Agregar máquina**, indicá fabricante, modelo y área útil de cada eje (50 a 2000 mm) y pulsá **Guardar y usar**. Cada tarjeta muestra la máquina predeterminada para trabajos nuevos. Los perfiles se guardan localmente por herramienta. El láser comparte sus perfiles con el catálogo del editor.
+
+En Router CNC y Dibujo, el botón de la máquina muestra la mesa y los parámetros de la herramienta. **Cambiar máquina** actualiza el área del proyecto y la preferencia de esa herramienta si los trazos actuales y los que se pueden rehacer caben en la nueva mesa. Los archivos personalizados guardan el modelo y las medidas con el formato trazar-paths-2. Los anteriores conservan la mesa virtual de 300 × 200 mm. Los perfiles no habilitan control físico.
+
+**Nuevo** y **Abrir** conservan el trabajo actual en el historial antes de reemplazarlo. **Enviar a TRAZAR** abre una revisión virtual de trazos, recorridos y pasadas, sin transmitir comandos. Se desactiva si la mesa está vacía o si el trazo excede sus límites.
 
 ## Mesa de trabajo sin cámara
 En **Diseño**, ingresá las medidas de la pieza, su posición y el margen en milímetros. La esquina superior izquierda de la mesa es el origen del editor. X crece hacia la derecha e Y hacia abajo. Son datos declarados sin medición física. El origen de la máquina permanece intacto.
@@ -35,6 +41,16 @@ En **CNC láser → Diseño → Pieza virtual**, elegí **Distribuir piezas**. A
 4. **Aplicar distribución** requiere una propuesta completa. Actualiza el margen, conserva las capas y operaciones, e invalida las verificaciones previas. **Deshacer** revierte todo en un paso. Cerrar sin aplicar conserva el proyecto.
 
 Se comparan dos distribuciones rectangulares. El resultado puede dejar huecos en formas irregulares y no garantiza el máximo teórico. Se mantienen los límites de 500 objetos y 16 000 nodos vectoriales. Las zonas marcadas no son barreras de seguridad para el movimiento físico.
+
+## Producción por lotes
+
+En **CNC láser → Diseño → Pieza virtual → Producción por lotes**, una mesa vacía ofrece una etiqueta de 65 × 30 mm con dos textos y un QR. Si ya hay un diseño, los objetos de las capas visibles incluidas en el trabajo forman una única plantilla. Debe contener texto y estar desbloqueada. Las referencias visibles reservan espacio. Las capas ocultas se conservan.
+
+1. Pegá una tabla desde una hoja de cálculo o importá [el CSV de muestra](tests/ejemplos/lote.csv). Se admiten archivos UTF-8 de hasta 1 MB, con encabezados únicos, hasta 64 columnas y 500 registros. El separador puede ser coma, punto y coma o tabulación. Para numerar sin tabla, dejá los datos vacíos y elegí la cantidad.
+2. Escribí, por ejemplo, `{Nombre} · {#}` en un texto, `{SKU}` en un código de barras o `{Enlace}` en un QR. Los botones de columna insertan el campo en el último texto seleccionado. La etiqueta inicial toma la primera columna como nombre. La numeración se mantiene entre planchas. Cada valor resultante admite hasta 100 caracteres. Code 128 admite ASCII imprimible.
+3. Ajustá la separación y recorré las planchas en la vista previa. La distribución respeta el margen y la orientación de la plantilla. **Guardar plancha** descarga la plancha visible como proyecto editable `.lasear`. Guardá las planchas necesarias antes de cerrar el diálogo. **Aplicar esta plancha** reemplaza la plantilla en la mesa con una operación reversible y exige nuevas verificaciones.
+
+Los códigos se generan localmente como imágenes PNG integradas en el proyecto. Las fórmulas se tratan como texto y los enlaces no se abren. La tabla se descarta al cerrar el diálogo, pero los valores incorporados a un proyecto pueden quedar en su historial local y en los archivos que guardes. Verificá la lectura de los códigos al tamaño final. La vista previa no valida el grabado físico. Las licencias de QR Code Generator y JsBarcode se incluyen en [NOTICE.txt](NOTICE.txt).
 
 ## Capas, grupos y operaciones
 En **Diseño**, elegí **Nueva capa** para definir un nombre y una operación. Los objetos nuevos se agregan a la capa activa. Para trasladar los existentes, marcá sus casillas, elegí el destino y pulsá **Mover a capa**. Podés reordenar las capas con las flechas y eliminar las que estén vacías y desbloqueadas, salvo la inicial.
@@ -90,7 +106,7 @@ La revisión distingue los avisos del diseño de las condiciones que bloquean la
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 588 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 627 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
@@ -116,7 +132,7 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-102 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo y distribución, 17 de integración Web Serial simulada, 28 de localización con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (203 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
+128 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo, distribución, lotes y máquinas, 17 de integración Web Serial simulada, 30 de localización con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (231 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
 
 Para comprobar las fotos y los respaldos en un navegador, ejecutá `node tests/materiales-navegador.cjs` y abrí la dirección local que imprime. Usa una imagen sintética y requiere una biblioteca vacía en ese origen. Verifica la miniatura, el guardado, la importación repetida y el rechazo de una imagen dañada. Cerrá el servidor con Ctrl+C.
 

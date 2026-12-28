@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),588);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),627);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
@@ -171,24 +171,18 @@ test('La mesa traduce las nueve referencias sin cambiar posición, bloqueo ni co
  }
  assert.equal(titles.size,5);
 });
-test('Cada tarjeta contiene su propio Abrir y su ejemplo, separados del historial',()=>{
- const s=setup();
+test('El inicio muestra solo los tres accesos y mantiene Abrir en los editores',()=>{
  const cards=markup.split('<div class="choices">')[1].split('<div class="recentTop">')[0];
- assert.ok(!markup.includes('id="hubOpen"'));
- for(const [tool,id] of [['laser','hubExample'],['router','hubCnc'],['draw','hubDraw']]){
-  const card=cards.split('id="start'+tool+'"')[1].split('</div>')[0];
-  assert.ok(card.includes('id="open'+tool+'">Abrir')&&card.includes('id="'+id+'"'));
-  s.el('open'+tool).onclick();
-  assert.equal(s.el('hubFile').dataset.tool,tool);
-  assert.ok(s.el('hubFile').accept.includes(tool==='laser'?'.lasear':'.trazar'));
- }
+ assert.equal((cards.match(/<button/g)||[]).length,3);
+ assert.doesNotMatch(cards,/Ejemplo|Abrir/);
+ for(const id of ['startlaser','startrouter','startdraw','openProject','skOpen'])assert.ok(markup.includes('id="'+id+'"'))
 });
-test('Los ejemplos abren proyectos con el nombre traducido y sin conexión física',()=>{
+test('Las barras de los editores funcionan en cinco idiomas sin conexión física',()=>{
  const s=setup(),names=new Set();
  for(const lang of ['es-AR','en','pt-BR','fr','hi']){
   s.choose(lang);
-  for(const [button,tool] of [['hubCnc','router'],['hubDraw','draw']]){
-   s.el(button).onclick();names.add(s.el('skTitle').value);
+  for(const [button,tool] of [['startrouter','router'],['startdraw','draw']]){
+   s.el(button).onclick();s.run('sk.paths=[[[10,10],[20,20]]];paintSketch()');names.add(s.el('skTool').textContent+lang);
    const review=s.el('skReview');
    review.showModal=()=>review.open=true;review.close=()=>review.open=false;
    const before=s.run('JSON.stringify(sk)');
@@ -217,5 +211,28 @@ test('Vista previa y avisos de distribución disponibles en cinco idiomas',()=>{
   assert.equal(s.el('jobPhysical').disabled,true)
  }
  assert.equal(stats.size,5);assert.equal(errors.size,5)
+});
+test('Los cinco idiomas muestran controles y errores de lotes sin alterar las guardas',()=>{
+ const s=setup(),names=new Set(),errors=new Set();
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  s.choose(lang);names.add(s.run("tr('Producción por lotes')"));
+  errors.add(s.run('tr(batchMessages.csv)'));
+  assert.ok(s.run('Object.values(batchMessages).every(m=>language==="es-AR"||Object.hasOwn(TRANSLATIONS[language],m))'));
+  assert.equal(s.run('serialPort'),null);assert.ok(s.el('jobPhysical').disabled)
+ }
+ assert.equal(names.size,5);assert.equal(errors.size,5)
+});
+test('Mis máquinas recuerda el perfil de cada tarea tras reiniciar en los cinco idiomas',()=>{
+ const s=setup(),labels=new Set();
+ s.run("fleetSelect('draw');$('fleetBrand').value='Taller';$('fleetName').value='A4';$('fleetW').value=210;$('fleetH').value=297;$('fleetSave').onclick()");
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  const t=setup(s.storage);t.choose(lang);
+  labels.add(t.run("tr('Mis máquinas')"));
+  assert.equal(t.el('fleetBadgedraw').textContent,'Taller A4 · 210 × 297 mm');
+  assert.match(t.el('fleetBadgerouter').textContent,/300 × 200/);
+  assert.match(t.el('fleetBadgelaser').textContent,/400 × 400/);
+  assert.equal(t.run('serialPort'),null)
+ }
+ assert.equal(labels.size,5)
 });
 console.log('TOTAL: '+n+' pruebas de idioma aprobadas; DOM y puerto simulados.');
