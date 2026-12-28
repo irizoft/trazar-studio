@@ -735,7 +735,64 @@ mesa('Vaciar el dibujo actualiza su copia sin recuperar trazos borrados',go=>{
  go("$('startdraw').onclick();sk.paths=[[[1,1],[10,10]]];storeCurrent();skUndo(false);goHome()");
  assert.equal(go('allRecent()[0].data.paths.length'),0)
 });
+mesa('Consulta de posición conserva límites y tramo anterior en cada unión',go=>{
+ go("const path=pathPlan([{points:[{x:3,y:4},{x:3,y:8},{x:9,y:8}],kind:'obra'}])");
+ assert.equal(go('positionAt(path,-1).x'),0);
+ assert.equal(go("positionAt(path,5).kind"),'Desplazamiento virtual');
+ assert.equal(go("positionAt(path,7).y"),6);
+ assert.equal(go('positionAt(path,Infinity).x'),9);
+ assert.equal(go('positionAt(pathPlan([]),0)'),null)
+});
+mesa('El índice de distancia coincide con la referencia lineal en 13000 tramos',go=>{
+ assert.ok(go(`(()=>{
+ const path=pathPlan([{points:Array.from({length:13000},(_,i)=>({x:i+1,y:i%7}))}]);
+ for(let i=0;i<=100;i++){
+  const d=path.total*i/100,p=positionAt(path,d),s=path.segments.find(s=>s.end>=d)||path.segments.at(-1);
+  const ratio=(d-s.offset)/s.len;
+  if(Math.abs(p.x-(s.a.x+(s.b.x-s.a.x)*ratio))>1e-7||Math.abs(p.y-(s.a.y+(s.b.y-s.a.y)*ratio))>1e-7)return false
+ }
+ return true})()`))
+});
+const runFixture="mode='run';running={state:'running',plan:virtualPlan(project),project:copy(project),distance:0};render()";
+mesa('El porcentaje permanece por debajo de 100 hasta finalizar',go=>{
+ go(runFixture);go('running.distance=running.plan.total*.999;syncRun()');
+ assert.equal(go("$('runPercent').textContent"),'99%');
+ go("running.state='finished';running.distance=running.plan.total;syncRun()");
+ assert.equal(go("$('runPercent').textContent"),'100%')
+});
+mesa('La simulación reutiliza el fondo y no duplica el trazo al pausar',go=>{
+ go(runFixture);go("const layer=runSurfaces.get(running);running.distance=running.plan.total*.9;render();const count=layer.drawn;running.state='paused';render()");
+ assert.ok(go('count>0&&layer===runSurfaces.get(running)&&layer.drawn===count'))
+});
+mesa('El retroceso y el cambio de tamaño regeneran el fondo de la simulación',go=>{
+ go(runFixture);go('running.distance=running.plan.total;render();const old=runSurfaces.get(running);running.distance=0;render();const fresh=runSurfaces.get(running)');
+ assert.ok(go('old!==fresh&&fresh.drawn===0'));
+ go('canvas.width+=3;render()');assert.ok(go('runSurfaces.get(running)!==fresh'))
+});
+mesa('Las imágenes descartadas no siguen en memoria ni disparan redibujos',go=>{
+ go("project.objects=[defaults('image',{src:'A'})];const a=getImage('A'),b=getImage('B');pruneImages()");
+ assert.ok(go("cache.size===1&&cache.get('A')===a&&b.onload===null&&b.onerror===null"));
+ go("project.objects=[];pruneImages()");assert.equal(go('cache.size'),0)
+});
+mesa('Un proyecto nuevo no hereda el G-Code ni el trabajo preparado',go=>{
+ go("globalThis.confirm=()=>true;jobInput={name:'viejo.nc'};jobPrepared={key:jobKey()};$('newProject').onclick()");
+ assert.ok(go('!jobInput&&!jobPrepared&&!jobBusy&&!jobTrial'))
+});
 (async()=>{
+ run("$('startlaser').onclick();Object.assign($('jobModal'),{showModal(){this.open=true},close(){this.open=false}});globalThis.slowFile=(name)=>({target:{files:[{name,size:20,text:()=>new Promise(resolve=>globalThis.finishRead=resolve)}]}})");
+ run("openJob();globalThis.waiting=$('jobFile').onchange(slowFile('tarde.nc'));closeJob();openJob();finishRead('tarde')");
+ await run('waiting');assert.ok(run('!jobInput&&!jobBusy&&!jobPrepared'));run('closeJob()');
+ n++;console.log('OK · Una lectura tardía no entra en el panel reabierto');
+ run("globalThis.waiting=$('projectFile').onchange(slowFile('primero.lasear'));globalThis.saved=JSON.stringify(portableProject())");
+ await run("$('projectFile').onchange({target:{files:[{name:'segundo.lasear',size:20,text:async()=>saved}]}})");
+ run('finishRead(saved)');await run('waiting');assert.equal(run('jobTitle'),'segundo');
+ n++;console.log('OK · Dos aperturas simultáneas conservan la más reciente');
+ run("globalThis.waiting=$('projectFile').onchange(slowFile('anterior.lasear'));add('ellipse');globalThis.edited=snap();finishRead(saved)");
+ await run('waiting');assert.equal(run('snap()'),run('edited'));assert.equal(run('jobTitle'),'segundo');
+ n++;console.log('OK · La edición posterior a una apertura lenta no se pierde');
+ run("globalThis.waiting=$('projectFile').onchange(slowFile('obsoleto.lasear'));goHome();$('startrouter').onclick();finishRead(saved)");
+ await run('waiting');assert.equal(run('workspace'),'router');run('goHome()');
+ n++;console.log('OK · Cambiar de herramienta descarta el proyecto pendiente');
  for(const tool of ['router','draw']){
   run("sketchExample('"+tool+"');globalThis.fileData=JSON.stringify(sk);$('skOpen').onclick()");
   assert.equal(run("$('hubFile').dataset.tool"),tool);

@@ -13,6 +13,9 @@ function jobConfig(){
 function jobKey(){return JSON.stringify({revision,profile:project.machineId,config:jobConfig(),source:jobInput?.name||null})}
 function jobCurrent(){return !!jobPrepared&&jobPrepared.key===jobKey()}
 function trialActive(){return !!jobTrial&&['running','paused'].includes(jobTrial.state)}
+function resetJobSource(){
+ jobInput=null;cutterId='';jobBusy=false;stopPrepared();uiMessage('jobExportMessage','')
+}
 function stopPrepared(){
  if(trialActive())jobTrial.cancel();
  clearTimeout(jobTimer);jobTimer=null;jobPrepared=null;jobTrial=null;jobError=null;jobGeneration++;renderJob();
@@ -137,15 +140,22 @@ function beginTrial(){
  jobTrial=new TRAZAR_JOB.TrialStream(jobPrepared.result);jobGeneration++;jobTrial.start();renderJob();jobTimer=setTimeout(trialTick,55);return true;
 }
 function openJob(){cutterId='';renderJob();$('jobModal').showModal()}
-function closeJob(){if(trialActive()){jobTrial.cancel();clearTimeout(jobTimer);jobGeneration++}renderJob();$('jobModal').close()}
+function cancelJobActivity(){
+ if(jobBusy||trialActive()){
+  jobGeneration++;jobBusy=false;clearTimeout(jobTimer);jobTimer=null;
+  if(trialActive())jobTrial.cancel()
+ }
+ renderJob()
+}
+function closeJob(){cancelJobActivity();$('jobModal').close()}
 $('sendToTrazar').onclick=openJob;$('sendFromSimulation').onclick=openJob;
 $('closeJob').onclick=closeJob;
-$('jobModal').addEventListener('cancel',()=>{if(trialActive()){jobTrial.cancel();clearTimeout(jobTimer);jobGeneration++;renderJob()}});
+$('jobModal').addEventListener('cancel',cancelJobActivity);
 $('jobUseDesign').onclick=()=>{jobInput=null;stopPrepared()};
 $('jobImport').onclick=()=>$('jobFile').click();
 $('jobFile').onchange=async e=>{
  const f=e.target.files?.[0];e.target.value='';if(!f||trialActive())return;
- const token=++jobGeneration;jobBusy=true;jobPrepared=null;jobInput=null;jobError=null;renderJob();
+ const token=++jobGeneration;jobBusy=true;jobPrepared=null;jobTrial=null;jobInput=null;jobError=null;renderJob();
  try{
   if(f.size>TRAZAR_JOB.MAX_BYTES||!/\.(gcode|gc|nc|tap|txt)$/i.test(f.name))throw Error(TRAZAR_JOB.messages.size);
   const code=await f.text();if(token!==jobGeneration)return;

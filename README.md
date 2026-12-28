@@ -13,7 +13,15 @@ Router y dibujo comienzan con una mesa virtual de 300 × 200 mm con cuadrícula 
 
 El inicio conserva hasta 12 proyectos editables en el almacenamiento de esta instalación o navegador. Se actualizan al guardar o volver a **Inicio**. Al cerrar la página también se intenta guardar, sin garantía si se interrumpe el proceso o se agota el espacio. Descargá los trabajos importantes. El historial incorpora además el proyecto local anterior y los trabajos de G-Code del láser, que deben volver a verificarse. Quitar una copia del inicio no elimina archivos descargados.
 
-**Desarrollo local del Sprint 12.** El [control directo por USB](docs/control-usb.md) puede mover la máquina y activar el láser. Es experimental y solo se ha probado con controladoras simuladas. La publicación v0.5.0 anterior conserva su diagnóstico de solo lectura. No se verificó ninguna cortadora física.
+**Desarrollo local del Sprint 13.** El [control directo por USB](docs/control-usb.md) puede mover la máquina y activar el láser. Es experimental y solo se ha probado con controladoras simuladas. La publicación v0.5.0 anterior conserva su diagnóstico de solo lectura. No se verificó ninguna cortadora física.
+
+## Sprint 13 · Estabilidad y rendimiento
+
+Al abrir varios proyectos se respeta la última solicitud y se descarta una lectura pendiente si cambiaste de herramienta o editaste el diseño. Cerrar el panel de preparación cancela la importación pendiente. Los proyectos nuevos ya no heredan el G-Code anterior.
+
+La demostración virtual conserva los tramos dibujados y vuelve a calcular el fondo al cambiar de tamaño o idioma. El porcentaje llega a 100 al finalizar. Las imágenes que salen del proyecto dejan de ocupar la caché del editor.
+
+Con las dependencias instaladas, ejecutá `npx --no-install electron tests/estabilidad-electron.cjs` para repetir 50 ciclos virtuales con reloj simulado, lienzo real y cinco idiomas. El resultado queda en `.tmp/estabilidad/resultado.json`. El ensayo usa una sesión aislada y deniega permisos de dispositivos. La validación física sigue pendiente.
 
 ## Sprint 12 · Preparación de la validación USB
 
@@ -159,7 +167,7 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-140 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo, distribución, lotes, máquinas y plantillas, 64 de integración Web Serial simulada, 36 de localización y revisión con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (296 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
+151 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo, distribución, lotes, máquinas y plantillas, 64 de integración Web Serial simulada, 36 de localización y revisión con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (307 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
 
 Para comprobar las fotos y los respaldos en un navegador, ejecutá `node tests/materiales-navegador.cjs` y abrí la dirección local que imprime. Usa una imagen sintética y requiere una biblioteca vacía en ese origen. Verifica la miniatura, el guardado, la importación repetida y el rechazo de una imagen dañada. Cerrá el servidor con Ctrl+C.
 

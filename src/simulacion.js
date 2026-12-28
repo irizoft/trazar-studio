@@ -199,3 +199,34 @@ $('routePlay').onclick=()=>{
  if(r.pos.t>=r.plan.seconds)showRoute(0);
  r.playing=true;r.last=null;r.frame=requestAnimationFrame(reviewTick);$('routePlay').textContent=tr('Pausar')
 };
+
+// La superficie conserva el fondo y los tramos terminados. El tramo en curso y el
+// cabezal se dibujan aparte para no acumular marcas al pausar o cambiar de tamaño.
+const runSurfaces=new WeakMap(),runLanguages=new WeakMap();
+function virtualStroke(c,seg,end){
+ c.beginPath();c.moveTo(seg.a.x,seg.a.y);c.lineTo(end.x,end.y);
+ c.strokeStyle=seg.travel?'#8bb4df':'#55ffd3';c.setLineDash(seg.travel?[3,2]:[]);c.stroke()
+}
+function renderVirtualRun(c,w,h,r){
+ const key=[w,h,language,revision,lowResource,virtual.obstacle].join('|');
+ let layer=runSurfaces.get(r);
+ if(!layer||layer.key!==key||r.distance<layer.distance){
+  const img=document.createElement('canvas');img.width=w;img.height=h;
+  const paint=img.getContext('2d');
+  renderTo(paint,w,h,'run',true);
+  layer={key,img,paint,drawn:0,distance:0};runSurfaces.set(r,layer)
+ }
+ const {paint,img}=layer,{segments}=r.plan;
+ paint.save();paint.setTransform(w/project.width,0,0,h/project.height,0,0);
+ paint.lineWidth=.9;paint.globalAlpha=.7;
+ while(layer.drawn<segments.length&&segments[layer.drawn].end<=r.distance){
+  const seg=segments[layer.drawn++];virtualStroke(paint,seg,seg.b)
+ }
+ paint.restore();layer.distance=r.distance;
+ c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(img,0,0);
+ c.setTransform(w/project.width,0,0,h/project.height,0,0);
+ const seg=segments[layer.drawn],pt=positionAt(r.plan,r.distance);
+ if(seg&&r.distance>seg.offset){c.save();c.lineWidth=.9;c.globalAlpha=.7;virtualStroke(c,seg,pt);c.restore()}
+ if(r.state!=='cancelled')headMarker(c,pt);
+ c.restore()
+}

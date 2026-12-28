@@ -74,7 +74,7 @@ function resumeJob(v){
  if(v.tool==='laser'){
   if(v.data?.format!==undefined)throw Error();
   const next=validate(v.data||{version:3,machineId:fleetDefault('laser').id,objects:[]});
-  invalidateProject();jobInput=null;stopPrepared();marked.clear();activeLayer='base';
+  invalidateProject();resetJobSource();marked.clear();activeLayer='base';
   project=next;selected=null;undoStack=[];redoStack=[];drag=null;
   virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};
   newIdentity(v.title,v.id);showWorkspace('laser');setMode('design');
