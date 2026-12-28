@@ -41,12 +41,12 @@ function setup({ respond=happy, secure=true, available=true, pick, openError }={
     getInfo(){return {usbVendorId:0x1a86,usbProductId:0x7523}},
     async close(){closeCount++}
   };
-  const serial={addEventListener:(type,fn)=>events.set(type,fn),requestPort:async()=>{picked++;return pick?pick(port):port}};
+  const serial={addEventListener:(type,fn)=>events.set(type,((prev)=>e=>{prev?.(e);fn(e)})(events.get(type))),requestPort:async()=>{picked++;return pick?pick(port):port}};
   const sandbox={document:{getElementById:el,createElement:()=>el(),querySelectorAll:()=>[],addEventListener:noop,body:el('body')},
     window:{devicePixelRatio:1,isSecureContext:secure,addEventListener:noop},navigator:available?{serial}:{},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},TextEncoder,TextDecoder,
     // Reducimos únicamente el timeout de consulta de 3500 ms para pruebas rápidas.
-    setTimeout:(fn,ms)=>setTimeout(fn,ms===3500?80:ms),clearTimeout,ResizeObserver:class{observe(){}},
+    setInterval,clearInterval,setTimeout:(fn,ms)=>setTimeout(fn,ms===3500?80:ms),clearTimeout,ResizeObserver:class{observe(){}},
     console,Image:class{},Date,Map,Math,JSON,Number,Object,String,requestAnimationFrame:()=>1,cancelAnimationFrame:noop};
   vm.createContext(sandbox);vm.runInContext(src,sandbox);
   const run=s=>vm.runInContext(s,sandbox);
@@ -130,6 +130,125 @@ async function until(fn){for(let i=0;i<100;i++){if(fn())return;await delay(2)}th
   await test('Estado no Idle durante consulta ampliada: aborta antes de nuevas consultas',async()=>{
     const s=await connected({respond:cmd=>cmd==='$I\n'?'[VER:1.1h.20190825:]\r\n<Run|MPos:0,0,0>\r\nok\r\n':happy(cmd)});
     await s.run('readSerial()');assert.deepEqual(s.writes,['?','$I\n']);assert.equal(s.run('serialPort'),null);assert.equal(s.run('diag.complete'),false);
+  });
+  function cutter(override=()=>undefined){
+    let xy='0,0';
+    const s=setup({respond:(cmd,n)=>{
+      const alt=override(cmd,n);if(alt!==undefined)return alt;
+      if(cmd==='?')return '<Idle|WPos:'+xy+',0|WCO:0,0,0|FS:0,0|Ov:100,100,100>\r\n';
+      if(cmd==='$$\n')return '$130=300\n$131=300\n$110=3000\n$111=3000\n$13=0\n$31=0\n$30=1000\n$32=1\nok\n';
+      if(cmd==='$N\n')return '$N0=\n$N1=\nok\n';
+      if(cmd.startsWith('$'))return happy(cmd);
+      if(cmd==='\x18')return null;
+      const m=cmd.match(/^G[01] X([\d.]+) Y([\d.]+)/);if(m)xy=m[1]+','+m[2];
+      return 'ok\r\n'
+    }});
+    s.run("directDelay=async()=>{};$('usbDirect').showModal=()=>{$('usbDirect').open=true};$('usbDirect').close=()=>{$('usbDirect').open=false};$('jobCutter').value='twotrees-tts10';$('jobCutter').onchange();project.objects=[];add('rect',{operation:'cut',x:80,y:130,w:20,h:20});jobFields.forEach((id,i)=>$(id).value=[1000,2000,600,20,1,1][i])");
+    assert.ok(s.run('prepareJob()'),s.run('JSON.stringify([jobError,jobConfig(),project.objects])'));return s
+  }
+  async function link(s){
+    assert.ok(s.run('openDirect()'));s.el('directSafe').checked=true;await s.run('linkDirect()')
+  }
+  async function dry(s){
+    await link(s);assert.equal(s.run('direct.phase'),'ready');
+    s.el('directClear').checked=true;await s.run('runDirect(false)')
+  }
+  function arm(s){s.el('directConfirm').checked=true;s.el('directName').value='twotrees-tts10'}
+  await test('USB directo exige perfil, diseño validado, puerto exclusivo y consentimiento',async()=>{
+    const s=cutter();
+    assert.equal(s.run("cutterId='';openDirect()"),false);
+    assert.equal(s.run("cutterId=project.machineId;jobInput={name:'externo'};openDirect()"),false);
+    assert.equal(s.run("jobInput=null;serialPort={};openDirect()"),false);
+    assert.ok(s.run('serialPort=null;openDirect()'));await s.run('linkDirect()');
+    assert.equal(s.stats().picked,0);assert.deepEqual(s.writes,[])
+  });
+  await test('USB directo recompila y rechaza un trabajo alterado',async()=>{
+    const s=cutter();assert.equal(s.run("jobPrepared.result.code+='G1';openDirect()"),false);
+    assert.equal(s.stats().picked,0)
+  });
+  await test('USB directo no mueve al conectar ni inicia emisión antes del ensayo',async()=>{
+    const s=cutter();await link(s);arm(s);await s.run('runDirect(true)');await s.run('runDirect(false)');
+    assert.equal(s.run('direct.phase'),'ready');assert.ok(s.writes.every(x=>x==='?'||x.startsWith('$')));
+    await s.run('endDirect(direct,"")')
+  });
+  await test('USB directo recorre a potencia cero y exige identificación exacta',async()=>{
+    const s=cutter();await dry(s);assert.equal(s.run('direct.phase'),'tested');
+    s.el('directConfirm').checked=true;s.el('directName').value='otra';await s.run('runDirect(true)');
+    assert.ok(s.writes.some(x=>x.startsWith('G1 ')));assert.ok(!s.writes.some(x=>/M4|S[1-9]/.test(x)));
+    await s.run('endDirect(direct,"")')
+  });
+  await test('USB directo completa una única ejecución, sincroniza y cierra tras Idle',async()=>{
+    const s=cutter();await dry(s);arm(s);await s.run('runDirect(true)');
+    assert.equal(s.run('direct.phase'),'closed');assert.equal(s.stats().closeCount,1);
+    const i=s.writes.indexOf('M4 S0\n');assert.ok(i>0);
+    assert.deepEqual(s.writes.slice(i-2,-2),JSON.parse(s.run('JSON.stringify(jobPrepared.result.lines)')).map(x=>x+'\n'));
+    assert.deepEqual(s.writes.slice(-2),['G4 P0.01\n','?']);await s.run('runDirect(true)');
+    assert.equal(s.writes.filter(x=>x==='M4 S0\n').length,1)
+  });
+  for(const [name,cmd,bad] of [
+    ['modo láser desactivado','$$\n','$32=0\nok\n'],
+    ['controladora en alarma','?','<Alarm|WPos:0,0,0>\n'],
+    ['arranque programado','$N\n','$N0=G1\n$N1=\nok\n'],
+    ['firmware incompatible','$I\n','[VER:0.9:]\nok\n'],
+    ['origen distinto de G54','$G\n','[GC:G55 G21 M5 S0 M9]\nok\n'],
+    ['ajustes manuales activos','?','<Idle|WPos:0,0,0|Ov:110,100,100>\n'],
+    ['sin respuesta','?',null],
+    ['posición incompleta','?','<Idle|WPos:1,,0|WCO:0,0,0|FS:0,0|Ov:100,100,100>\n'],
+    ['sin referencia WCO','?','<Idle|WPos:0,0,0|FS:0,0|Ov:100,100,100>\n'],
+    ['potencia distinta de cero','?','<Idle|WPos:0,0,0|WCO:0,0,0|FS:0,60|Ov:100,100,100>\n'],
+    ['límite activo','?','<Idle|WPos:0,0,0|WCO:0,0,0|FS:0,0|Pn:X|Ov:100,100,100>\n']
+  ])await test('USB directo bloquea '+name,async()=>{
+    const s=cutter(x=>x===cmd?bad:undefined);await link(s);await until(()=>s.stats().closeCount===1);
+    assert.ok(!s.writes.some(x=>/^[GM]/.test(x)))
+  });
+  await test('USB directo invalida el ensayo si cambian los parámetros',async()=>{
+    const s=cutter();await dry(s);arm(s);s.el('jobFeed').value=700;await s.run('runDirect(true)');
+    assert.ok(!s.writes.includes('M4 S0\n'));await s.run('endDirect(direct,"")')
+  });
+  await test('USB directo cancela al recibir error, sin más movimientos ni desbloqueo',async()=>{
+    const s=cutter(x=>x.startsWith('G1 ')?'error:20\n':undefined);await dry(s);await until(()=>s.stats().closeCount===1);
+    assert.equal(s.writes.filter(x=>x.startsWith('G1 ')).length,1);assert.equal(s.writes.at(-1),'\x18')
+  });
+  for(const stop of ['botón','desconexión'])await test('USB directo detiene la cola por '+stop,async()=>{
+    const s=cutter(x=>x.startsWith('G1 ')?null:undefined);await link(s);s.el('directClear').checked=true;
+    const p=s.run('runDirect(false)');await until(()=>s.writes.some(x=>x.startsWith('G1 ')));
+    if(stop==='botón')s.el('directStop').onclick();else s.unplug();
+    await p;await until(()=>s.stats().closeCount===1);
+    assert.equal(s.writes.at(-1),'\x18');assert.equal(s.stats().picked,1)
+  });
+  await test('USB directo interrumpe ante cambio de referencia entre ensayo y emisión',async()=>{
+    let changed=false;
+    const s=cutter(x=>changed&&x==='?'?'<Idle|WPos:80,170,0|WCO:1,0,0|FS:0,0|Ov:100,100,100>\n':undefined);
+    await dry(s);arm(s);changed=true;await s.run('runDirect(true)');
+    await until(()=>s.stats().closeCount===1);assert.ok(!s.writes.includes('M4 S0\n'))
+  });
+  await test('USB directo invalida la confirmación si el cabezal se desplazó',async()=>{
+    let moved=false;
+    const s=cutter(x=>moved&&x==='?'?'<Idle|WPos:5,5,0|WCO:0,0,0|FS:0,0|Ov:100,100,100>\n':undefined);
+    await dry(s);arm(s);moved=true;await s.run('runDirect(true)');
+    assert.equal(s.stats().closeCount,1);assert.ok(!s.writes.includes('M4 S0\n'))
+  });
+  await test('USB directo no continúa frente a alarma durante el trabajo autorizado',async()=>{
+    const s=cutter(x=>/^G1 .* S[1-9]/.test(x)?'ALARM:1\n':undefined);
+    await dry(s);arm(s);await s.run('runDirect(true)');await until(()=>s.stats().closeCount===1);
+    assert.equal(s.writes.filter(x=>/^G1 .* S[1-9]/.test(x)).length,1);assert.equal(s.writes.at(-1),'\x18')
+  });
+  await test('USB directo verifica el estado mientras espera el acuse de un bloque',async()=>{
+    let waiting=false;
+    const s=cutter(x=>{
+      if(x.startsWith('G1 ')){waiting=true;return null}
+      if(waiting&&x==='?')return '<Door:0|WPos:0,0,0|FS:0,0>\n'
+    });
+    await dry(s);await until(()=>s.stats().closeCount===1);
+    assert.deepEqual(s.writes.slice(-2),['?','\x18'])
+  });
+  await test('USB directo no informa fin si falta reposo tras el drenaje del planificador',async()=>{
+    let drain=false;
+    const s=cutter(x=>{
+      if(x==='G4 P0.01\n')drain=true;
+      if(drain&&x==='?')return '<Run|WPos:80,170,0|FS:0,0>\n'
+    });
+    await dry(s);assert.equal(s.run('direct.phase'),'closed');assert.equal(s.writes.at(-1),'\x18')
   });
   console.log('TOTAL: '+n+' pruebas de conexión Web Serial simulada aprobadas; sin hardware físico.');
 })().catch(e=>{console.error(e);process.exitCode=1});

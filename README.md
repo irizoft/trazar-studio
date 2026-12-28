@@ -13,7 +13,7 @@ Router y dibujo comienzan con una mesa virtual de 300 × 200 mm con cuadrícula 
 
 El inicio conserva hasta 12 proyectos editables en el almacenamiento de esta instalación o navegador. Se actualizan al guardar o volver a **Inicio**. Al cerrar la página también se intenta guardar, sin garantía si se interrumpe el proceso o se agota el espacio. Descargá los trabajos importantes. El historial incorpora además el proyecto local anterior y los trabajos de G-Code del láser, que deben volver a verificarse. Quitar una copia del inicio no elimina archivos descargados.
 
-**Estado:** prototipo v0.4. El piloto USB es exclusivamente de diagnóstico GRBL de solo lectura; no ejecuta trabajos físicos ni verifica la posición real de una pieza. No sustituye las protecciones de la máquina ni las indicaciones del fabricante.
+**Desarrollo local del Sprint 11.** El [control directo por USB](docs/control-usb.md) puede mover la máquina y activar el láser. Es experimental y solo se ha probado con controladoras simuladas. La publicación v0.5.0 anterior conserva su diagnóstico de solo lectura. No se verificó ninguna cortadora física.
 
 ## Mis máquinas
 
@@ -103,7 +103,7 @@ Se admiten hasta 200 fichas y 2 400 000 caracteres de JSON, sujetos al espacio d
 
 En **Enviar a TRAZAR → Cortadora de destino**, elegí el modelo del catálogo o un láser personalizado de **Mis máquinas**. La selección actualiza la mesa del proyecto sin cambiar la máquina predeterminada del inicio. Al cambiar de perfil se vacían límites, avance y potencia globales. Revisá también las capas y la pieza antes de volver a validar. El archivo descargado lleva el identificador de la cortadora. Sin selección explícita sigue disponible la descarga genérica para revisión.
 
-La elección no identifica el dispositivo USB. El archivo requiere un controlador externo compatible. TRAZAR no transmite movimientos ni activa la emisión.
+La selección del modelo no identifica el dispositivo USB. En el Sprint 11, **Control directo por USB** permite elegir el puerto por separado para un diseño propio preparado y validado. Requiere GRBL 1.1 compatible. El diagnóstico se debe cerrar antes de iniciar esta sesión. La importación de G-Code y el historial quedan fuera del control físico.
 
 ## Simulación avanzada
 
@@ -129,7 +129,7 @@ La revisión distingue los avisos del diseño de las condiciones que bloquean la
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 667 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 687 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
@@ -138,14 +138,14 @@ La revisión distingue los avisos del diseño de las condiciones que bloquean la
 - **Enviar a TRAZAR** desde el encabezado y la simulación. Permite preparar el diseño, importar G-Code y recuperar trabajos sin pasar por SmartCheck virtual.
 - Generación GRBL preliminar de contornos y raster binario de grabado. Se puede importar SVG como imagen o como trazados editables según su contenido.
 - Validación local de un subconjunto explícito de G-Code absoluto en milímetros: comandos admitidos, límites nominales, pieza, velocidad y potencia declaradas. No supone que los parámetros virtuales sean de fabricación; el usuario debe ingresar sus límites y valores. No certifica seguridad ni compatibilidad física.
-- Exportación de G-Code normalizado, historial local limitado, prueba de transporte con progreso, pausa/reanudación y cancelación. Nunca se transmite G-Code a USB; el envío real permanece bloqueado hasta QA con hardware.
+- Exportación de G-Code normalizado, historial local limitado, prueba de transporte con progreso, pausa/reanudación y cancelación. La prueba de transporte se mantiene aislada del control directo.
 - Modo de bajo consumo (resolución del lienzo limitada a 1× y textura simplificada).
 - [Alcance y validación de trabajos v0.4](docs/fabricacion-v04.md).
 ## Cambios
 - Catálogo documental de 6 fabricantes y 8 perfiles comerciales, más perfil virtual. Las fuentes oficiales están vinculadas en cada ficha. No hay hardware validado.
 - Selección de máquina y ajuste de área nominal, geometría y exportación SVG. El diseño se conserva al cambiar de perfil y puede quedar fuera de límites.
 - Perfiles declarados por el usuario y guardado local en localStorage.
-- Selección USB vía Web Serial, en HTTPS de navegador compatible, con permiso, confirmación de GRBL y emisión físicamente deshabilitada según manual. La apertura del puerto puede reiniciar algunas controladoras. Solo consultas GRBL 1.1: estado, versión, configuración y estado modal. No envía movimiento, homing, cambios de firmware/configuración, activación del láser ni trabajos.
+- Diagnóstico de solo lectura vía Web Serial, en HTTPS de navegador compatible, con permiso, confirmación de GRBL y emisión físicamente deshabilitada según manual. La apertura del puerto puede reiniciar algunas controladoras. Solo consultas GRBL 1.1: estado, versión, configuración y estado modal. No envía movimiento, homing, cambios de firmware/configuración, activación del láser ni trabajos.
 - El diagnóstico físico es independiente de SmartCheck virtual. No convierte datos declarados o posiciones informadas en validaciones físicas. Envía únicamente consultas fijas y cierra ante estado no Idle, error o timeout. No reanuda automáticamente.
 - Datos y proyectos locales, exportaciones JSON, SVG y PNG. Se conserva la compatibilidad con proyectos v1/v2 en el perfil virtual.
 ## Pruebas
@@ -155,7 +155,7 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-140 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo, distribución, lotes, máquinas y plantillas, 17 de integración Web Serial simulada, 35 de localización y revisión con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (248 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
+140 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo, distribución, lotes, máquinas y plantillas, 42 de integración Web Serial simulada, 35 de localización y revisión con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (273 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
 
 Para comprobar las fotos y los respaldos en un navegador, ejecutá `node tests/materiales-navegador.cjs` y abrí la dirección local que imprime. Usa una imagen sintética y requiere una biblioteca vacía en ese origen. Verifica la miniatura, el guardado, la importación repetida y el rechazo de una imagen dañada. Cerrá el servidor con Ctrl+C.
 

@@ -1,4 +1,6 @@
 # Plan de validación USB de TRAZAR STUDIO v0.3
+Este documento describe el diagnóstico de solo lectura. Para la sesión física experimental separada, consultá [Control directo](control-usb.md).
+
 ## Alcance
 El diagnóstico es de solo lectura. No ejecuta G-Code, homing, desbloqueo, movimientos, grabado o corte; tampoco modifica parámetros ni valida físicamente un origen o una pieza. Abrir el puerto puede reiniciar algunas controladoras.
 ## Evidencia automatizada (sin máquina)

@@ -1,4 +1,4 @@
-// Control de preparación local. La cola de prueba NUNCA usa serialPort ni serialWriter.
+// La cola virtual no utiliza USB. El control directo vive en usb-directo.js.
 const JOB_HISTORY='trazar.v04.jobs',LOW_RESOURCE='trazar.v04.lowresource';
 let lowResource=readStore(LOW_RESOURCE,false)===true;
 let jobInput=null,jobPrepared=null,jobTrial=null,jobTimer=null,jobError=null,jobBusy=false,jobGeneration=0,jobTickActive=null;
@@ -89,7 +89,7 @@ function renderJob(){
  for(const id of jobFields)$(id).disabled=active;
  for(const id of ['jobUseDesign','jobImport','jobLoadHistory'])$(id).disabled=active||jobBusy;
  $('jobExport').disabled=!valid||active;$('jobRunTrial').disabled=!valid||active;
- $('jobPhysical').disabled=true;
+ $('jobPhysical').disabled=!directEligible();
  $('reviewJob').disabled=!valid||active||jobBusy;
  $('jobPauseTrial').disabled=!active;$('jobCancelTrial').disabled=!active;
  $('jobPauseTrial').textContent=tr(state==='paused'?'Reanudar prueba':'Pausar prueba');

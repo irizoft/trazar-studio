@@ -254,6 +254,13 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
 #batchError{color:var(--danger);margin-top:10px}
 @media(max-width:770px){.batchLayout{grid-template-columns:1fr}.batchRow button,#batchDialog button{white-space:normal}}
 #jigOpen{margin-top:8px;color:var(--blue)}#jigDialog select,#jigName,#batchJig{display:block;width:100%;margin-top:4px}#jigPreview{display:block;max-width:100%;max-height:46vh;margin:12px auto;background:#17202c}#jigMsg{flex:1;min-width:170px;color:#ffcc95}#jigDialog button{white-space:normal}#jigGrid{margin-bottom:8px}
+#usbDirect{width:min(660px,96vw);max-height:95vh;padding:0}
+.directBody,.directFoot{display:grid;gap:10px;padding:14px 20px}
+.directBody fieldset{display:grid;gap:10px;margin:0;border:1px solid #415367;border-radius:10px;padding:12px;min-width:0}
+.directBody label{display:block;line-height:1.45}.directBody input[type=text],.directFoot progress{display:block;width:100%}
+.directFoot{position:sticky;bottom:0;background:#13202d;border-top:1px solid #46596a;z-index:2}
+#usbDirect .hidden{display:none!important}#usbDirect .notice{font-size:14px;color:#ffd5a0}#directStage{font-variant-numeric:tabular-nums}#directStop:enabled,#directStart:enabled{background:#aa2638;color:white}
+#directModel{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -501,18 +508,34 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
   <section class="job-column">
    <h3>SmartCheck rápido</h3>
    <div class="job-check"><strong>Verificación estática</strong><p>Se comprueban comandos admitidos, coordenadas y límites declarados. No se comprueban posición, potencia, enfoque ni seguridad reales.</p></div>
-   <div class="job-check"><strong id="jobUsb">Sin diagnóstico USB válido</strong><div id="jobUsbDetail" class="job-note"></div><p>La comunicación física permanece en modo consulta hasta completar QA con hardware.</p><button id="jobConnect">Abrir diagnóstico USB</button></div>
+   <div class="job-check"><strong id="jobUsb">Sin diagnóstico USB válido</strong><div id="jobUsbDetail" class="job-note"></div><p>El diagnóstico es de solo lectura. Cerralo antes de usar el control directo.</p><button id="jobConnect">Abrir diagnóstico USB</button></div>
    <div class="job-check"><strong>Transporte de prueba</strong><p>Prueba de envío sin hardware ni movimiento. El progreso cuenta bloques aceptados por el simulador, no grabado físico.</p>
    <div class="job-progress-head"><span id="jobState">Sin enviar</span><strong id="jobProgress">0%</strong></div><div class="progress"><div id="jobProgressBar" role="progressbar" aria-label="Progreso de prueba"></div></div><p id="jobProgressCount" class="job-note">—</p>
    <button id="jobRunTrial" class="primary wide" disabled>Enviar a TRAZAR (prueba)</button>
    <div class="job-buttons"><button id="jobPauseTrial" disabled>Pausar prueba</button><button id="jobCancelTrial" disabled>Cancelar prueba</button></div>
-   <button id="jobPhysical" class="wide" disabled>Enviar al láser (pendiente de QA)</button></div>
-   <div class="notice">No se envía G-Code al puerto USB en esta versión. Exportá únicamente para revisión con un controlador establecido y validación del operador.</div>
+   </div><button id="jobPhysical" class="wide primary" disabled>Control directo por USB</button>
+   <div class="notice">Solo diseños de TRAZAR. Elegí una cortadora, cerrá el diagnóstico USB y validá el trabajo.</div>
    <h3>Historial local <span id="jobHistoryCount">0</span></h3>
    <select id="jobHistory" aria-label="Historial local"></select><div class="job-buttons"><button id="jobLoadHistory">Recuperar trabajo</button><button id="jobClearHistory">Limpiar historial</button></div>
    <label class="inlinecheck"><input type="checkbox" id="jobLowResource"> Modo de bajo consumo</label>
   </section>
  </div>
+</dialog>
+<dialog id="usbDirect" aria-labelledby="directTitle">
+ <div class="dialog-head"><h2 id="directTitle">Control directo por USB</h2><button id="directClose">Cerrar</button></div>
+ <div class="directBody">
+  <div><strong id="directModel"></strong> <span id="directStage" style="float:right;color:#8dcfff"></span></div><div class="muted" id="directInfo"></div>
+  <div class="notice">Prototipo sin validar en hardware. Abrir el puerto puede reiniciar la máquina. Una desconexión no garantiza la parada.</div>
+  <fieldset id="directStep1"><label><input type="checkbox" id="directSafe"> Confirmé el modelo y GRBL 1.1 a 115200 baudios. La emisión está físicamente deshabilitada según el manual.</label>
+  <button id="directLink" disabled>Elegir puerto y verificar</button><div id="directPort"></div></fieldset>
+  <fieldset id="directStep2"><label><input type="checkbox" id="directClear" disabled> Verifiqué el origen G54 inferior izquierdo, el recorrido libre y la parada física independiente. Sigo sin emisión.</label>
+  <button id="directDry" disabled>Mover sin emisión</button></fieldset>
+  <fieldset id="directStep3"><label><input type="checkbox" id="directConfirm" disabled> Verifiqué el recorrido, material, potencia, extracción y protecciones. Estoy presente y autorizo la emisión real.</label>
+  <label>Escribí el identificador de la cortadora para confirmar<input type="text" id="directName" disabled autocomplete="off" spellcheck="false"></label>
+  <button id="directStart" class="danger" disabled>Iniciar trabajo con emisión real</button></fieldset>
+ </div>
+ <div class="directFoot"><strong role="status" id="directState"></strong><progress max="1" value="0" id="directProgress"></progress>
+ <button id="directStop" class="wide danger" disabled>Solicitar parada</button></div>
 </dialog>
 <input id="jobFile" type="file" accept=".gcode,.gc,.nc,.tap,.txt" hidden>
 <input id="svgFile" type="file" accept=".svg,image/svg+xml" hidden>
@@ -706,6 +729,26 @@ const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getConte
 // Cada frase canónica agrupa inglés, portugués de Brasil, francés e hindi.
 const LOCALE_ORDER=Object.freeze(['en','pt-BR','fr','hi']);
 const MESSAGES=Object.freeze({
+ "Control directo por USB": ["Direct USB control","Controle direto por USB","Commande USB directe","सीधा USB नियंत्रण"],
+ "Solo diseños de TRAZAR. Elegí una cortadora, cerrá el diagnóstico USB y validá el trabajo.": ["TRAZAR designs only. Choose a cutter, close USB diagnostics and validate the job.","Somente desenhos do TRAZAR. Escolha uma máquina, feche o diagnóstico USB e valide o trabalho.","Créations TRAZAR uniquement. Choisissez une machine, fermez le diagnostic USB et validez le travail.","केवल TRAZAR डिज़ाइन। कटर चुनें, USB जाँच बंद करें और कार्य सत्यापित करें।"],
+ "Prototipo sin validar en hardware. Abrir el puerto puede reiniciar la máquina. Una desconexión no garantiza la parada.": ["Prototype untested on hardware. Opening the port can reset the machine. Disconnecting may not stop it.","Protótipo não validado em máquina. Abrir a porta pode reiniciar a máquina. Desconectar não garante a parada.","Prototype non validé sur matériel. Ouvrir le port peut redémarrer la machine. La déconnexion ne garantit pas l’arrêt.","हार्डवेयर पर अपरीक्षित प्रोटोटाइप। पोर्ट खोलने से मशीन रीसेट हो सकती है। कनेक्शन टूटने पर रुकने की गारंटी नहीं है।"],
+ "Confirmé el modelo y GRBL 1.1 a 115200 baudios. La emisión está físicamente deshabilitada según el manual.": ["I verified the model and GRBL 1.1 at 115200 baud. Emission is physically disabled per the manual.","Confirmei o modelo e GRBL 1.1 a 115200 baud. Emissão fisicamente desativada conforme o manual.","Modèle et GRBL 1.1 à 115200 bauds confirmés. Émission physiquement désactivée selon le manuel.","मॉडल और 115200 बॉड पर GRBL 1.1 की पुष्टि की। मैनुअल के अनुसार उत्सर्जन भौतिक रूप से बंद है।"],
+ "Elegir puerto y verificar": ["Choose port and verify","Escolher porta e verificar","Choisir le port et vérifier","पोर्ट चुनें और जाँचें"],
+ "Verifiqué el origen G54 inferior izquierdo, el recorrido libre y la parada física independiente. Sigo sin emisión.": ["I checked the lower-left G54 origin, clear path and independent physical stop. Emission remains disabled.","Verifiquei a origem G54 inferior esquerda, o caminho livre e a parada física independente. Emissão desativada.","Origine G54 en bas à gauche, trajet libre et arrêt physique indépendant vérifiés. Émission toujours désactivée.","नीचे बाएँ G54 मूल, खाली रास्ता और स्वतंत्र भौतिक स्टॉप जाँचे। उत्सर्जन बंद है।"],
+ "Mover sin emisión": ["Move without emission","Mover sem emissão","Déplacer sans émission","उत्सर्जन के बिना चलाएँ"],
+ "Verifiqué el recorrido, material, potencia, extracción y protecciones. Estoy presente y autorizo la emisión real.": ["I checked the path, material, power, extraction and safeguards. I am present and authorize actual emission.","Verifiquei o percurso, material, potência, exaustão e proteções. Estou presente e autorizo a emissão real.","Trajet, matériau, puissance, extraction et protections vérifiés. Je suis présent et autorise l’émission réelle.","मार्ग, सामग्री, शक्ति, निकासी और सुरक्षा जाँची। मैं उपस्थित हूँ और वास्तविक उत्सर्जन की अनुमति देता हूँ।"],
+ "Escribí el identificador de la cortadora para confirmar": ["Type the cutter ID to confirm","Digite o identificador da máquina para confirmar","Saisissez l’identifiant de la machine pour confirmer","पुष्टि के लिए कटर की आईडी लिखें"],
+ "Iniciar trabajo con emisión real": ["Start job with actual emission","Iniciar trabalho com emissão real","Démarrer avec émission réelle","वास्तविक उत्सर्जन के साथ शुरू करें"],
+ "Solicitar parada": ["Request stop","Solicitar parada","Demander l’arrêt","रोकने का अनुरोध करें"],
+ "Elegí el puerto de esta cortadora.": ["Select this cutter’s port.","Selecione a porta desta máquina.","Sélectionnez le port de cette machine.","इस कटर का पोर्ट चुनें।"],
+ "Trabajo interrumpido. Usá la parada física y verificá la máquina.": ["Job interrupted. Use the physical stop and check the machine.","Trabalho interrompido. Use a parada física e verifique a máquina.","Travail interrompu. Utilisez l’arrêt physique et vérifiez la machine.","कार्य बाधित। भौतिक स्टॉप का उपयोग करें और मशीन जाँचें।"],
+ "Conexión cancelada o datos GRBL incompatibles. Revisá el equipo.": ["Connection cancelled or incompatible GRBL data. Check the machine.","Conexão cancelada ou dados GRBL incompatíveis. Verifique a máquina.","Connexion annulée ou données GRBL incompatibles. Vérifiez la machine.","कनेक्शन रद्द या GRBL डेटा असंगत। मशीन जाँचें।"],
+ "Verificando la controladora…": ["Checking controller…","Verificando a controladora…","Vérification du contrôleur…","कंट्रोलर की जाँच हो रही है…"],
+ "Datos compatibles. Falta el recorrido físico sin emisión.": ["Data match. Physical dry run required.","Dados compatíveis. Falta o percurso físico sem emissão.","Données compatibles. Essai physique sans émission requis.","डेटा मेल खाता है। बिना उत्सर्जन भौतिक परीक्षण ज़रूरी है।"],
+ "Láser activo · bloques aceptados": ["Laser active · accepted blocks","Laser ativo · blocos aceitos","Laser actif · blocs acceptés","लेज़र सक्रिय · स्वीकृत ब्लॉक"],
+ "Movimiento real sin emisión · bloques aceptados": ["Physical dry run · accepted blocks","Movimento real sem emissão · blocos aceitos","Mouvement réel sans émission · blocs acceptés","बिना उत्सर्जन वास्तविक गति · स्वीकृत ब्लॉक"],
+ "Trabajo finalizado. Verificá el equipo antes de retirar la pieza.": ["Job finished. Check the machine before removing the workpiece.","Trabalho concluído. Verifique a máquina antes de retirar a peça.","Travail terminé. Vérifiez la machine avant de retirer la pièce.","कार्य समाप्त। सामग्री हटाने से पहले मशीन जाँचें।"],
+ "Recorrido terminado. Revisá el resultado antes de habilitar la emisión.": ["Dry run finished. Check the result before enabling emission.","Percurso concluído. Confira o resultado antes de habilitar a emissão.","Essai terminé. Vérifiez le résultat avant d’autoriser l’émission.","परीक्षण पूरा हुआ। उत्सर्जन चालू करने से पहले परिणाम जाँचें।"],
  "Cortadora de destino": ["Target laser cutter","Cortadora de destino","Découpeuse laser cible","लक्षित लेज़र कटर"],
  "Elegir cortadora": ["Choose laser cutter","Escolher cortadora","Choisir la découpeuse","लेज़र कटर चुनें"],
  "Descargar para la cortadora elegida": ["Download for selected laser cutter","Baixar para a cortadora escolhida","Télécharger pour la découpeuse choisie","चुने गए कटर के लिए डाउनलोड करें"],
@@ -2901,12 +2944,7 @@ const MESSAGES=Object.freeze({
   "Aucun diagnostic USB valide",
   "मान्य USB निदान नहीं"
  ],
- "La comunicación física permanece en modo consulta hasta completar QA con hardware.": [
-  "Physical communication remains read-only until hardware QA is completed.",
-  "A comunicação física permanece em modo consulta até concluir o QA com hardware.",
-  "La communication physique reste en lecture seule jusqu’à la fin des tests matériels.",
-  "हार्डवेयर QA पूरा होने तक भौतिक संचार केवल पढ़ने के लिए रहता है।"
- ],
+ "El diagnóstico es de solo lectura. Cerralo antes de usar el control directo.": ["Diagnostics are read-only. Close them before using direct control.","O diagnóstico é somente leitura. Feche antes do controle direto.","Le diagnostic est en lecture seule. Fermez-le avant la commande directe.","जाँच केवल पढ़ने के लिए है। सीधे नियंत्रण से पहले इसे बंद करें।"],
  "Abrir diagnóstico USB": [
   "Open USB diagnostics",
   "Abrir diagnóstico USB",
@@ -3404,7 +3442,7 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.a
 for(let [k,f] of [['x','objX'],['y','objY'],['w','objW'],['h','objH'],['text','objectText'],['operation','operation'],['fill','shapeFill']])$(f).addEventListener('change',e=>updateProp(k,e.target.value));
 document.querySelectorAll('[data-material]').forEach(b=>b.onclick=()=>{checkpoint();delete project.materialInfo;project.material=b.dataset.material;sync();setMode('sim')});
 for(let k of ['power','speed','passes']){let before=null;$(k).addEventListener('pointerdown',()=>before=snap());$(k).addEventListener('keydown',()=>{if(!before)before=snap()});$(k).addEventListener('input',e=>{invalidateProject();project[k]=Number(e.target.value);syncSettings();syncWorkflow();render()});$(k).addEventListener('change',()=>{if(before&&before!==snap()){undoStack.push(before);if(undoStack.length>60)undoStack.shift();redoStack=[]}before=null;buttons()})}
-document.addEventListener('keydown',e=>{if($('fleetDialog').open)return;if(workspace!=='laser'){if(!$('skReview').open)skShortcut(e);return}if($('jigDialog').open||$('batchDialog').open||$('nestDialog').open||$('materialDialog').open||$('routeDialog').open||$('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
+document.addEventListener('keydown',e=>{if($('usbDirect').open||$('fleetDialog').open)return;if(workspace!=='laser'){if(!$('skReview').open)skShortcut(e);return}if($('jigDialog').open||$('batchDialog').open||$('nestDialog').open||$('materialDialog').open||$('routeDialog').open||$('layerDialog').open||$('vectorDialog').open)return;if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Delete'){e.preventDefault();remove()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
 function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function save(){rememberLaser();download(new Blob([JSON.stringify(portableProject(),null,2)],{type:'application/json'}),jobTitle+'.lasear');status('Proyecto exportado')}
 $('saveProject').onclick=save;$('newProject').onclick=()=>{if((project.objects.length||project.layers)&&!confirm(tr('¿Crear un proyecto nuevo? Guardá el actual si lo necesitás.')))return;newIdentity();checkpoint();marked.clear();delete project.materialInfo;delete project.layers;activeLayer="base";project.objects=[];project.piece=defaultPiece(project.width,project.height);virtual={connected:true,homed:true,alarm:false,obstacle:false,focus:false,protection:false};selected=null;setMode('design');sync();status('Proyecto nuevo')};
@@ -3729,7 +3767,7 @@ async function disconnectSerial(message='Puerto desconectado.'){
  serialClosing=false;serialConnecting=false;$('physicalSafe').checked=false;$('knownGrbl').checked=false;serialMessage(message);updateSerialUI()
 }
 async function connectSerial(){
- if(!serialAvailable()||!serialConsent()||serialPort||serialConnecting)return;
+ if(direct||!serialAvailable()||!serialConsent()||serialPort||serialConnecting)return;
  serialConnecting=true;updateSerialUI();let picked=null,token=++serialToken;
  try{
   picked=await navigator.serial.requestPort();if(token!==serialToken||!serialConsent())throw Error('Confirmaciones cambiaron; no se abrió el puerto');
@@ -4031,7 +4069,7 @@ const TRAZAR_JOB=(()=>{
 })();
 // END fabricacion (generated)
 // BEGIN trabajos-ui (generated)
-// Control de preparación local. La cola de prueba NUNCA usa serialPort ni serialWriter.
+// La cola virtual no utiliza USB. El control directo vive en usb-directo.js.
 const JOB_HISTORY='trazar.v04.jobs',LOW_RESOURCE='trazar.v04.lowresource';
 let lowResource=readStore(LOW_RESOURCE,false)===true;
 let jobInput=null,jobPrepared=null,jobTrial=null,jobTimer=null,jobError=null,jobBusy=false,jobGeneration=0,jobTickActive=null;
@@ -4122,7 +4160,7 @@ function renderJob(){
  for(const id of jobFields)$(id).disabled=active;
  for(const id of ['jobUseDesign','jobImport','jobLoadHistory'])$(id).disabled=active||jobBusy;
  $('jobExport').disabled=!valid||active;$('jobRunTrial').disabled=!valid||active;
- $('jobPhysical').disabled=true;
+ $('jobPhysical').disabled=!directEligible();
  $('reviewJob').disabled=!valid||active||jobBusy;
  $('jobPauseTrial').disabled=!active;$('jobCancelTrial').disabled=!active;
  $('jobPauseTrial').textContent=tr(state==='paused'?'Reanudar prueba':'Pausar prueba');
@@ -4240,6 +4278,244 @@ $('svgFile').onchange=async e=>{
  }catch{status('SVG no admitido: contiene elementos o referencias no compatibles.')}
 };
 // END trabajos-ui (generated)
+// BEGIN usb-directo (generated)
+// Sesión exclusiva, distinta del diagnóstico. Sin consola ni recuperación automática.
+let direct=null;
+function directEligible(){
+ return !!(jobCutter()&&jobCurrent()&&!jobInput&&!jobBusy&&!trialActive()&&!serialPort&&!serialConnecting&&!serialClosing&&serialAvailable())
+}
+function directPlan(){
+ if(!directEligible())throw Error();
+ const config=jobConfig(),result=TRAZAR_JOB.compile(project,config,jobRaster);
+ if(result.code!==jobPrepared.result.code)throw Error();
+ const {lines}=result;
+ if(lines[0]!=='M5 S0'||lines[1]!=='G21 G90 G17 G94'||lines[2]!=='M4 S0'||lines.at(-1)!=='M5 S0')throw Error();
+ const path=lines.slice(3,-1);
+ if(!path[0]?.startsWith('G0 ')||path.some(v=>v.length>78||!/^G(?:0 X[\d.]+ Y[\d.]+ S0|1 X[\d.]+ Y[\d.]+ F[\d.]+ S[\d.]+)$/.test(v)))throw Error();
+ // Retornar al primer punto de la prueba, nunca buscar el origen por cuenta propia.
+ const dry=[lines[0],lines[1],...path.map(v=>v.replace(/ S[\d.]+$/,' S0')),path[0],lines.at(-1)];
+ return {dry,lines,config,first:path[0].split(' ').slice(1,3).map(v=>Number(v.slice(1))),code:result.code}
+}
+function directValid(d){
+ return direct===d&&!d.closed&&jobPrepared===d.job&&directEligible()&&cutterId===d.id&&d.job.result.code===d.plan.code&&$('usbDirect').open&&!document.hidden
+}
+function paintDirect(d,msg){
+ if(d!==direct)return;
+ if(msg)d.message=msg;
+ const step=['new','picking','boot','verifying'].includes(d.phase)?1:['checking','ready','dry'].includes(d.phase)?2:3;
+ for(let i=1;i<=3;i++)$('directStep'+i).classList.toggle('hidden',i!==step||!!d.closed);
+ $('directStage').textContent=d.closed?'':step+' / 3';
+ $('directState').textContent=tr(d.message)+(d.count?' · '+d.count:'');
+ $('directLink').disabled=d.phase!=='new'||!$('directSafe').checked;
+ $('directSafe').disabled=d.phase!=='new';
+ $('directDry').disabled=d.phase!=='ready'||!$('directClear').checked;
+ $('directClear').disabled=d.phase!=='ready';
+ $('directConfirm').disabled=$('directName').disabled=d.phase!=='tested';
+ $('directStart').disabled=d.phase!=='tested'||!$('directConfirm').checked||$('directName').value!==d.id;
+ $('directStop').disabled=!d.moving;
+ $('directClose').disabled=!!d.moving||d.phase==='closing'
+}
+function openDirect(){
+ if(direct||!directEligible())return false;
+ let plan;try{plan=directPlan()}catch{$('jobPhysical').disabled=true;return false}
+ for(const key of ['directSafe','directClear','directConfirm'])$(key).checked=false;
+ $('directName').value='';
+ const d=direct={job:jobPrepared,plan,id:cutterId,phase:'new',buffer:'',data:emptyDiagnosis()};
+ $('directModel').textContent=profileDisplayName(jobCutter())+' · '+fleetArea(jobCutter())+' · '+d.id;
+ const work=jobPrepared.result.segments.filter(s=>s.emitting);
+ $('directInfo').textContent=$('jobBounds').textContent+' · '+plan.lines.length+' '+tr('Bloques')+
+  ' · S ≤ '+Math.max(...work.map(s=>s.power))+' / '+plan.config.sMax+' · F ≤ '+Math.max(...work.map(s=>s.feed))+' mm/min';
+ $('directPort').textContent='';$('directProgress').value=0;
+ $('usbDirect').showModal();paintDirect(d,'Elegí el puerto de esta cortadora.');return true
+}
+async function endDirect(d,message){
+ if(!d||d.closed)return;
+ clearTimeout(d.expiry);
+ d.closed=true;d.phase='closing';clearInterval(d.monitor);
+ const moving=d.moving;d.moving=false;
+ d.pending?.fail();paintDirect(d,message);
+ // Solicitud de aborto de GRBL. No garantiza la parada ante pérdida del enlace.
+ try{if(moving&&d.writer)await d.writer.write(new Uint8Array([0x18]))}catch{}
+ try{await d.reader?.cancel()}catch{}
+ try{d.reader?.releaseLock()}catch{}
+ try{d.writer?.releaseLock()}catch{}
+ try{await d.port?.close()}catch{}
+ d.phase='closed';paintDirect(d)
+}
+function directFault(d){
+ return endDirect(d,d.moving?'Trabajo interrumpido. Usá la parada física y verificá la máquina.':'Conexión cancelada o datos GRBL incompatibles. Revisá el equipo.')
+}
+function directLine(d,line){
+ if(!line||d.closed)return;
+ if(/^Grbl /.test(line)&&d.phase==='boot')return;
+ if(/^(?:error:|ALARM:|Grbl )/i.test(line))throw Error();
+ const p=d.pending;
+ if(line.startsWith('<')){
+  if(!/^<(Idle|Run)\|[^<>]+>$/.test(line)||(!d.moving&&!line.startsWith('<Idle|')))throw Error();
+  if(!d.expectStatus)throw Error();
+  d.expectStatus=false;d.lastStatus=Date.now();
+  const fields=line.slice(1,-1).split('|');
+  d.idleOff=fields.includes('FS:0,0');
+  for(const field of fields){
+   if(field.startsWith('Ov:')&&field!=='Ov:100,100,100')throw Error();
+   if(field.startsWith('Ov:'))d.overrides=true;
+   if(/^Pn:./.test(field))throw Error();
+   if(field.startsWith('FS:')&&(!d.moving||d.phase==='dry')&&Number(field.split(',')[1])!==0)throw Error();
+   if(/^A:/.test(field)&&(!d.moving||d.phase==='dry')&&field!=='A:')throw Error()
+  }
+  const positions=fields.filter(v=>/^(MPos|WPos):/.test(v));
+  if(positions.length!==1||fields.filter(v=>v.startsWith('WCO:')).length>1)throw Error();
+  for(const field of fields.filter(v=>/^(MPos|WPos|WCO):/.test(v))){
+   if(!/^(MPos|WPos|WCO):-?\d+(?:\.\d+)?(?:,-?\d+(?:\.\d+)?){2}$/.test(field))throw Error()
+  }
+  const sample=parseSerialLine(line,emptyDiagnosis());
+  if(sample.wco&&d.reference&&sample.wco.some((v,i)=>v!==d.reference[i]))throw Error();
+  if(sample.wco){if(d.offset&&sample.wco.some((v,i)=>v!==d.offset[i]))throw Error();d.offset=sample.wco}
+  d.xy=sample.wpos||sample.mpos&&d.offset&&sample.mpos.map((x,i)=>x-d.offset[i]);
+  if(d.xy&&!d.xy.slice(0,2).every((v,i)=>Number.isFinite(v)&&v>=-.001&&v<=[d.plan.config.width,d.plan.config.height][i]+.001))throw Error();
+  if(p?.status)p.done([line]);
+  return
+ }
+ if(!p||p.status)throw Error();
+ if(line==='ok'){p.done(p.lines);return}
+ if(d.moving||p.lines.length>=200||!p.pattern?.test(line))throw Error();
+ p.lines.push(line)
+}
+async function directRead(d){
+ const decoder=new TextDecoder();
+ try{
+  while(!d.closed){
+   const {value,done}=await d.reader.read();if(done)throw Error();
+   d.buffer+=decoder.decode(value,{stream:true});
+   if(d.buffer.length>16384)throw Error();
+   const parts=d.buffer.split(/[\r\n]+/);d.buffer=parts.pop();
+   for(const raw of parts)directLine(d,raw.trim())
+  }
+ }catch{if(!d.closed)directFault(d)}
+}
+function directWrite(d,text){
+ if(!directValid(d)||!d.writer)throw Error();
+ return d.writer.write(new TextEncoder().encode(text))
+}
+async function directRequest(d,line,pattern=null){
+ if(d.pending||!directValid(d))throw Error();
+ const status=line==='?';
+ if(status){if(d.expectStatus)throw Error();d.expectStatus=true}
+ return new Promise((resolve,reject)=>{
+  const finish=(fn,v)=>{if(d.pending!==p)return;clearTimeout(timer);d.pending=null;fn(v)};
+  const p=d.pending={status,pattern,lines:[],done:v=>finish(resolve,v),fail:()=>finish(reject,Error())};
+  const timer=setTimeout(p.fail,d.moving?60000:3500);
+  try{directWrite(d,status?line:line+'\n').catch(p.fail)}catch{p.fail()}
+ })
+}
+function directDelay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function directVerify(d){
+ if(!directValid(d))throw Error();
+ d.overrides=false;d.offset=null;d.xy=null;d.idleOff=false;
+ await directRequest(d,'?');
+ const data=emptyDiagnosis();
+ for(const [cmd,re] of [['$I',/^\[(VER|OPT):.*\]$/],['$$',/^\$\d+=-?\d+(\.\d+)?$/],['$G',/^\[GC:.*\]$/],['$N',/^\$N[01]=$/]]){
+  const rows=await directRequest(d,cmd,re);
+  if(!rows.length||cmd==='$N'&&new Set(rows).size!==2)throw Error();
+  for(const v of rows)parseSerialLine(v,data)
+ }
+ const s=data.settings,c=d.plan.config,tokens=data.modal?.split(' ')||[];
+ if(!isGrbl11(data)||!['G54','G21','M5','S0','M9'].every(t=>tokens.includes(t))||
+    s[13]!==0||s[32]!==1||s[31]!==0||s[30]!==c.sMax||s[130]!==c.width||s[131]!==c.height||
+    !(Math.min(s[110],s[111])>=c.maxFeed))throw Error();
+ // WCO y Ov no se incluyen en cada informe de estado.
+ for(let i=0;i<14;i++){
+  await directDelay(250);await directRequest(d,'?');
+  if(d.overrides&&d.xy&&d.offset)break
+ }
+ if(!d.overrides||!d.xy||!d.xy.slice(0,2).every((v,i)=>Number.isFinite(v)&&v>=0&&v<=[c.width,c.height][i]))throw Error();
+ if(!d.offset||!d.idleOff)throw Error();
+ if(d.offset)d.reference=d.offset.slice();
+ if(d.phase==='arming'&&!d.plan.first.every((v,i)=>Math.abs(v-d.xy[i])<=.05))throw Error();
+ if(directPlan().code!==d.plan.code)throw Error();
+ if(d.signature&&d.signature!==JSON.stringify([data.version,s]))throw Error();
+ d.signature=JSON.stringify([data.version,s]);
+ $('directPort').textContent='GRBL '+data.version+' · X '+d.xy[0].toFixed(2)+' / Y '+d.xy[1].toFixed(2)+' mm · $30='+s[30]+' · $32=1'
+}
+async function linkDirect(){
+ const d=direct;
+ if(!d||d.phase!=='new'||!directValid(d)||!$('directSafe').checked)return;
+ d.phase='picking';paintDirect(d,'Verificando la controladora…');
+ try{
+  const port=await navigator.serial.requestPort();
+  if(!directValid(d))throw Error();
+  await port.open({baudRate:115200,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
+  if(!directValid(d)){await port.close();throw Error()}
+  d.port=port;d.reader=port.readable.getReader();d.writer=port.writable.getWriter();
+  d.phase='boot';directRead(d);await directDelay(2000);
+  if(!directValid(d))throw Error();
+  d.phase='verifying';await directVerify(d);
+  if(!directValid(d))throw Error();
+  d.phase='ready';paintDirect(d,'Datos compatibles. Falta el recorrido físico sin emisión.')
+ }catch{await directFault(d)}
+}
+async function runDirect(live){
+ const d=direct;
+ if(d&&!d.closed&&!directValid(d)){await directFault(d);return}
+ if(!d||d.phase!==(live?'tested':'ready')||!$('directSafe').checked||!$('directClear').checked)return;
+ if(live&&(!$('directConfirm').checked||$('directName').value!==d.id))return;
+ clearTimeout(d.expiry);d.phase=live?'arming':'checking';d.count='';paintDirect(d,'Verificando la controladora…');
+ try{
+  await directVerify(d);
+  if(!directValid(d))throw Error();
+  if(live&&(!$('directConfirm').checked||$('directName').value!==d.id))throw Error();
+  $('directProgress').value=0;
+  const lines=live?d.plan.lines:d.plan.dry;
+  d.phase=live?'live':'dry';d.moving=true;d.lastStatus=Date.now();
+  const msg=live?'Láser activo · bloques aceptados':'Movimiento real sin emisión · bloques aceptados';
+  paintDirect(d,msg);
+  d.monitor=setInterval(()=>{
+   if(d.closed)return;
+   if(!directValid(d)||Date.now()-d.lastStatus>3000){directFault(d);return}
+   if(!d.expectStatus){
+    d.expectStatus=true;
+    try{directWrite(d,'?').catch(()=>directFault(d))}catch{directFault(d)}
+   }
+  },300);
+  for(const [i,line] of lines.entries()){
+   await directRequest(d,line);
+   if(i%10===0||i===lines.length-1){
+    d.count=(i+1)+' / '+lines.length;$('directProgress').value=(i+1)/lines.length;paintDirect(d)
+   }
+  }
+  await directRequest(d,'G4 P0.01');
+  clearInterval(d.monitor);
+  while(d.expectStatus){if(!directValid(d)||Date.now()-d.lastStatus>3000)throw Error();await directDelay(50)}
+  await directDelay(250);
+  const [state]=await directRequest(d,'?');
+  if(!directValid(d)||!state.startsWith('<Idle|'))throw Error();
+  const target=live?d.job.result.segments.at(-1):null;
+  const end=live?[target.nx,target.ny]:d.plan.first;
+  if(!d.xy||!end.every((v,i)=>Math.abs(v-d.xy[i])<=.05)||!/\|FS:0,0(?:\||>)/.test(state)||/\|A:[A-Z]/.test(state))throw Error();
+  d.moving=false;
+  if(live){await endDirect(d,'Trabajo finalizado. Verificá el equipo antes de retirar la pieza.');return}
+  d.expiry=setTimeout(()=>{if(d.phase==='tested')directFault(d)},120000);
+  d.phase='tested';paintDirect(d,'Recorrido terminado. Revisá el resultado antes de habilitar la emisión.')
+ }catch{await directFault(d)}
+}
+async function closeDirect(){
+ const d=direct;if(!d||d.moving||d.phase==='closing')return;
+ await endDirect(d,'');if(direct!==d)return;direct=null;$('usbDirect').close();renderJob()
+}
+$('jobPhysical').onclick=openDirect;
+$('directLink').onclick=linkDirect;$('directDry').onclick=()=>runDirect(false);
+$('directStart').onclick=()=>runDirect(true);$('directStop').onclick=()=>direct&&directFault(direct);
+$('directClose').onclick=closeDirect;
+$('usbDirect').oncancel=e=>{e.preventDefault();if(direct?.moving)directFault(direct);else closeDirect()};
+for(const id of ['directSafe','directClear','directConfirm','directName'])$(id).oninput=()=>{if(direct)paintDirect(direct)};
+function abortDirect(){if(direct&&!direct.closed)directFault(direct)}
+window.addEventListener('beforeunload',e=>{
+ if(direct?.moving){e.preventDefault();e.returnValue=true;abortDirect()}
+});
+window.addEventListener('pagehide',abortDirect);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)abortDirect()});
+navigator.serial?.addEventListener('disconnect',e=>{if(direct?.port&&(e.target===direct.port||e.port===direct.port))abortDirect()});
+// END usb-directo (generated)
 // BEGIN mesa (generated)
 // Mesa manual: las referencias visuales nunca escriben en el puerto.
 const geom=TRAZAR_JOB.geometry;
