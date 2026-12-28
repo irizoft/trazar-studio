@@ -21,7 +21,7 @@ La parada de software solicita un reinicio en tiempo real de GRBL. Puede perders
 
 ## Validación pendiente
 
-- Sprint 12 propuesto. Identificar modelo, placa, firmware, manual, método de aislamiento de emisión y parada física. Validar primero en banco sin emisor ni carga peligrosa. Comprobar reinicio al abrir, errores, alarmas, pérdida de enlace, límites, orígenes y tiempos reales. Registrar evidencia con el operador presente. Interrumpir si faltan condiciones seguras.
+- Sprint 12. [Protocolo y ficha preparados](validacion-usb.md). Ensayos físicos pendientes. Identificar modelo, placa, firmware, manual, método de aislamiento de emisión y parada física. Validar primero en banco sin emisor ni carga peligrosa. Comprobar reinicio al abrir, errores, alarmas, pérdida de enlace, límites, orígenes y tiempos reales. Registrar evidencia con el operador presente. Interrumpir si faltan condiciones seguras.
 - Sprint 13 propuesto. Corregir hallazgos, repetir regresión e instalación en Windows y verificar navegadores. Evaluar por separado la aceptación de operación con emisión bajo supervisión competente, sin darla por aprobada por las pruebas de software.
 
 Referencias del firmware para la revisión técnica en [interfaz GRBL](https://github.com/gnea/grbl/wiki/Grbl-v1.1-Interface), [comandos](https://github.com/gnea/grbl/wiki/Grbl-v1.1-Commands) y [modo láser](https://github.com/gnea/grbl/wiki/Grbl-v1.1-Laser-Mode).

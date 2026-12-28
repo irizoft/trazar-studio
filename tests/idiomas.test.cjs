@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),687);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),697);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
@@ -282,5 +282,14 @@ test('Informe en los cinco idiomas sin cambios en la revisión ni en USB',()=>{
   assert.equal(s.run('serialPort'),null);assert.ok(s.el('jobPhysical').disabled)
  }
  assert.equal(titles.size,5);assert.equal(s.run('JSON.stringify([snap(),revision,approved,framed])'),before)
+});
+test('Ficha USB traducida sin abrir puertos ni modificar el proyecto',()=>{
+ const s=setup(),warnings=new Set(),titles=new Set(),before=s.run('snap()');
+ s.run("usbRecord=usbAssessment({...emptyDiagnosis(),at:'2026-12-28'},profileById('twotrees-tts10'))");
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  s.choose(lang);titles.add(s.run('usbRecordLines(usbRecord)[0]'));warnings.add(s.run('usbRecordLines(usbRecord).at(-1)'));
+  assert.ok(s.run("usbRecord.rows.every(x=>tr(x.status).length>0)"));assert.equal(s.run('serialPort'),null);assert.equal(s.run('direct'),null)
+ }
+ assert.equal(titles.size,5);assert.equal(warnings.size,5);assert.equal(s.run('snap()'),before)
 });
 console.log('TOTAL: '+n+' pruebas de idioma aprobadas; DOM y puerto simulados.');

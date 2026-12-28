@@ -15,6 +15,9 @@ function directPlan(){
  const dry=[lines[0],lines[1],...path.map(v=>v.replace(/ S[\d.]+$/,' S0')),path[0],lines.at(-1)];
  return {dry,lines,config,first:path[0].split(' ').slice(1,3).map(v=>Number(v.slice(1))),code:result.code}
 }
+function directExpired(d){
+ return !Number.isFinite(d.testedAt)||Date.now()<d.testedAt||Date.now()-d.testedAt>=120000
+}
 function directValid(d){
  return direct===d&&!d.closed&&jobPrepared===d.job&&directEligible()&&cutterId===d.id&&d.job.result.code===d.plan.code&&$('usbDirect').open&&!document.hidden
 }
@@ -74,6 +77,10 @@ function directLine(d,line){
   if(!d.expectStatus)throw Error();
   d.expectStatus=false;d.lastStatus=Date.now();
   const fields=line.slice(1,-1).split('|');
+  const keys=fields.slice(1).map(v=>v.split(':')[0]);
+  if(new Set(keys).size!==keys.length||!keys.includes('FS')||keys.includes('F'))throw Error();
+  const fs=fields.find(v=>v.startsWith('FS:'));
+  if(!/^FS:\d+(?:\.\d+)?,\d+(?:\.\d+)?$/.test(fs)||!fs.split(':')[1].split(',').every(v=>Number.isFinite(Number(v))))throw Error();
   d.idleOff=fields.includes('FS:0,0');
   for(const field of fields){
    if(field.startsWith('Ov:')&&field!=='Ov:100,100,100')throw Error();
@@ -136,10 +143,14 @@ async function directVerify(d){
  for(const [cmd,re] of [['$I',/^\[(VER|OPT):.*\]$/],['$$',/^\$\d+=-?\d+(\.\d+)?$/],['$G',/^\[GC:.*\]$/],['$N',/^\$N[01]=$/]]){
   const rows=await directRequest(d,cmd,re);
   if(!rows.length||cmd==='$N'&&new Set(rows).size!==2)throw Error();
+  if(cmd==='$I'&&rows.filter(v=>v.startsWith('[VER:')).length!==1)throw Error();
+  if(cmd==='$$'&&new Set(rows.map(v=>Number(v.slice(1).split('=')[0]))).size!==rows.length)throw Error();
+  if((cmd==='$G'&&rows.length!==1)||(cmd==='$N'&&rows.length!==2))throw Error();
   for(const v of rows)parseSerialLine(v,data)
  }
- const s=data.settings,c=d.plan.config,tokens=data.modal?.split(' ')||[];
- if(!isGrbl11(data)||!['G54','G21','M5','S0','M9'].every(t=>tokens.includes(t))||
+ const s=data.settings,c=d.plan.config;
+ if(Object.values(s).some(v=>!Number.isFinite(v))||!usbModalSafe(data.modal))throw Error();
+ if(!usbVersionKnown(data.version)||
     s[13]!==0||s[32]!==1||s[31]!==0||s[30]!==c.sMax||s[130]!==c.width||s[131]!==c.height||
     !(Math.min(s[110],s[111])>=c.maxFeed))throw Error();
  // WCO y Ov no se incluyen en cada informe de estado.
@@ -177,11 +188,13 @@ async function runDirect(live){
  const d=direct;
  if(d&&!d.closed&&!directValid(d)){await directFault(d);return}
  if(!d||d.phase!==(live?'tested':'ready')||!$('directSafe').checked||!$('directClear').checked)return;
+ if(live&&directExpired(d)){await directFault(d);return}
  if(live&&(!$('directConfirm').checked||$('directName').value!==d.id))return;
  clearTimeout(d.expiry);d.phase=live?'arming':'checking';d.count='';paintDirect(d,'Verificando la controladora…');
  try{
   await directVerify(d);
   if(!directValid(d))throw Error();
+  if(live&&directExpired(d))throw Error();
   if(live&&(!$('directConfirm').checked||$('directName').value!==d.id))throw Error();
   $('directProgress').value=0;
   const lines=live?d.plan.lines:d.plan.dry;
@@ -197,6 +210,7 @@ async function runDirect(live){
    }
   },300);
   for(const [i,line] of lines.entries()){
+   if(live&&line==='M4 S0'&&directExpired(d))throw Error();
    await directRequest(d,line);
    if(i%10===0||i===lines.length-1){
     d.count=(i+1)+' / '+lines.length;$('directProgress').value=(i+1)/lines.length;paintDirect(d)
@@ -213,6 +227,7 @@ async function runDirect(live){
   if(!d.xy||!end.every((v,i)=>Math.abs(v-d.xy[i])<=.05)||!/\|FS:0,0(?:\||>)/.test(state)||/\|A:[A-Z]/.test(state))throw Error();
   d.moving=false;
   if(live){await endDirect(d,'Trabajo finalizado. Verificá el equipo antes de retirar la pieza.');return}
+  d.testedAt=Date.now();
   d.expiry=setTimeout(()=>{if(d.phase==='tested')directFault(d)},120000);
   d.phase='tested';paintDirect(d,'Recorrido terminado. Revisá el resultado antes de habilitar la emisión.')
  }catch{await directFault(d)}

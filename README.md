@@ -13,7 +13,11 @@ Router y dibujo comienzan con una mesa virtual de 300 × 200 mm con cuadrícula 
 
 El inicio conserva hasta 12 proyectos editables en el almacenamiento de esta instalación o navegador. Se actualizan al guardar o volver a **Inicio**. Al cerrar la página también se intenta guardar, sin garantía si se interrumpe el proceso o se agota el espacio. Descargá los trabajos importantes. El historial incorpora además el proyecto local anterior y los trabajos de G-Code del láser, que deben volver a verificarse. Quitar una copia del inicio no elimina archivos descargados.
 
-**Desarrollo local del Sprint 11.** El [control directo por USB](docs/control-usb.md) puede mover la máquina y activar el láser. Es experimental y solo se ha probado con controladoras simuladas. La publicación v0.5.0 anterior conserva su diagnóstico de solo lectura. No se verificó ninguna cortadora física.
+**Desarrollo local del Sprint 12.** El [control directo por USB](docs/control-usb.md) puede mover la máquina y activar el láser. Es experimental y solo se ha probado con controladoras simuladas. La publicación v0.5.0 anterior conserva su diagnóstico de solo lectura. No se verificó ninguna cortadora física.
+
+## Sprint 12 · Preparación de la validación USB
+
+El [protocolo de banco](docs/validacion-usb.md) y la [planilla imprimible](docs/banco-usb.html) permiten documentar cada combinación de equipo y entorno. Los ensayos reales siguen pendientes. En **Máquinas y diagnóstico → Ficha de compatibilidad USB**, la última consulta se compara con el perfil elegido. La ficha TXT no incluye nombres de perfiles, identificadores de dispositivo ni el registro completo. El diagnóstico JSON original sí puede contenerlos.
 
 ## Mis máquinas
 
@@ -129,7 +133,7 @@ La revisión distingue los avisos del diseño de las condiciones que bloquean la
 - La primera visita inicia siempre en **castellano (Argentina)**, independientemente del idioma del navegador.
 - El selector **Idioma** permite pasar a inglés, portugués de Brasil, francés o hindi, y volver al castellano sin recargar ni modificar el proyecto, los perfiles, el estado de SmartCheck o la conexión USB. La elección se conserva en el navegador.
 - Se traducen los paneles, menús, ayudas, mensajes de estado, errores de la aplicación y el diagnóstico. Los nombres que ingresa el usuario, los datos y comandos brutos GRBL, y los cuadros nativos del navegador conservan sus valores o idioma propios.
-- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 687 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
+- El catálogo de traducciones se mantiene en el código con el castellano como texto de referencia. Cada entrada reúne los cuatro idiomas alternativos. Comprende 697 frases y 23 plantillas de mensajes dinámicos. Las traducciones nuevas aún requieren revisión lingüística nativa y QA visual.
 
 ## Correctivo v0.4.1
 - Asistente de instalación en castellano con nuevo logo; verificación de textos del asistente en Windows y estado de firma Authenticode. La publicación sigue siendo preliminar y sin firma certificada; SmartScreen puede advertir o impedir la ejecución.
@@ -155,7 +159,7 @@ Con Node.js instalado, desde la raíz del repositorio:
 npm test
 ```
 
-140 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo, distribución, lotes, máquinas y plantillas, 42 de integración Web Serial simulada, 35 de localización y revisión con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (273 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
+140 casos de lógica, mesa, vectores, simulación, SmartCheck, materiales, inicio, router, dibujo, distribución, lotes, máquinas y plantillas, 64 de integración Web Serial simulada, 36 de localización y revisión con DOM simulado, 10 de política de escritorio, 38 de fabricación y transporte simulado, 4 de configuración NSIS y 4 de publicación (296 en total). Consultar el [plan de validación USB](docs/validacion-usb.md).
 
 Para comprobar las fotos y los respaldos en un navegador, ejecutá `node tests/materiales-navegador.cjs` y abrí la dirección local que imprime. Usa una imagen sintética y requiere una biblioteca vacía en ese origen. Verifica la miniatura, el guardado, la importación repetida y el rechazo de una imagen dañada. Cerrá el servidor con Ctrl+C.
 

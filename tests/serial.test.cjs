@@ -250,5 +250,74 @@ async function until(fn){for(let i=0;i<100;i++){if(fn())return;await delay(2)}th
     });
     await dry(s);assert.equal(s.run('direct.phase'),'closed');assert.equal(s.writes.at(-1),'\x18')
   });
+  const validSettings='$130=300\n$131=300\n$110=3000\n$111=3000\n$13=0\n$31=0\n$30=1000\n$32=1\nok\n';
+  for(const [name,cmd,bad] of [
+    ['velocidad máxima insuficiente','$$\n',validSettings.replace('$110=3000','$110=100')],
+    ['potencia máxima diferente','$$\n',validSettings.replace('$30=1000','$30=900')],
+    ['recorrido distinto del perfil','$$\n',validSettings.replace('$131=300','$131=299')],
+    ['unidades incompatibles','$$\n',validSettings.replace('$13=0','$13=1')],
+    ['configuración duplicada','$$\n','$32=0\n'+validSettings],
+    ['estado modal duplicado','$G\n','[GC:G55 G21 M5 M9 S0]\n'+happy('$G\n')],
+    ['modos incompatibles simultáneos','$G\n','[GC:G54 G21 M5 M03 M9 S0]\nok\n'],
+    ['identificación de firmware mal formada','$I\n','[VER:1.1invalido:]\nok\n'],
+    ['firmware ambiguo','$I\n','[VER:0.9:]\n'+happy('$I\n')],
+    ['dos estados de avance','?','<Idle|WPos:0,0,0|WCO:0,0,0|FS:2,0|FS:0,0|Ov:100,100,100>\n'],
+    ['potencia ausente','?','<Idle|WPos:0,0,0|WCO:0,0,0|FS:0,|Ov:100,100,100>\n'],
+    ['posición fuera de la mesa','?','<Idle|WPos:301,0,0|WCO:0,0,0|FS:0,0|Ov:100,100,100>\n']
+  ])await test('Banco USB · rechaza '+name,async()=>{
+    const s=cutter(x=>x===cmd?bad:undefined);await link(s);
+    await until(()=>s.stats().closeCount===1);assert.ok(!s.writes.some(v=>/^[GM]/.test(v)))
+  });
+  for(const when of ['antes','durante','tras la verificación'])await test('Banco USB · autorización vencida '+when,async()=>{
+    let expire=false;
+    const s=cutter(x=>{
+      if(expire&&((when==='durante'&&x==='$I\n')||(when==='tras la verificación'&&x==='G21 G90 G17 G94\n')))s.run('direct.testedAt-=121000')
+    });
+    await dry(s);arm(s);expire=true;
+    if(when==='antes')s.run('direct.testedAt-=121000');
+    await s.run('runDirect(true)');await until(()=>s.stats().closeCount===1);
+    assert.ok(!s.writes.includes('M4 S0\n'));assert.equal(s.stats().picked,1)
+  });
+  await test('Banco USB · MPos y WCO intermitente producen posición de trabajo coherente',async()=>{
+    let i=0;
+    const s=cutter(x=>x==='?'?++i===1?'<Idle|MPos:-290,-280,0|WCO:-300,-300,0|FS:0,0>\n':'<Idle|MPos:-290,-280,0|FS:0,0|Ov:100,100,100>\n':undefined);
+    await link(s);assert.equal(s.run('direct.phase'),'ready');assert.equal(s.run('direct.xy.join()'),'10,20,0');
+    await s.run('closeDirect()');assert.equal(s.stats().closeCount,1)
+  });
+  await test('Banco USB · ocultar el documento invalida la sesión sin reanudar',async()=>{
+    const s=cutter();await link(s);s.run('document.hidden=true;abortDirect()');
+    await until(()=>s.stats().closeCount===1);s.run('document.hidden=false');await s.run('runDirect(false)');
+    assert.ok(!s.writes.some(x=>/^[GM]/.test(x)));assert.equal(s.stats().picked,1)
+  });
+  await test('Ficha USB · perfil real y diagnóstico completo sin órdenes adicionales',async()=>{
+    const s=await connected({respond:x=>x==='$$\n'?validSettings:happy(x)});
+    s.run("selectProfile('twotrees-tts10',false)");await s.run('readSerial()');
+    assert.equal(s.run('usbRecord.summary'),'Sin diferencias en los datos comparados');
+    const txt=s.run("usbRecordLines(usbRecord).join(' ')");
+    assert.doesNotMatch(txt,/vendorId|productId|twotrees|TTS-10|1a86|7523|\[VER:|←|→/i);
+    assert.match(txt,/ni autoriza la emisión/);await s.close();
+    s.run("selectProfile('virtual',false)");assert.equal(s.run("usbRecordLines(usbRecord).join(' ')"),txt);
+    assert.deepEqual(s.writes,sequence);assert.equal(s.run('direct'),null)
+  });
+  await test('Ficha USB · perfil virtual no permite concluir compatibilidad',async()=>{
+    const s=await connected();await s.run('readSerial()');
+    assert.equal(s.run('usbRecord.real'),false);assert.match(s.run('usbRecord.summary'),/real/);await s.close()
+  });
+  await test('Ficha USB · falta de límites y alarma quedan pendientes',async()=>{
+    for(const respond of [happy,()=>'<Alarm|MPos:0,0,0>\n']){
+      const s=await connected({respond});s.run("selectProfile('twotrees-tts10',false)");await s.run('readSerial()');
+      assert.equal(s.run('usbRecord.summary'),'Revisión pendiente');
+      assert.ok(s.run("usbRecord.rows.some(x=>x.status==='Sin datos')"));await s.close()
+    }
+  });
+  await test('Ficha USB · datos duplicados no quedan marcados como válidos',async()=>{
+    const s=await connected({respond:x=>x==='$$\n'?'$32=0\n'+validSettings:happy(x)});
+    s.run("selectProfile('twotrees-tts10',false)");await s.run('readSerial()');
+    assert.equal(s.stats().closeCount,1);assert.equal(s.run('usbRecord.complete'),false);assert.equal(s.run('usbRecord.summary'),'Revisión pendiente');await s.close()
+  });
+  await test('Ficha USB · una nueva conexión borra los datos de la anterior',async()=>{
+    const s=await connected();await s.run('readSerial()');await s.close();s.consent();await s.run('connectSerial()');
+    assert.equal(s.run('usbRecord'),null);assert.ok(s.el('usbRecordExport').disabled);await s.close()
+  });
   console.log('TOTAL: '+n+' pruebas de conexión Web Serial simulada aprobadas; sin hardware físico.');
 })().catch(e=>{console.error(e);process.exitCode=1});

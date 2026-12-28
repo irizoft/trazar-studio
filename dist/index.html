@@ -261,6 +261,8 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
 .directFoot{position:sticky;bottom:0;background:#13202d;border-top:1px solid #46596a;z-index:2}
 #usbDirect .hidden{display:none!important}#usbDirect .notice{font-size:14px;color:#ffd5a0}#directStage{font-variant-numeric:tabular-nums}#directStop:enabled,#directStart:enabled{background:#aa2638;color:white}
 #directModel{overflow-wrap:anywhere}
+.usbRecordRow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:1px solid #344558;font-size:13px;overflow-wrap:anywhere}
+#usbRecordSummary{display:block;margin:10px 0}#usbRecordRows{margin:8px 0}
 </style>
 </head>
 <body>
@@ -475,7 +477,11 @@ header:has(#laserHome){height:auto;min-height:65px;flex-wrap:wrap;gap:10px;paddi
  <div class="btnrow"><button id="connectSerial" class="primary">Conectar USB</button><button id="disconnectSerial" disabled>Desconectar</button></div>
  <button id="readSerial" class="wide" style="margin-top:7px" disabled>Consultar GRBL</button>
  <p id="serialStatus" role="status">Sin conexión física.</p>
- <div id="diagData" class="diag-data"></div><details class="local-actions"><summary>Registro de respuestas</summary><pre class="serial-log" id="serialLog">Sin respuestas recibidas.</pre><button id="exportDiag" class="wide" disabled>Descargar diagnóstico JSON</button></details>
+ <div id="diagData" class="diag-data"></div>
+ <details class="local-actions"><summary>Ficha de compatibilidad USB</summary>
+ <strong id="usbRecordSummary" role="status"></strong><div id="usbRecordRows"></div>
+ <p class="muted">Esta lectura no valida el hardware ni autoriza la emisión.</p>
+ <button class="wide" id="usbRecordExport" disabled>Descargar ficha USB sin identificadores</button></details><details class="local-actions"><summary>Registro de respuestas</summary><pre class="serial-log" id="serialLog">Sin respuestas recibidas.</pre><button id="exportDiag" class="wide" disabled>Descargar diagnóstico JSON</button></details>
  <p>La potencia óptica y el modelo no se deducen de GRBL; verificá la etiqueta. Esta versión no permite activar el láser.</p>
  </div></div>
  </dialog>
@@ -729,6 +735,16 @@ const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getConte
 // Cada frase canónica agrupa inglés, portugués de Brasil, francés e hindi.
 const LOCALE_ORDER=Object.freeze(['en','pt-BR','fr','hi']);
 const MESSAGES=Object.freeze({
+ "Ficha de compatibilidad USB": ["USB compatibility report","Ficha de compatibilidade USB","Fiche de compatibilité USB","USB संगतता रिपोर्ट"],
+ "Esta lectura no valida el hardware ni autoriza la emisión.": ["This reading does not validate hardware or authorize emission.","Esta leitura não valida o equipamento nem autoriza a emissão.","Ce relevé ne valide pas le matériel et n’autorise pas l’émission.","यह रीडिंग हार्डवेयर को मान्य नहीं करती और उत्सर्जन की अनुमति नहीं देती।"],
+ "Sin diferencias en los datos comparados": ["No differences in the compared data","Sem diferenças nos dados comparados","Aucun écart dans les données comparées","तुलना किए गए डेटा में कोई अंतर नहीं"],
+ "Elegí un perfil de láser real.": ["Choose a physical laser profile.","Escolha um perfil de laser físico.","Choisissez un profil de laser physique.","वास्तविक लेज़र प्रोफ़ाइल चुनें।"],
+ "Todavía no hay una lectura.": ["No reading yet.","Ainda não há leitura.","Aucun relevé pour le moment.","अभी कोई रीडिंग नहीं है।"],
+ "Revisión pendiente": ["Review pending","Revisão pendente","Vérification en attente","समीक्षा लंबित"],
+ "Sin datos": ["No data","Sem dados","Données absentes","डेटा नहीं"],
+ "Coincide": ["Match","Coincide","Conforme","मेल खाता है"],
+ "Revisar": ["Review","Revisar","À vérifier","जाँचें"],
+ "Descargar ficha USB sin identificadores": ["Download USB report without identifiers","Baixar ficha USB sem identificadores","Télécharger la fiche USB sans identifiants","पहचान विवरण के बिना USB रिपोर्ट डाउनलोड करें"],
  "Control directo por USB": ["Direct USB control","Controle direto por USB","Commande USB directe","सीधा USB नियंत्रण"],
  "Solo diseños de TRAZAR. Elegí una cortadora, cerrá el diagnóstico USB y validá el trabajo.": ["TRAZAR designs only. Choose a cutter, close USB diagnostics and validate the job.","Somente desenhos do TRAZAR. Escolha uma máquina, feche o diagnóstico USB e valide o trabalho.","Créations TRAZAR uniquement. Choisissez une machine, fermez le diagnostic USB et validez le travail.","केवल TRAZAR डिज़ाइन। कटर चुनें, USB जाँच बंद करें और कार्य सत्यापित करें।"],
  "Prototipo sin validar en hardware. Abrir el puerto puede reiniciar la máquina. Una desconexión no garantiza la parada.": ["Prototype untested on hardware. Opening the port can reset the machine. Disconnecting may not stop it.","Protótipo não validado em máquina. Abrir a porta pode reiniciar a máquina. Desconectar não garante a parada.","Prototype non validé sur matériel. Ouvrir le port peut redémarrer la machine. La déconnexion ne garantit pas l’arrêt.","हार्डवेयर पर अपरीक्षित प्रोटोटाइप। पोर्ट खोलने से मशीन रीसेट हो सकती है। कनेक्शन टूटने पर रुकने की गारंटी नहीं है।"],
@@ -3720,7 +3736,7 @@ function parseSerialLine(line,d=diag){
  if(/^\[GC:.*\]$/.test(line))d.modal=line.slice(4,-1);
  if(/^<(Idle|Run|Hold|Jog|Alarm|Door|Check|Home|Sleep)(?::\d+)?(?:\||>)/.test(line)&&line.endsWith('>')){
   let fields=line.slice(1,-1).split('|');d.state=fields.shift();
-  for(const field of fields){let [k,v]=field.split(':');if(k==='MPos'||k==='WPos'||k==='WCO'){let vals=String(v||'').split(',').map(Number);if(vals.length>=2&&vals.length<=4&&vals.every(Number.isFinite))d[k==='MPos'?'mpos':k==='WPos'?'wpos':'wco']=vals}}
+  for(const field of fields){let [k,v]=field.split(':');if(k==='MPos'||k==='WPos'||k==='WCO'){let vals=String(v||'').split(',').map(Number);if(vals.length>=2&&vals.length<=4&&vals.every(Number.isFinite)&&String(v).split(',').every(x=>/^-?\d+(?:\.\d+)?$/.test(x)))d[k==='MPos'?'mpos':k==='WPos'?'wpos':'wco']=vals}}
  }
  if(/^ALARM:/i.test(line))d.state='Alarm';return d
 }
@@ -3734,6 +3750,7 @@ function renderDiagnosis(){
  $('exportDiag').disabled=!diag.at
 }
 function updateSerialUI(){
+ renderUsbRecord();
  $('serialCapability').textContent=tr(serialAvailable()?'Web Serial disponible en este navegador.':DESKTOP_EDITION?'Web Serial no disponible en esta versión de escritorio. No se puede conectar la máquina.':'Web Serial no disponible en este contexto. Abrí la dirección HTTPS en Chrome o Edge de escritorio.');
  $('connectSerial').disabled=!serialAvailable()||!serialConsent()||!!serialPort||serialConnecting||serialClosing;
  $('disconnectSerial').disabled=!serialPort||serialClosing;
@@ -3744,6 +3761,10 @@ function updateSerialUI(){
 function rejectQuery(reason){if(serialPending){let q=serialPending;serialPending=null;clearTimeout(q.timer);q.reject(Error(reason))}}
 function onSerialLine(raw){
  let line=raw.trim();if(!line)return;
+ if(serialBusy){
+  const key=line.match(/^\$(\d+)\s*=/);
+  if((key&&Object.hasOwn(diag.settings,Number(key[1])))||(line.startsWith('[GC:')&&diag.modal)||(line.startsWith('[VER:')&&diag.version))diag.conflict=true
+ }
  parseSerialLine(line);serialLog('← '+line);
  const statusReport=/^<(Idle|Run|Hold|Jog|Alarm|Door|Check|Home|Sleep)(?::\d+)?(?:\||>)/.test(line)&&line.endsWith('>');
  if(serialBusy&&((statusReport&&diag.state!=='Idle')||/^ALARM:/i.test(line)))serialIdleLost=true;
@@ -3767,14 +3788,14 @@ async function disconnectSerial(message='Puerto desconectado.'){
  serialClosing=false;serialConnecting=false;$('physicalSafe').checked=false;$('knownGrbl').checked=false;serialMessage(message);updateSerialUI()
 }
 async function connectSerial(){
- if(direct||!serialAvailable()||!serialConsent()||serialPort||serialConnecting)return;
+ if(direct||!serialAvailable()||!serialConsent()||serialPort||serialConnecting||serialClosing||serialBusy)return;
  serialConnecting=true;updateSerialUI();let picked=null,token=++serialToken;
  try{
   picked=await navigator.serial.requestPort();if(token!==serialToken||!serialConsent())throw Error('Confirmaciones cambiaron; no se abrió el puerto');
   await picked.open({baudRate:Number($('baudRate').value),dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
   if(token!==serialToken||!serialConsent())throw Error('Confirmaciones cambiaron');
   if(!picked.readable||!picked.writable)throw Error('Puerto no disponible para consulta');
-  serialPort=picked;serialBuffer='';serialLines=[];diag=emptyDiagnosis();let info=picked.getInfo();diag.usb={vendorId:info.usbVendorId??null,productId:info.usbProductId??null,baudRate:Number($('baudRate').value)};
+  usbRecord=null;serialPort=picked;serialBuffer='';serialLines=[];diag=emptyDiagnosis();let info=picked.getInfo();diag.usb={vendorId:info.usbVendorId??null,productId:info.usbProductId??null,baudRate:Number($('baudRate').value)};
   serialReader=picked.readable.getReader();serialWriter=picked.writable.getWriter();serialTask=readLoop(serialReader,token);serialLog('Puerto abierto; sin comandos automáticos.');serialMessage('Puerto abierto. Esperá que la controladora termine de iniciar; luego consultá GRBL.');
  }catch(e){if(serialPort)await disconnectSerial('No se pudo abrir el puerto: '+e.message);else if(picked){try{await picked.close()}catch{}}serialMessage('No se pudo conectar: '+(e.name==='NotFoundError'?'No se seleccionó un puerto.':e.message))}
  finally{serialConnecting=false;updateSerialUI()}
@@ -3788,7 +3809,8 @@ async function serialQuery(cmd,kind){
  const results=await Promise.all([writing,promise]);return results[1]
 }
 async function readSerial(){
- if(!serialPort||serialBusy||!serialConsent())return;serialBusy=true;serialIdleLost=false;diag.complete=false;diag.at=null;diag.settings={};diag.state=null;diag.mpos=null;diag.wpos=null;diag.wco=null;diag.modal=null;diag.version=null;diag.banner=null;updateSerialUI();serialMessage('Consultando estado…');
+ if(!serialPort||serialBusy||!serialConsent())return;
+ const measured=profileById(project.machineId);usbRecord=null;serialBusy=true;serialIdleLost=false;diag.conflict=false;diag.complete=false;diag.at=null;diag.settings={};diag.state=null;diag.mpos=null;diag.wpos=null;diag.wco=null;diag.modal=null;diag.version=null;diag.banner=null;updateSerialUI();serialMessage('Consultando estado…');
  try{
   await serialQuery('?','status');
   if(diag.state!=='Idle'||serialIdleLost)throw Error('La controladora informó '+fmt(diag.state)+'. Solo se permite diagnóstico ampliado en Idle.');
@@ -3796,9 +3818,10 @@ async function readSerial(){
   await serialQuery('$$','ok');if(!Object.keys(diag.settings).length)throw Error('Sin configuraciones GRBL reconocibles.');
   await serialQuery('$G','ok');if(!diag.modal)throw Error('Sin estado modal GRBL reconocido.');
   await serialQuery('?','status');if(diag.state!=='Idle'||serialIdleLost)throw Error('La controladora dejó de estar Idle.');
+  if(diag.conflict)throw Error(tr('Revisión pendiente'));
   diag.complete=true;diag.at=new Date().toISOString();serialMessage('Diagnóstico recibido. No se verificó movimiento, enfoque, seguridad ni potencia óptica reales.');
  }catch(e){diag.at=new Date().toISOString();serialMessage('Diagnóstico parcial: '+e.message);if(serialPort)await disconnectSerial('Diagnóstico interrumpido: '+e.message+'. Puerto cerrado.')}
- finally{serialBusy=false;updateSerialUI()}
+ finally{usbRecord=usbAssessment(diag,measured);serialBusy=false;updateSerialUI()}
 }
 $('connectSerial').onclick=connectSerial;$('disconnectSerial').onclick=()=>disconnectSerial();$('readSerial').onclick=readSerial;
 for(const id of ['knownGrbl','physicalSafe'])$(id).onchange=()=>{if(!serialConsent()&&(serialPort||serialConnecting))disconnectSerial('Confirmación retirada. Puerto cerrado.');else updateSerialUI()};
@@ -3806,6 +3829,55 @@ $('exportDiag').onclick=()=>{if(diag.at)download(new Blob([JSON.stringify({profi
 if(typeof navigator!=='undefined'&&navigator.serial)navigator.serial.addEventListener('disconnect',e=>{if(serialPort&&(e.target===serialPort||e.port===serialPort))disconnectSerial('USB desconectado. No se reanuda automáticamente.')});
 if(typeof window.addEventListener==='function')window.addEventListener('pagehide',()=>{if(serialPort)disconnectSerial()});
 
+// BEGIN validacion-usb (generated)
+// Comparación documental de una lectura. Nunca abre puertos ni autoriza movimientos.
+let usbRecord=null;
+function usbVersionKnown(version){return typeof version==='string'&&/^1\.1[a-z]?(?:\.\d+)?$/i.test(version)}
+function usbModalSafe(modal){
+ const words=String(modal||'').trim().split(/\s+/);
+ const groups=[['G54',/^G0*5[4-9]/],['G21',/^G0*2[01]/],['M5',/^M0*[345]/],['M9',/^M0*[789]/],['S0',/^S/]];
+ return words.every(v=>/^[A-Z]-?\d+(?:\.\d+)?$/.test(v))&&groups.every(([value,re])=>words.includes(value)&&words.filter(v=>re.test(v)).length===1)
+}
+function usbAssessment(d,m){
+ const rows=[],s=d.settings||{};
+ function check(label,value,valid){
+  const missing=value==null;
+  rows.push({label,value:missing?'—':String(value),status:missing?'Sin datos':valid?'Coincide':'Revisar'})
+ }
+ const versionOK=usbVersionKnown(d.version);
+ check('GRBL',versionOK?d.version:d.version?'?':null,versionOK);
+ check('Estado informado',d.state,d.state==='Idle'&&d.complete&&!d.conflict);
+ check('USB · 115200',d.usb?.baudRate,d.usb?.baudRate===115200);
+ check('G54 · G21 · M5 · M9 · S0',d.modal?usbModalSafe(d.modal)?'✓':'×':null,usbModalSafe(d.modal));
+ for(const [key,expected] of [[13,0],[31,0],[32,1],[130,m?.w],[131,m?.h]]){
+  check('$'+key+' = '+(expected??'—'),s[key],Number.isFinite(expected)&&s[key]===expected)
+ }
+ for(const key of [30,110,111])check('$'+key+' > 0',s[key],Number.isFinite(s[key])&&s[key]>0);
+ const real=!!m&&m.id!=='virtual';
+ return {at:d.at,width:m?.w,height:m?.h,real,rows,complete:!!d.complete,
+  summary:!real?'Elegí un perfil de láser real.':!d.complete||d.conflict||rows.some(r=>r.status!=='Coincide')?'Revisión pendiente':'Sin diferencias en los datos comparados'}
+}
+function usbRecordLines(r){
+ return [tr('Ficha de compatibilidad USB'),r.at,tr('Área nominal')+' · '+r.width+' × '+r.height+' mm',
+  tr(r.summary),...r.rows.map(x=>tr(x.label)+' · '+x.value+' · '+tr(x.status)),tr('Esta lectura no valida el hardware ni autoriza la emisión.')]
+}
+function renderUsbRecord(){
+ const root=$('usbRecordRows'),r=usbRecord;
+ root.replaceChildren();$('usbRecordExport').disabled=!r;
+ $('usbRecordSummary').textContent=tr(r?r.summary:'Todavía no hay una lectura.');
+ if(!r)return;
+ root.append(node('div',r.at+' · '+r.width+' × '+r.height+' mm','muted'));
+ for(const x of r.rows){
+  const row=node('div',undefined,'usbRecordRow');
+  row.append(node('span',tr(x.label)),node('b',x.value),node('span',tr(x.status),x.status==='Coincide'?'muted':'job-warn'));
+  root.append(row)
+ }
+}
+$('usbRecordExport').onclick=()=>{
+ if(!usbRecord)return;
+ download(new Blob(['\uFEFF',usbRecordLines(usbRecord).join('\r\n')],{type:'text/plain;charset=utf-8'}),'TRAZAR-USB.txt')
+};
+// END validacion-usb (generated)
 // BEGIN fabricacion (generated)
 /* TRAZAR STUDIO v0.4 · preparación offline · sin conexión de fabricación física.
  * Fuente embebida en dist/index.html por tools/embed.cjs. Sin dependencias. */
@@ -4296,6 +4368,9 @@ function directPlan(){
  const dry=[lines[0],lines[1],...path.map(v=>v.replace(/ S[\d.]+$/,' S0')),path[0],lines.at(-1)];
  return {dry,lines,config,first:path[0].split(' ').slice(1,3).map(v=>Number(v.slice(1))),code:result.code}
 }
+function directExpired(d){
+ return !Number.isFinite(d.testedAt)||Date.now()<d.testedAt||Date.now()-d.testedAt>=120000
+}
 function directValid(d){
  return direct===d&&!d.closed&&jobPrepared===d.job&&directEligible()&&cutterId===d.id&&d.job.result.code===d.plan.code&&$('usbDirect').open&&!document.hidden
 }
@@ -4355,6 +4430,10 @@ function directLine(d,line){
   if(!d.expectStatus)throw Error();
   d.expectStatus=false;d.lastStatus=Date.now();
   const fields=line.slice(1,-1).split('|');
+  const keys=fields.slice(1).map(v=>v.split(':')[0]);
+  if(new Set(keys).size!==keys.length||!keys.includes('FS')||keys.includes('F'))throw Error();
+  const fs=fields.find(v=>v.startsWith('FS:'));
+  if(!/^FS:\d+(?:\.\d+)?,\d+(?:\.\d+)?$/.test(fs)||!fs.split(':')[1].split(',').every(v=>Number.isFinite(Number(v))))throw Error();
   d.idleOff=fields.includes('FS:0,0');
   for(const field of fields){
    if(field.startsWith('Ov:')&&field!=='Ov:100,100,100')throw Error();
@@ -4417,10 +4496,14 @@ async function directVerify(d){
  for(const [cmd,re] of [['$I',/^\[(VER|OPT):.*\]$/],['$$',/^\$\d+=-?\d+(\.\d+)?$/],['$G',/^\[GC:.*\]$/],['$N',/^\$N[01]=$/]]){
   const rows=await directRequest(d,cmd,re);
   if(!rows.length||cmd==='$N'&&new Set(rows).size!==2)throw Error();
+  if(cmd==='$I'&&rows.filter(v=>v.startsWith('[VER:')).length!==1)throw Error();
+  if(cmd==='$$'&&new Set(rows.map(v=>Number(v.slice(1).split('=')[0]))).size!==rows.length)throw Error();
+  if((cmd==='$G'&&rows.length!==1)||(cmd==='$N'&&rows.length!==2))throw Error();
   for(const v of rows)parseSerialLine(v,data)
  }
- const s=data.settings,c=d.plan.config,tokens=data.modal?.split(' ')||[];
- if(!isGrbl11(data)||!['G54','G21','M5','S0','M9'].every(t=>tokens.includes(t))||
+ const s=data.settings,c=d.plan.config;
+ if(Object.values(s).some(v=>!Number.isFinite(v))||!usbModalSafe(data.modal))throw Error();
+ if(!usbVersionKnown(data.version)||
     s[13]!==0||s[32]!==1||s[31]!==0||s[30]!==c.sMax||s[130]!==c.width||s[131]!==c.height||
     !(Math.min(s[110],s[111])>=c.maxFeed))throw Error();
  // WCO y Ov no se incluyen en cada informe de estado.
@@ -4458,11 +4541,13 @@ async function runDirect(live){
  const d=direct;
  if(d&&!d.closed&&!directValid(d)){await directFault(d);return}
  if(!d||d.phase!==(live?'tested':'ready')||!$('directSafe').checked||!$('directClear').checked)return;
+ if(live&&directExpired(d)){await directFault(d);return}
  if(live&&(!$('directConfirm').checked||$('directName').value!==d.id))return;
  clearTimeout(d.expiry);d.phase=live?'arming':'checking';d.count='';paintDirect(d,'Verificando la controladora…');
  try{
   await directVerify(d);
   if(!directValid(d))throw Error();
+  if(live&&directExpired(d))throw Error();
   if(live&&(!$('directConfirm').checked||$('directName').value!==d.id))throw Error();
   $('directProgress').value=0;
   const lines=live?d.plan.lines:d.plan.dry;
@@ -4478,6 +4563,7 @@ async function runDirect(live){
    }
   },300);
   for(const [i,line] of lines.entries()){
+   if(live&&line==='M4 S0'&&directExpired(d))throw Error();
    await directRequest(d,line);
    if(i%10===0||i===lines.length-1){
     d.count=(i+1)+' / '+lines.length;$('directProgress').value=(i+1)/lines.length;paintDirect(d)
@@ -4494,6 +4580,7 @@ async function runDirect(live){
   if(!d.xy||!end.every((v,i)=>Math.abs(v-d.xy[i])<=.05)||!/\|FS:0,0(?:\||>)/.test(state)||/\|A:[A-Z]/.test(state))throw Error();
   d.moving=false;
   if(live){await endDirect(d,'Trabajo finalizado. Verificá el equipo antes de retirar la pieza.');return}
+  d.testedAt=Date.now();
   d.expiry=setTimeout(()=>{if(d.phase==='tested')directFault(d)},120000);
   d.phase='tested';paintDirect(d,'Recorrido terminado. Revisá el resultado antes de habilitar la emisión.')
  }catch{await directFault(d)}
