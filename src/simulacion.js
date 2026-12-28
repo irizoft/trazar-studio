@@ -70,7 +70,7 @@ function routeClock(seconds){
 }
 function routeStroke(c,s,end,scale,done){
  if(!s.len||s.op==='travel'&&!$('routeTravel').checked)return;
- c.strokeStyle=routeColors[s.op];c.lineWidth=(done?2.6:1.8)/scale;
+ c.strokeStyle=routeColors[s.op];c.lineWidth=(done?3.8:1.8)/scale;
  c.setLineDash(s.op==='travel'?[7/scale,5/scale]:[]);
  c.beginPath();c.moveTo(s.a.x,s.a.y);c.lineTo(end.x,end.y);c.stroke()
 }
@@ -91,10 +91,21 @@ function routeBackground(r){
   c.fillStyle='#122537a6';c.fillRect(0,0,w,h);c.restore();
   c.strokeStyle='#73cbac';if(pieceValid())c.strokeRect(p.x+p.margin,p.y+p.margin,p.w-2*p.margin,p.h-2*p.margin)
  }
- c.globalAlpha=.43;
- for(const s of r.plan.blocks)routeStroke(c,s,s.b,scale,false);
+ c.globalAlpha=.28;
+ if($('routeFuture').checked)for(const s of r.plan.blocks)routeStroke(c,s,s.b,scale,false);
  const ink=document.createElement('canvas');ink.width=bg.width;ink.height=bg.height;
  Object.assign(r,{bg,ink,matrix,scale,drawn:0})
+}
+// La flecha indica el sentido del bloque activo, incluso en pasadas superpuestas.
+function drawHead(c,{point,s},scale){
+ c.save();c.translate(point.x,point.y);c.scale(1/scale,1/scale);
+ c.setLineDash([]);c.fillStyle='#fff';c.strokeStyle='#081420';c.lineWidth=3;
+ if(s.len){
+  c.rotate(Math.atan2(s.b.y-s.a.y,s.b.x-s.a.x));
+  c.beginPath();c.moveTo(19,0);c.lineTo(9,-7);c.lineTo(9,7);c.closePath();c.fill();c.stroke()
+ }
+ c.beginPath();c.arc(0,0,9,0,Math.PI*2);c.fill();c.stroke();
+ c.fillStyle=routeColors[s.op];c.beginPath();c.arc(0,0,5,0,Math.PI*2);c.fill();c.restore()
 }
 function drawRoute(r,pos){
  const {scale,matrix,ink,bg}=r,c=$('routeCanvas').getContext('2d'),paint=ink.getContext('2d');
@@ -104,9 +115,8 @@ function drawRoute(r,pos){
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,bg.width,bg.height);c.drawImage(bg,0,0);c.drawImage(ink,0,0);
  c.setTransform(...matrix);
  if(pos.point){
-  routeStroke(c,pos.s,pos.point,scale,true);c.setLineDash([]);
-  c.fillStyle='#fff';c.strokeStyle='#0d2232';c.lineWidth=3/scale;
-  c.beginPath();c.arc(pos.point.x,pos.point.y,8/scale,0,Math.PI*2);c.fill();c.stroke()
+  routeStroke(c,pos.s,pos.point,scale,true);
+  drawHead(c,pos,scale)
  }
 }
 function showRoute(time,index){
@@ -114,7 +124,7 @@ function showRoute(time,index){
  const pos=routePosition(r.plan,time,index);if(!pos)return;
  const {s,t,point}=pos;r.pos=pos;
  $('routeBlock').textContent=tr('Bloque')+' '+(pos.index+1)+' / '+r.plan.blocks.length;
- $('routeTime').textContent=mm(pos.mm)+' mm · '+routeClock(t);
+ $('routeTime').textContent=tr('Recorrido del cabezal')+' · '+Math.floor(100*pos.mm/r.plan.total)+'% · '+mm(pos.mm)+' mm · '+routeClock(t);
  $('routeSeek').value=Math.round(t/r.plan.seconds*10000);
  $('routePrev').disabled=pos.index===0&&t===0;
  $('routeNext').disabled=pos.index===r.plan.blocks.length-1&&t===r.plan.seconds;
@@ -160,7 +170,7 @@ function openReview(fromJob=false){
  $('routeSource').textContent=job?tr('G-Code validado')+' · '+job.name:tr('Diseño aproximado');
  $('routeHint').classList.toggle('hidden',!!job);
  $('routeDesign').disabled=imported;$('routeDesign').checked=!imported;
- $('routeTravel').checked=true;
+ $('routeTravel').checked=true;$('routeFuture').checked=false;
  $('routeLength').textContent=mm(plan.total)+' mm';$('routeDuration').textContent=routeClock(plan.seconds);
  $('routeAir').textContent=mm(plan.air)+' mm · G0 ≈ '+mm(project.speed)+' mm/min';
  $('routeRepeat').textContent=tr('Segmentos repetidos')+' · '+plan.repeated.length+' →';
@@ -168,6 +178,7 @@ function openReview(fromJob=false){
  routeBackground(r);showRoute(0);$('routeDialog').showModal();return true
 }
 $('reviewDesign').onclick=()=>openReview();
+$('animateHead').onclick=()=>{if(openReview())$('routePlay').onclick()};
 $('routeRepeat').onclick=()=>{
  const r=routeReview;if(!r?.plan.repeated.length)return;
  pauseReview();
@@ -181,7 +192,7 @@ $('routeBack').onclick=closeReview;$('routeDialog').onclose=()=>{if(!$('routeDia
 for(const rate of [.25,.5,1,2,5,10,25,100]){const opt=node('option',rate+'×');opt.value=rate;$('routeRate').append(opt)}
 $('routeRate').value='1';
 $('routeSeek').oninput=e=>{pauseReview();if(routeReview)showRoute(routeReview.plan.seconds*Number(e.target.value)/10000)};
-for(const key of ['routeTravel','routeDesign'])$(key).onchange=()=>{if(routeReview){routeBackground(routeReview);showRoute(routeReview.pos.t,routeReview.pos.index)}};
+for(const key of ['routeTravel','routeDesign','routeFuture'])$(key).onchange=()=>{if(routeReview){routeBackground(routeReview);showRoute(routeReview.pos.t,routeReview.pos.index)}};
 $('routePlay').onclick=()=>{
  const r=routeReview;if(!r)return;
  if(r.playing){pauseReview();return}

@@ -82,7 +82,7 @@ const languages=[
 test('Los cinco idiomas comparten todas las frases y plantillas, con sus parámetros intactos',()=>{
  const s=setup();
  assert.deepEqual(JSON.parse(s.run('JSON.stringify(SUPPORTED_LANGUAGES)')),['es-AR','en','pt-BR','fr','hi']);
- assert.equal(s.run('Object.keys(MESSAGES).length'),652);
+ assert.equal(s.run('Object.keys(MESSAGES).length'),663);
  assert.equal(s.run('Object.values(MESSAGES).every(row=>row.length===4&&row.every(v=>typeof v==="string"&&v.trim().length>0))'),true);
  assert.equal(s.run('Object.values(TRANSLATIONS).every(d=>Object.keys(d).length===Object.keys(MESSAGES).length)'),true);
  assert.equal(s.run('Object.values(DYNAMIC).every(d=>Object.keys(d).length===Object.keys(DYNAMIC.en).length&&Object.keys(d).every(k=>typeof d[k]==="string"&&JSON.stringify((d[k].match(/\{\d+\}/g)||[]).sort())===JSON.stringify((DYNAMIC.en[k].match(/\{\d+\}/g)||[]).sort())))'),true);
@@ -243,5 +243,34 @@ test('Las plantillas se recuperan en cinco idiomas sin autorizar hardware',()=>{
   assert.equal(s.run('jigLibrary()[0].slots.length'),12);assert.ok(s.el('jobPhysical').disabled);assert.equal(s.run('serialPort'),null)
  }
  assert.equal(names.size,5)
+});
+test('SmartCheck guarda solo cantidades y fecha por máquina',()=>{
+ const s=setup();s.run("$('saveBaseline').onclick()");
+ const data=JSON.parse(s.storage.get(s.run('reviewKey()')));
+ assert.deepEqual(Object.keys(data),['date','counts']);assert.equal(Object.keys(data.counts).length,6);
+ assert.ok(s.run('reviewBaseline(designReport())'));
+ assert.equal(s.run("project.machineId='otra';reviewBaseline(designReport())"),null)
+});
+test('Compara cambios incluso cuando se resuelve el último aviso',()=>{
+ const s=setup();s.run("project.objects[0].x=-100;$('saveBaseline').onclick();project.objects=[];renderSmart(true)");
+ assert.match(s.text(s.el('smartList')),/Fuera del área útil · [1-9]\d* → 0/);
+ assert.match(s.run('reviewText()'),/Fuera del área útil · [1-9]\d* → 0/)
+});
+test('Descarta referencias incompletas o dañadas y avisa si no hay espacio',()=>{
+ const s=setup(),key=s.run('reviewKey()');
+ for(const v of ['{','{}','{"date":1,"counts":{}}']){s.storage.set(key,v);assert.equal(s.run('reviewBaseline(designReport())'),null)}
+ s.run("localStorage.setItem=()=>{throw Error()};$('saveBaseline').onclick()");
+ assert.match(s.el('smartBaseline').textContent,/No se pudo/)
+});
+test('Informe en los cinco idiomas sin cambios en la revisión ni en USB',()=>{
+ const s=setup(),titles=new Set(),before=s.run('JSON.stringify([snap(),revision,approved,framed])');
+ s.run("$('saveBaseline').onclick()");
+ for(const lang of ['es-AR','en','pt-BR','fr','hi']){
+  s.choose(lang);const report=s.run('reviewText()');
+  titles.add(report.split('\n')[1]);assert.ok(report.includes(s.run("tr('Verificaciones virtuales')")));
+  assert.ok(report.includes(s.run("tr('Referencia → actual')")));
+  assert.equal(s.run('serialPort'),null);assert.ok(s.el('jobPhysical').disabled)
+ }
+ assert.equal(titles.size,5);assert.equal(s.run('JSON.stringify([snap(),revision,approved,framed])'),before)
 });
 console.log('TOTAL: '+n+' pruebas de idioma aprobadas; DOM y puerto simulados.');

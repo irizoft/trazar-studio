@@ -52,7 +52,15 @@ async function runSelfTest(){
     const codes=[...document.getElementById('languageSelect').options].map(o=>o.value);
     const originalLanguage=document.documentElement.lang;
     const expected=['es-AR','en','pt-BR','fr','hi'];
-    const translations=[];
+    const translations=[],warnings=new Set();
+    document.getElementById('saveBaseline').click();
+    const baselineSaved=!!reviewBaseline(designReport());
+    for(const code of expected){
+      updateLanguage(code,false);
+      const warning=tr('Ejecución física deshabilitada.');
+      if(reviewText().includes(warning)&&reviewText().includes(tr('Referencia → actual')))warnings.add(warning)
+    }
+    const reviewVerified=baselineSaved&&warnings.size===expected.length;
     for(const code of expected){updateLanguage(code,false);translations.push(document.getElementById('stageTitle').textContent)}
     updateLanguage('es-AR',false);
     document.getElementById('sendToTrazar').click();
@@ -63,9 +71,9 @@ async function runSelfTest(){
     const safeSvgValid=safeSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>').ratio===1;
     let svgRejected=false;try{safeSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script></svg>')}catch{svgRejected=true}
     closeJob();
-    return {jobModalOpened,jobValidation,safeSvgValid,svgRejected,title:document.title,edition:document.getElementById('editionLabel').textContent,secureContext:window.isSecureContext,webSerial:!!navigator.serial,originalLanguage,codes,translations,projectUnchanged:original===snap(),revisionUnchanged:beforeRevision===revision,usbDisconnected:serialPort===null,queryWhitelist:Object.keys(queryCommands).sort()};
+    return {reviewVerified,jobModalOpened,jobValidation,safeSvgValid,svgRejected,title:document.title,edition:document.getElementById('editionLabel').textContent,secureContext:window.isSecureContext,webSerial:!!navigator.serial,originalLanguage,codes,translations,projectUnchanged:original===snap(),revisionUnchanged:beforeRevision===revision,usbDisconnected:serialPort===null,queryWhitelist:Object.keys(queryCommands).sort()};
   })()`);
-  const ok=res.jobModalOpened&&res.jobValidation&&res.safeSvgValid&&res.svgRejected&&res.title.includes('TRAZAR STUDIO')&&res.edition.includes('Windows')&&res.secureContext===true&&res.webSerial===true&&res.originalLanguage==='es-AR'&&JSON.stringify(res.codes)===JSON.stringify(['es-AR','en','pt-BR','fr','hi'])&&new Set(res.translations).size===5&&res.projectUnchanged&&res.revisionUnchanged&&res.usbDisconnected&&JSON.stringify(res.queryWhitelist)===JSON.stringify(['$$','$G','$I','?'].sort());
+  const ok=res.reviewVerified&&res.jobModalOpened&&res.jobValidation&&res.safeSvgValid&&res.svgRejected&&res.title.includes('TRAZAR STUDIO')&&res.edition.includes('Windows')&&res.secureContext===true&&res.webSerial===true&&res.originalLanguage==='es-AR'&&JSON.stringify(res.codes)===JSON.stringify(['es-AR','en','pt-BR','fr','hi'])&&new Set(res.translations).size===5&&res.projectUnchanged&&res.revisionUnchanged&&res.usbDisconnected&&JSON.stringify(res.queryWhitelist)===JSON.stringify(['$$','$G','$I','?'].sort());
   await writeReport({...res,ok,hardwareTested:false});
   if(!ok)throw Error('La prueba de arranque del escritorio no pasó.');
 }

@@ -52,12 +52,16 @@ function renderSmart(refresh=false){
  const list=$('smartList');list.replaceChildren();
  const profile=profileById(project.machineId);
  list.append(node('div',tr('Perfil y área nominal declarados')+' · '+(profile?profileDisplayName(profile):'—')+' · '+project.width+' × '+project.height+' mm','muted'));
- const report=designReport();
+ const report=designReport(),prior=reviewBaseline(report);
+ $('saveBaseline').textContent=tr(prior?'Actualizar referencia':'Guardar referencia');
+ $('smartBaseline').textContent=prior?tr('Referencia → actual')+' · '+new Date(prior.date).toLocaleString(language):'';
+
  for(const [title,{count,ids}] of report){
   const row=node(count?'details':'div');
-  if(!count)row.textContent=tr(title)+' · 0';
+  const caption=reviewCaption(title,count,prior);
+  if(!count)row.textContent=caption;
   else{
-   const summary=node('summary',(title==='Fuera del área útil'?'⛔ ':'⚠ ')+tr(title)+' · '+count);
+   const summary=node('summary',(title==='Fuera del área útil'?'⛔ ':'⚠ ')+caption);
    row.append(summary);
    for(const id of ids){
     const btn=node('button',tr('Localizar en el editor')+' · '+routeName(id));
@@ -69,3 +73,36 @@ function renderSmart(refresh=false){
 }
 $('smartVersion').textContent='2.0';
 $('jobResolution').addEventListener('change',()=>{if(mode==='check')renderSmart(true)});
+
+function reviewKey(){return 'trazar.smartcheck.v1.'+project.machineId}
+function reviewBaseline(report){
+ const data=readStore(reviewKey(),null);
+ if(!data||!Number.isSafeInteger(data.date)||!Number.isFinite(new Date(data.date).getTime()))return null;
+ return [...report.keys()].every(k=>Number.isSafeInteger(data.counts?.[k])&&data.counts[k]>=0)?data:null
+}
+function reviewCaption(title,count,prior){
+ return tr(title)+' · '+(prior?prior.counts[title]+' → ':'')+count
+}
+function reviewText(){
+ const report=designReport(),prior=reviewBaseline(report),profile=profileById(project.machineId);
+ const clean=s=>String(s).replace(/[\r\n\t]/g,' ');
+ const rows=['TRAZAR STUDIO · '+tr('SmartCheck virtual')+' · '+new Date().toLocaleString(language),
+  tr('Ejecución física deshabilitada.'),tr('Posición de la pieza, foco y protecciones sin comprobar.'),
+  clean(jobTitle),tr('Perfil y área nominal declarados')+' · '+(profile?clean(profileDisplayName(profile)):'—')+' · '+project.width+' × '+project.height+' mm',
+  '',tr('Revisión del diseño')];
+ if(prior)rows.push(tr('Referencia → actual')+' · '+new Date(prior.date).toLocaleString(language));
+ for(const [title,{count,ids}] of report){
+  rows.push(reviewCaption(title,count,prior));
+  for(const id of ids)rows.push('  '+clean(routeName(id)))
+ }
+ rows.push('',tr('Verificaciones virtuales'));
+ for(const c of baseChecks())rows.push((c.ok?'[✓] ':'[×] ')+tr(c.label)+(c.ok?'':' · '+tr(c.why)));
+ rows.push('',tr('Las advertencias son orientativas. La preparación valida el archivo por separado.'),tr('Ejecución física deshabilitada.'));
+ return rows.join('\r\n')
+}
+$('saveBaseline').onclick=()=>{
+ const counts=Object.fromEntries([...designReport()].map(([k,v])=>[k,v.count]));
+ if(writeStore(reviewKey(),{date:Date.now(),counts}))renderSmart(true);
+ else $('smartBaseline').textContent=tr('No se pudo guardar la referencia.')
+};
+$('exportReview').onclick=()=>download(new Blob(['\uFEFF',reviewText()],{type:'text/plain;charset=utf-8'}),'TRAZAR-SmartCheck.txt');

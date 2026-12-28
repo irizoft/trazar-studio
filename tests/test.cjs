@@ -62,8 +62,16 @@ mesa('línea temporal, interpolación y límites',go=>{
  assert.equal(go('routePosition(routePlan({...project,objects:[]}),0)'),null);
 });
 mesa('reproducir, cambiar velocidad, pausar y recorrer un bloque',go=>{
- go(dialogSetup);go("setMode('sim');const before=snap(),rev=revision;openReview();$('routeRate').value='5';$('routePlay').onclick();reviewTick(0);reviewTick(100)");
+ go(dialogSetup);go("setMode('sim');const before=snap(),rev=revision;$('routeRate').value='5';$('animateHead').onclick();reviewTick(0);reviewTick(100)");
  assert.equal(go('routeReview.pos.t'),.5);
+ assert.ok(go("routeReview.playing&&!$('routeFuture').checked&&$('routeTime').textContent.includes('Recorrido del cabezal')"));
+ go("$('routeFuture').checked=true;$('routeFuture').onchange()");
+ assert.equal(go('routeReview.pos.t'),.5);
+ go("$('routeSeek').oninput({target:{value:9900}})");
+ assert.ok(go('routeReview.drawn>0&&!routeReview.playing'));
+ go("$('routeSeek').oninput({target:{value:0}})");
+ assert.ok(go('routeReview.drawn===0&&routeReview.pos.mm===0'));
+ go('showRoute(.5)');
  go("stepReview(1)");assert.ok(go('!routeReview.playing&&routeReview.pos.t===routeReview.plan.blocks[0].end'));
  go('stepReview(1)');assert.equal(go('routeReview.pos.index'),1);
  go('stepReview(-1);stepReview(-1)');assert.equal(go('routeReview.pos.t'),0);
